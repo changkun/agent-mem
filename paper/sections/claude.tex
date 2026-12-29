@@ -154,17 +154,18 @@ We did not test whether an earlier compaction would help. In the main experiment
 \subsection{How often the agent finds the right file}\label{sec:routing}
 \begin{figure}[t]\centering
 \includegraphics[width=.92\textwidth]{figures/claude_routing}
-\caption{Share of questions for which the first lookup finds the right file, against the number of files. The questions and the file descriptions are the same at every size.}\label{fig:routing}
+\caption{Share of questions for which the first lookup finds the right file, against the number of files. For text search: share of searches whose output shows the current value. The questions and the file descriptions are the same at every size. Bands are 95\% intervals over questions.}\label{fig:routing}
 \end{figure}
-This experiment measures the lookup without the summary (\cref{fig:routing}).
+This experiment measures the lookup without the summary (\cref{fig:routing}). It uses 90 questions from three logs for Haiku, and 24 questions from one log for Sonnet and Opus, so the results for Sonnet and Opus are only a first indication.
 
-\paragraph{Choosing from an index gets harder with more files for Haiku and Sonnet, but not for Opus.} The index has one line per file, and the model names the file to open.
+\paragraph{Choosing from an index got harder with more files for Haiku, probably for Sonnet, and not for Opus.} The index has one line per file, and the model names the file to open.
 If Haiku replies with the file name only, it is right in \rHaikuNameFirst{} of the cases with 4 files and in \rHaikuNameLast{} with 128 files. If it first copies the index line that matches the question, it is right in \rHaikuQuoteLast{} of the cases with 128 files.
 The index, the model and the reasoning effort are the same in both cases. For Sonnet the format makes no difference: it is right in \rSonnetNameFirst{} of the cases with 4 files and in \rSonnetNameLast{} with 128, with and without the copy. Opus chose the right file for all questions, with up to 128 files and in both formats.
 
 \paragraph{Text search depends on the names and declines little with more files.} With 4 files, the first search succeeds in \rHaikuGrepFirst{} of the cases for Haiku, \rSonnetGrepFirst{} for Sonnet and \rOpusGrepFirst{} for Opus. With 128 files it succeeds in \rHaikuGrepLast{}, \rSonnetGrepLast{} and \rOpusGrepLast{}.
-Almost all failures with 4 files concern facts that the log records under an alias or a pronoun. For facts recorded under the full service name, the first search of Haiku succeeds in \grepNamedFirst{} of the cases with 4 files and in \grepNamedLast{} with 128.
-The small decline comes from older values of the same setting, which the search also returns (\rHaikuStaleLast{} of the cases for Haiku and \rSonnetStaleLast{} for Sonnet with 128 files). These are the silent errors of \cref{thm:silent}.
+Almost all failures with 4 files concern facts that the log records in other words. For facts recorded with the exact service name and the exact setting name, the first search of Haiku succeeds in \grepNamedFirst{} of the cases with 4 files and in \grepNamedLast{} with 128.
+The small decline has a simple cause: our search tool shows at most 20 lines, oldest first. A broad pattern matches more than 20 lines in a large store, and the current value is then not shown.
+In a further \rHaikuStaleLast{} of the cases for Haiku and \rSonnetStaleLast{} for Sonnet, the search returned only an outdated value, because the log records the newer value in other words. These are the silent errors of \cref{thm:silent}.
 
 \subsection{Effect of the reasoning effort}\label{sec:effort}
 \begin{figure}[t]\centering
