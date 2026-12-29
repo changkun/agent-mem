@@ -237,6 +237,8 @@ for m, seeds in ((H, range(5)), (SO, range(3))):
         out[f"ef{z}Held"], out[f"ef{z}HeldMid"] = cell(held(32)), cell(held(16))
         out[f"ef{z}Sum"], out[f"ef{z}Idx"], out[f"ef{z}Grep"], out[f"ef{z}Read"] = cell(ans("SUM")), cell(ans("IDX")), cell(ans("GREP")), cell(ans("SUM", lambda r: r["in_state"]))
         out[f"ef{z}Route"] = cell([r["idx_ok"] for r in rt if r["n"] == 128])
+        rq = F.load(f"routing_{m}_quote.jsonl" if e == "low" else f"routing_{m}_{e}_quote.jsonl")
+        out[f"ef{z}RouteQuote"] = cell([r["idx_ok"] for r in rq if r["n"] == 128])
 out["effortRows"] = "\n".join(rows)
 ee = []
 for m in (H, SO, OP):
