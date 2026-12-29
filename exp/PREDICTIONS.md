@@ -15,6 +15,15 @@ Outcomes are in `exp/results/` and in the paper, misses included.
 3. **End-to-end jobs** (`pred/<model>.json`, method in `predict.py`): survival curves for SUM, IDX, GREP and FULL
    on seeds that were not used for calibration.
 
+4. **Follow-up on Sonnet 5.6 and Opus 5.6** (experiments that had been run on Haiku 5.5 only). Written before the runs were started.
+   - *The model shortens an over-long summary itself* (Sonnet, 1500 characters, runs named `a1500`): as for Haiku, the share of facts held
+     after 32 compactions is not higher than when the harness deletes the end of the text.
+     Opus is left out, because its summaries exceeded the limit in only 6% of the compactions.
+   - *Compactions without new facts*: 28 further compactions cost Sonnet and Opus less than Haiku (14 percentage points), at most 5 points.
+   - *Full log in the context*: accuracy falls less from 16 to 144 thousand tokens than for Haiku (32 points), at most 10 points for either model.
+   - *Choice from an index of 128 files* (Opus): at least as good as Sonnet (0.79), with no gain from copying the index line first.
+   - *Complete runs* (Opus, SUM and GREP): curves in `pred/claude-opus-5-6.json`, committed before those runs start.
+
 ## Change log
 
 - `pred/claude-haiku-5-5.json` was recomputed while the end-to-end runs were still in progress and before any of them
@@ -24,9 +33,10 @@ Outcomes are in `exp/results/` and in the paper, misses included.
 
 ## Outcomes
 
-1. **Capacity scaling.** Sonnet 600: predicted 61, observed 65. Opus 600: predicted at least 80, observed 80.
-   Haiku 600: predicted 28, observed 36. Haiku 3000: predicted 139, observed at least 184.
+1. **Capacity scales with the budget.** Sonnet, 600 characters: predicted 61, observed 65. Opus, 600: predicted at least 80, observed 80.
+   Haiku, 600: predicted 28, observed 36. Haiku, 3000: predicted 139, observed at least 184.
    Close for Sonnet and Opus, about 30% too low for Haiku at both limits.
-2. **Return instead of cut.** Failed. Loss of old facts per compaction: 3.9% with the cut, 5.9% with the return.
-   Share of facts held after 12 compactions 0.77 (cut) and 0.98 (return), after 32 compactions 0.53 and 0.35.
-3. **End-to-end jobs.** See `results/e2e_*.json` and the section "Prediction of whole runs" in the paper.
+2. **The model shortens an over-long summary instead of the harness deleting its end** (called "return instead of cut" above).
+   The prediction was wrong. Haiku lost 5.9% of its older facts per compaction when it shortened the text, and 3.9% when the harness deleted the end.
+   After 12 compactions the summary held 0.98 (shortened) and 0.77 (deleted) of the facts, after 32 compactions 0.35 and 0.53.
+3. **Complete runs.** See `results/e2e_*.json` and the section "Predicting complete runs" of the paper.
