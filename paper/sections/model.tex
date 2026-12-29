@@ -24,7 +24,7 @@ the system prompt, the tool descriptions, the compaction rule, the files and the
 \draw[->] ($(work.south west)+(5mm,0)$) to[out=-90,in=0] (comp.east);
 \draw[->] (comp.north) to[out=70,in=-90] node[left=1mm,font=\scriptsize]{rewrite} (sum.south);
 \end{tikzpicture}
-\caption{The parts of a harness. After a compaction only the summary and the index remain in context. Everything else must be found again by a lookup.}
+\caption{The parts of a harness. After a compaction the context holds the system prompt, the tool descriptions, the summary, the index $I_n$ of the $n$ stored files, and any text that the harness reloads ($R$ in \cref{tab:harness}). Everything else must be found again by a lookup.}
 \label{fig:harness}
 \end{figure}
 
@@ -47,6 +47,9 @@ $R$ & tokens reloaded after a compaction & plan, open files \\
 $B$ & usable budget $\theta W-S-D$ & \\
 $B'$ & budget of a cycle after the first, $B-\sigma-R$ & \\
 $k$ & compactions a fact has gone through (its age) & \\
+$K$ & compactions so far in the run & \\
+$N$ & facts that are still valid (\emph{live} facts) & \\
+$g$ & tokens per step & \\
 $n$ & files in the store & \\
 \bottomrule
 \end{tabularx}
@@ -123,19 +126,19 @@ Let $S(k)$ be the probability that one access to a fact of age $k$ gives the rig
 \end{figure}
 
 \subsection{Runs}
-Let $h_t$ be the probability that step $t$ fails, given that all earlier steps succeeded. The probability that a run of $T$ steps succeeds is
+Let $h_t$ be the probability that step $t$ fails, given that all earlier steps succeeded. We call $h_t$ the \emph{failure rate per step}. In survival analysis it is called the hazard. The probability that a run of $T$ steps succeeds is
 \begin{equation}
 P(T)=\prod_{t<T}(1-h_t).
 \end{equation}
-The \emph{horizon} at target $\tau$ is the largest $T$ with $P(T)\ge\tau$. A horizon without a stated $\tau$ has no meaning, as \cref{thm:dichotomy} shows.
+The \emph{horizon} at target $\tau$ is the largest $T$ with $P(T)\ge\tau$. The horizon depends on $\tau$, so we always state $\tau$. The 50\% horizon is the horizon at $\tau=0.5$.
 
 \subsection{Assumptions}
 \begin{enumerate}[label=\textbf{A\arabic*},leftmargin=2.4em]
 \item Facts, lookups and steps are independent.
-\item The store holds the full transcript. Nothing is lost, only access to it.
+\item The store holds the full transcript, so every fact can in principle be found again.
 \item The agent knows when its summary lacks a fact, and then looks it up.
 \item The compactor does not know which facts will be needed.
-\item A step needs $d$ facts. Their ages follow a \emph{lag distribution}.
+\item A step needs $d$ facts. The age of a needed fact is its \emph{lag}, and the workload sets the distribution of the lags. We count lags in compactions unless we say steps.
 \item A step that uses a wrong value fails, and the failure is permanent unless verification catches it.
 \item Each step also fails with a constant base probability $\varepsilon$ that has nothing to do with memory.
 \item The retention $r$ is the same at every compaction. If the summary is full, a random subset of the facts is kept.

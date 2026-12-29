@@ -3,11 +3,11 @@
 The harness influences almost every term of the theory. This section uses the theory to decide what to change first.
 For one needed fact of age $k$ in a store of $n$ files, the failure probability is approximately
 \begin{equation}\label{eq:budget}
-h_{\mathrm{fact}}\;\approx\;\underbrace{(1-p_k-x_k)}_{\text{dropped}}\Bigl[\underbrace{b}_{\text{gap not noticed}}+(1-b)\underbrace{(1-q_m(n))}_{\text{lookup fails}}\Bigr]
+h_{\mathrm{fact}}\;\approx\;\underbrace{(1-p_k-x_k)}_{\text{dropped}}\Bigl[\underbrace{\beta}_{\text{gap not noticed}}+(1-\beta)\underbrace{(1-q_m(n))}_{\text{lookup fails}}\Bigr]
 \;+\;\underbrace{x_k}_{\text{wrong in summary}}\;+\;\underbrace{\rho_{\mathrm{ctx}}}_{\text{in context but not used}} ,
 \end{equation}
-where $p_k$ is the probability that the fact is intact in the summary, $x_k$ the probability that the summary holds a wrong value, $b$ the probability that the agent does not notice a gap, and $q_m(n)$ the lookup success within $m$ tries.
-For $b=\rho_{\mathrm{ctx}}=0$ this is $1-S(k)$ of \cref{thm:floor}. A design change can gain at most the size of the term that it reduces. The largest term should therefore be reduced first.
+where $p_k$ is the probability that the fact is intact in the summary, $x_k$ the probability that the summary holds a wrong value, $\beta$ the probability that the agent does not notice a gap, and $q_m(n)$ the lookup success within $m$ tries.
+For $\beta=\rho_{\mathrm{ctx}}=0$ this is $1-S(k)$ of \cref{thm:floor}. A design change can gain at most the size of the term that it reduces. The largest term should therefore be reduced first.
 Verification acts on the whole step: with $d$ facts per step, baseline rate $\varepsilon$ and catch rate $v$, the failure rate is about $(1-v)(\varepsilon+d\,h_{\mathrm{fact}})$ if the rates are small and retries are independent.
 
 \subsection{Who controls what}
@@ -18,7 +18,7 @@ Verification acts on the whole step: with $d$ facts per step, baseline rate $\va
 term & harness controls & model contributes & task sets \\
 \midrule
 $p_k$ & $\sigma$, format of the summary, what counts as worth keeping & density of the summary (facts per token) & live facts $N$, lag \\
-$b$ & prompt that says what the store holds; explicit list of what was dropped & calibration & cost of a gap \\
+$\beta$ & prompt that says what the store holds; explicit list of what was dropped & calibration & cost of a gap \\
 $q_m(n)$ & index type, annotation content, tool, reply format, tries $m$ & query formulation, reading the index & how distinct names are \\
 $x_k$ & marking replaced values; rebuild from the log & copying errors, conflict handling & update rate \\
 $\rho_{\mathrm{ctx}}$ & trigger $\theta$, tokens per lookup & context rot & tokens per step \\
@@ -44,7 +44,7 @@ If $N<c_\sigma$, one compaction costs little (\rIdleRate{} of the facts for Haik
 \item \textbf{Do simple computations in the harness.} In a pilot with 100 questions about two values, Haiku 5.5 reported both values but wrote ``unknown'' for their sum in 5 cases. In the final experiments the harness adds the values. This removes one source of baseline failures.
 \item \textbf{Verify results before they are written to the store.} If a result uses $d$ stored results, the check must catch more than $1-1/d$ of the errors, otherwise errors spread (\cref{thm:contam}). For $d=2$ this is one half.
 \item \textbf{Change the query in each retry.} A second try with the same query is not independent of the first. Use another key, then another tool, then read the whole file.
-\item \textbf{Set the compaction trigger last.} Estimate $\beta$, the increase of the failure rate per step as the context fills, and $\ell$, the number of extra failures caused by one compaction. If $\ell$ is small, because the needed facts fit into the summary or because lookups recover what is dropped, use a cycle of about $L^*=\sqrt{2\ell/\beta}$ steps (\cref{thm:sqrt}). If one compaction loses many facts, $\ell$ is not constant and this cycle is too long (\cref{sec:sim}). In that case, compare a few triggers experimentally. The formula minimises the failure rate. The best cycle for token cost can be different \citep{chaves2026window}.
+\item \textbf{Set the compaction trigger last.} Estimate $\lambda$, the increase of the failure rate per step as the context fills, and $\ell$, the number of extra failures caused by one compaction. If $\ell$ is small, because the needed facts fit into the summary or because lookups recover what is dropped, use a cycle of about $L^*=\sqrt{2\ell/\lambda}$ steps (\cref{thm:sqrt}). If one compaction loses many facts, $\ell$ is not constant and this cycle is too long (\cref{sec:sim}). In that case, compare a few triggers experimentally. The formula minimises the failure rate. The best cycle for token cost can be different \citep{chaves2026window}.
 \end{enumerate}
 
 \subsection{Diagnosis from logs}
@@ -56,7 +56,7 @@ observation & likely cause & change \\
 \midrule
 failure rate is constant from the first step & $\varepsilon$, not memory & model, prompt, step size \\
 failures start after a certain amount of information, not after a certain number of compactions & $N$ passed $c_\sigma$ & larger $\sigma$, or add a store \\
-needed value is in the store, no lookup, agent gave a value & gap not noticed, $b$ & list what was dropped; instruct to check \\
+needed value is in the store, no lookup, agent gave a value & gap not noticed, $\beta$ & list what was dropped; instruct to check \\
 needed value is in the store, no lookup, agent answered ``unknown'' & gap noticed, tool not used & let the harness start the lookup \\
 value is in the summary but the agent answers ``unknown'' & lost or shortened name & larger $\sigma$, fixed key format \\
 lookup opened a wrong file & index confusion, $q(n)$ & quote first, names in annotations, topic levels \\
