@@ -219,7 +219,7 @@ v = [g == t for x in F.load(f"e2e_{H}_IDX.jsonl") for g, t, h in zip(x["got"], x
 out["idxMissing"], out["idxRecovered"] = str(len(v)), pct(np.mean(v))
 et = R("env_text.json"); z = et["claude-haiku-5-5_a1500"]
 out.update(envAsk=str(z["with_setup_text"]), envAskAll=str(z["summaries"]), envAskRuns=str(len(z["runs_affected"])), envAskHeld=f2(z["unaffected_runs"]["held_32"]),
-           envAskLoss=pct(z["unaffected_runs"]["loss_per_compaction"], 1), envOther=str(sum(v["with_setup_text"] for k, v in et.items() if k != "claude-haiku-5-5_a1500")),
+           envAskLoss=f"{100 * z['unaffected_runs']['loss_per_compaction']:.1f}\\%", envOther=str(sum(v["with_setup_text"] for k, v in et.items() if k != "claude-haiku-5-5_a1500")),
            envOtherAll=str(sum(v["summaries"] for k, v in et.items() if k != "claude-haiku-5-5_a1500")))
 from figures import effort_rows
 rows = []
