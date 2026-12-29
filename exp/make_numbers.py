@@ -275,6 +275,21 @@ for e in ("low", "medium", "high", "xhigh"):
     rt = F.load(f"routing_{H}_name.jsonl" if e == "low" else f"routing_{H}_{e}_name.jsonl")
     out[f"efHaiku{e.title()}Route"] = f2(np.mean([r["idx_ok"] for r in rt if r["n"] == 128]))
 eff = json.loads((HERE / "results" / "effort.json").read_text())
+# per-run comparisons for Haiku (5 runs with the same logs at every level)
+EL = ("low", "medium", "high", "xhigh")
+def run_means(e, arm, K):
+    p = [r for r in F.load(f"probe_{H if e == 'low' else f'{H}_{e}'}_c1500*.jsonl") if r["seed"] < 5 and r["arm"] == arm and r["K"] == K]
+    return [np.mean([ok(r) for r in p if r["seed"] == s]) for s in range(5)]
+def run_held(e, K):
+    r_ = [r for r in effort_rows(H, e, range(5)) if r["K"] == K]
+    return [np.mean([r["in_state"] for r in r_ if r["seed"] == s]) for s in range(5)]
+wins = lambda x, y: str(sum(a > b + 1e-9 for a, b in zip(x, y)))
+out["ewHeldMid"] = wins(run_held("high", 16), run_held("low", 16))
+for e in ("Medium", "High", "Xhigh"):
+    out[f"ewHeld{e}"], out[f"ewSum{e}"] = wins(run_held(e.lower(), 32), run_held("low", 32)), wins(run_means(e.lower(), "SUM", 32), run_means("low", "SUM", 32))
+for a in ("IDX", "GREP"):
+    out[f"ewStore{a}"] = str(sum(int(wins(run_means(e, a, 32), run_means(e, "SUM", 32))) for e in EL))
+out["ewAll"] = str(5 * len(EL))
 for k, v in eff.items():
     m, e = k.rsplit("_", 1); z = SHORT[m] + e.title()
     out[f"ef{z}Over"], out[f"ef{z}Tok"] = f"{100 * v['over']:.0f}\\%", f"{v['out_mean'] / 1000:.1f}"

@@ -8,7 +8,7 @@ Each claim holds for some harnesses and fails for others with the same model.
 (iii)~Lookups in a flat index got less reliable as the store grew for Haiku and probably for Sonnet, but not for Opus with up to 128 files. When Haiku copied the matching index line before it chose one of 128 files, its success was \rHaikuQuoteLast{} instead of \rHaikuNameLast{}.
 (iv)~Every agent with a constant failure rate per step has a finite horizon, even if its memory is perfect. Independent retries remove this limit only if all errors are detected or outvoted and the needed facts stay reachable.
 The main results also follow from weaker assumptions than those of the full model, without independent facts and without a constant loss rate.
-More reasoning effort lets Haiku hold more facts, but after 32 compactions it answered no more questions from a summary alone than at low effort, because it often could not decode its own dense notation. With a store it answered \efHaikuHighIdx{} correctly.
+More reasoning effort delays the losses of Haiku. After 32 compactions, however, it answered at most \efHaikuXhighSum{} of the questions correctly from a summary alone at every effort level that we tested, and at least \efHaikuLowIdx{} with an index of the stored transcripts.
 Several of the predictions that we committed before the results were wrong. For complete runs, the theory predicted which harness is better, but it was not clearly more accurate than two simple predictors.
 From the theory we derive an order of decisions for harness design and a table for diagnosis from logs.
 \end{abstract}
