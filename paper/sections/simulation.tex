@@ -2,9 +2,10 @@
 
 The simulator does not evaluate the formulas. It moves tokens into a context, compacts at the trigger, tracks the state of every fact,
 and looks files up. Index harnesses pick the best match among all files; for text search the key is right with a fixed probability $q$. Each formula of \cref{sec:theory} is then compared with the simulated outcome.
-For the floor, the equal mean recall and the exact key, the simulator draws from the same law that the formula sums, so agreement there checks the code and the algebra, not the claim.
 All parameter values are assumptions, not fits. Of \simChecks{} comparisons \simHeld{} held within the pass marks that we set. Of the \simFailed{} others, \simFailedUse{} use a formula outside its conditions on purpose; the rest failed under the stated conditions or after a correction. The simulator tests whether the theory follows from the mechanism, and what happens when an assumption is broken.
-It cannot show that real agents behave this way. That is the job of \cref{sec:claude}.
+\simDirect{} of the \simHeld{} successful comparisons are circular: the simulator draws from the same law that the formula sums, so they check only the code and the algebra. They concern the floor of the access success, mixtures of facts, the equal mean recall, the bounded index, the exact key, retries, and compactions without new facts.
+A second program that shares no code with the simulator gave the same results for the floor, the retries and the best cycle length.
+The simulation cannot show that real agents behave as assumed. That is the job of \cref{sec:claude}.
 
 \subsection{Results that agree with the theory}
 \begin{itemize}

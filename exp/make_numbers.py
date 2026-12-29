@@ -195,7 +195,7 @@ sim = json.loads((SIM / "summary.json").read_text())
 ck = [c for e in sim.values() for c in e["checks"] if c["held"] is not None]
 bad = [c for c in ck if not c["held"]]
 v = sim["E9"]["variance_share"]["eps <= 0.002"]
-out.update(simChecks=str(len(ck)), simHeld=str(len(ck) - len(bad)), simFailed=str(len(bad)), simFailedUse=str(sum(c["source"] == "use" for c in bad)),
+out.update(simChecks=str(len(ck)), simHeld=str(len(ck) - len(bad)), simFailed=str(len(bad)), simFailedUse=str(sum(c["source"] == "use" for c in bad)), simDirect=str(sum(bool(c.get("direct")) and c["held"] for c in ck)),
            simVarHarness=pct(v["harness"]), simVarLoss=pct(v["loss"]))
 kn = list(csv.DictReader(open(SIM / "e9_knobs.csv")))
 for w, c in (("Free", "harness: 3 attempts, 90% checks"), ("One", "same, a check costs 1 step of tokens"), ("Four", "same, a check costs 4 steps of tokens")):
