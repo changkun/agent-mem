@@ -1,0 +1,30 @@
+\section{Verdict on the conjecture}\label{sec:verdict}
+
+\begin{table}[ht]\centering\small
+\begin{tabularx}{\textwidth}{@{}l l Y Y@{}}
+\toprule
+claim & verdict & holds if & fails if \\
+\midrule
+C1 forgetting & conditional & there is no store and $N>c_\sigma$ & $N\le c_\sigma$, or a store with good lookup. The driver is information, not the count of compactions. \\
+C2 lookup decay & conditional & the agent selects from a flat or bounded index, or keys collide & search with a distinct key that the agent knows \\
+C3 acceleration & mostly false & results are written back and reused without checks ($\rho>1$), or lookup success falls with $n$ & otherwise the failure rate rises and then levels off \\
+C4 finite limit & true, but for another reason & there is any constant failure rate, with or without memory loss & every error is detected and retries are independent and not capped \\
+\bottomrule
+\end{tabularx}
+\caption{What remains of the conjecture.}\label{tab:verdict}
+\end{table}
+
+\paragraph{A corrected statement.}
+\emph{For a fixed (model, harness) pair, access to older facts gets worse once the live information exceeds what the summary holds.
+With a store it falls to a floor given by the lookup success, the share of silent errors and the share of unnoticed gaps.
+The resulting failure rate usually reaches a plateau, which together with the baseline failure rate gives a finite horizon at each target $\tau$.
+The horizon moves when the harness changes, and it disappears only under full error detection with independent retries.}
+
+\paragraph{What the conjecture missed.}
+\begin{itemize}
+\item It treats three growing quantities as one: compactions, information, and store size.
+\item It leaves out that compaction also helps, because a shorter context is read more reliably (\cref{thm:sqrt}). In our data Haiku 5.5 with the full transcript in context answered \rRotLow{} at \rRotLowTok{} thousand tokens and \rRotHigh{} at \rRotHighTok{} thousand.
+\item It leaves out the baseline failure rate, which alone gives a finite horizon.
+\item It leaves out unnoticed gaps. An agent that does not know that something is missing does not look it up, whatever the quality of the store.
+\item It leaves out that a value can survive while its name does not. A dense summary holds more facts but is harder to use (\cref{sec:capacity}).
+\end{itemize}

@@ -218,7 +218,9 @@ def hazard_curve(h: Harness, mod: Model, task: Task, T=None, st: Stress = Stress
     Tokens follow their mean, so the compaction times are deterministic.
     Every access is treated as an access to a fresh fact (A1).
     Returns (hazard, K). The hazard is 1 after an overflow.
+    st.false_belief and st.retry_stuck are [ext]; other stresses are ignored.
     """
+    assert h.c_check == 0, "the token cost of checks is not in this formula"
     T = T or task.T
     limit = h.W if h.index == "full" else h.theta * h.W
     tol = 1e-6 * h.W
@@ -237,6 +239,10 @@ def hazard_curve(h: Harness, mod: Model, task: Task, T=None, st: Stress = Stress
             q, s, calls = (x[0] for x in lookup_qs(max(K, 1), h, mod))
             sv = s * (1 - h.v)
             QM, QM1 = attempts(q, sv, M), attempts(q, sv, M - 1)
+            sk = st.retry_stuck           # such an access has one lookup, not M
+            if sk > 0:
+                QM, QM1 = ((1 - sk) * a + sk * attempts(q, sv, min(b, 1))
+                           for a, b in ((QM, M), (QM1, M - 1)))
             nM, nM1 = n_attempts(q, sv, M), n_attempts(q, sv, M - 1)
             ph, al, ch = states(np.arange(K + 1), mod.r, mod.cx)
             if h.compaction == "rebuild":

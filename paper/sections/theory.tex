@@ -84,7 +84,7 @@ $\frac{B}{g}+\frac{(B'-e/2)^2}{2eg}$ steps.
 \end{enumerate}
 \end{theorem}
 Case (d) shows that lookup decay is not a law. It is a property of the index. Case (d) needs keys of length $\Omega(\log n)$ and an agent that knows the exact key, which is where real text search fails.
-Case (a) is a hard limit but a distant one: with $B'=1.5\cdot10^5$, $e=40$ and $g=2000$ it is about $1.4\cdot10^5$ steps.
+Case (a) is a hard limit but a distant one: with $B'=1.5\cdot10^5$, $e=40$ and $g=2000$ it is about $1.4\cdot10^5$ steps. The bound is for a harness that compacts before the budget is exceeded. If the trigger is checked after a step, each cycle can be one step longer.
 In case (c) the success of one lookup falls slowly, but if every step needs a lookup the run succeeds with $(T!)^{-\gamma}$, which falls faster than any geometric rate.
 
 \subsection{From steps to runs}
@@ -157,5 +157,5 @@ class & harness & access success & what limits the run \\
 any $+\,V$ & verified, independent retries & -- & no limit for $\tau\le P_\infty$, at $O(\log t)$ cost per step \\
 \bottomrule
 \end{tabularx}
-\caption{Harness classes and their limits. For small constant hazard $h$ the horizon is about $\ln(1/\tau)/h$.}\label{tab:classes}
+\caption{Harness classes and their limits. With the plateau value of $h$, $\ln(1/\tau)/h$ is a lower estimate of the horizon, because the failure rate is lower before the plateau.}\label{tab:classes}
 \end{table}

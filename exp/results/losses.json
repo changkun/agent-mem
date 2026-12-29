@@ -1,15 +1,68 @@
 {
+ "claude-haiku-5-5 c600": {
+  "old_risk": 4043,
+  "new_risk": 1216,
+  "cut": 47,
+  "dropped": 541,
+  "new_cut": 24,
+  "new_dropped": 24,
+  "compactions": 152,
+  "over": 23,
+  "returned": 0,
+  "share_of_losses_in_worst_tenth": 0.49842767295597484,
+  "share_lossless": 0.5197368421052632
+ },
  "claude-haiku-5-5 c1500": {
-  "old_risk": 19264,
-  "new_risk": 2536,
-  "cut": 313,
+  "old_risk": 19505,
+  "new_risk": 2560,
+  "cut": 325,
   "dropped": 440,
-  "new_cut": 298,
+  "new_cut": 304,
   "new_dropped": 23,
-  "compactions": 317,
-  "over": 152,
-  "share_of_losses_in_worst_tenth": 0.5409683426443203,
-  "share_lossless": 0.5678233438485805
+  "compactions": 320,
+  "over": 155,
+  "returned": 0,
+  "share_of_losses_in_worst_tenth": 0.5412087912087912,
+  "share_lossless": 0.5625
+ },
+ "claude-haiku-5-5 c3000": {
+  "old_risk": 12333,
+  "new_risk": 1656,
+  "cut": 5,
+  "dropped": 7,
+  "new_cut": 11,
+  "new_dropped": 1,
+  "compactions": 207,
+  "over": 98,
+  "returned": 0,
+  "share_of_losses_in_worst_tenth": 1.0,
+  "share_lossless": 0.961352657004831
+ },
+ "claude-haiku-5-5 a1500": {
+  "old_risk": 20380,
+  "new_risk": 2560,
+  "cut": 70,
+  "dropped": 1142,
+  "new_cut": 156,
+  "new_dropped": 26,
+  "compactions": 320,
+  "over": 134,
+  "returned": 289,
+  "share_of_losses_in_worst_tenth": 0.8256814921090387,
+  "share_lossless": 0.7375
+ },
+ "claude-sonnet-5-6 c600": {
+  "old_risk": 1530,
+  "new_risk": 328,
+  "cut": 0,
+  "dropped": 54,
+  "new_cut": 7,
+  "new_dropped": 1,
+  "compactions": 41,
+  "over": 7,
+  "returned": 0,
+  "share_of_losses_in_worst_tenth": 0.9193548387096774,
+  "share_lossless": 0.8048780487804879
  },
  "claude-sonnet-5-6 c1500": {
   "old_risk": 7125,
@@ -20,8 +73,22 @@
   "new_dropped": 8,
   "compactions": 89,
   "over": 36,
+  "returned": 0,
   "share_of_losses_in_worst_tenth": 0.9148936170212766,
   "share_lossless": 0.8651685393258427
+ },
+ "claude-opus-5-6 c600": {
+  "old_risk": 2297,
+  "new_risk": 344,
+  "cut": 1,
+  "dropped": 106,
+  "new_cut": 0,
+  "new_dropped": 0,
+  "compactions": 43,
+  "over": 1,
+  "returned": 0,
+  "share_of_losses_in_worst_tenth": 0.4953271028037383,
+  "share_lossless": 0.6976744186046512
  },
  "claude-opus-5-6 c1500": {
   "old_risk": 6066,
@@ -32,6 +99,7 @@
   "new_dropped": 0,
   "compactions": 64,
   "over": 4,
+  "returned": 0,
   "share_of_losses_in_worst_tenth": 1.0,
   "share_lossless": 0.984375
  }

@@ -1,7 +1,7 @@
 {
  "E1": {
   "title": "R1, R2, R7: floor of S(k), saturation of the hazard, budgeted summaries.",
-  "seconds": 30.4,
+  "seconds": 29.3,
   "checks": [
    {
     "claim": "R2 S(k)",
@@ -10,7 +10,8 @@
     "held": true,
     "source": "spec",
     "error": 0.003947068831803513,
-    "note": ""
+    "note": "",
+    "direct": true
    },
    {
     "claim": "R2 S(k)",
@@ -19,7 +20,8 @@
     "held": true,
     "source": "spec",
     "error": 0.0072234629786194215,
-    "note": ""
+    "note": "",
+    "direct": true
    },
    {
     "claim": "R2 S(k)",
@@ -28,70 +30,78 @@
     "held": true,
     "source": "spec",
     "error": 0.008931932982044422,
-    "note": ""
+    "note": "",
+    "direct": true
    },
    {
     "claim": "R7/C3 hazard saturates",
-    "prediction": "SUM, geometric lag: limit 0.1900",
-    "observed": "max error 0.0020; late half grows 0.2% (slope 1.7e-06 +- 2.0e-05)",
+    "prediction": "SUM, geometric lag: plateau 0.0357",
+    "observed": "max error 0.0020; mean of the last 10 K 0.0357; late half grows 0.2% (slope 1.7e-06 +- 2.0e-05)",
     "held": true,
     "source": "spec",
     "error": 0.002019595264682643,
-    "note": ""
+    "note": "",
+    "direct": false
    },
    {
-    "claim": "R7/C3 hazard saturates",
-    "prediction": "SUM, uniform lag: limit 0.1900",
-    "observed": "max error 0.0031; late half grows 7.8% (slope 3.3e-04 +- 4.3e-05)",
+    "claim": "hazard follows the curve from R1 and R2",
+    "prediction": "SUM, uniform lag: limit 0.1900 for K to infinity",
+    "observed": "max error 0.0031; mean of the last 10 K 0.1763; late half grows 7.8% (slope 3.3e-04 +- 4.3e-05)",
     "held": true,
     "source": "spec",
     "error": 0.003057758544338124,
-    "note": ""
+    "note": "The lag law spreads with the run, so the hazard is still climbing at K=80. The run does not show the limit.",
+    "direct": false
    },
    {
-    "claim": "R7/C3 hazard saturates",
-    "prediction": "SUM, power 1.2 lag: limit 0.1900",
-    "observed": "max error 0.0030; late half grows 13.3% (slope 1.5e-04 +- 2.2e-05)",
+    "claim": "hazard follows the curve from R1 and R2",
+    "prediction": "SUM, power 1.2 lag: limit 0.1900 for K to infinity",
+    "observed": "max error 0.0030; mean of the last 10 K 0.0464; late half grows 13.3% (slope 1.5e-04 +- 2.2e-05)",
     "held": true,
     "source": "spec",
     "error": 0.0030061306880838495,
-    "note": ""
+    "note": "The lag law spreads with the run, so the hazard is still climbing at K=80. The run does not show the limit.",
+    "direct": false
    },
    {
     "claim": "R7/C3 hazard saturates",
-    "prediction": "GREP, geometric lag: limit 0.0252",
-    "observed": "max error 0.0007; late half grows 3.2% (slope 3.7e-06 +- 7.2e-06)",
+    "prediction": "GREP, geometric lag: plateau 0.0046",
+    "observed": "max error 0.0007; mean of the last 10 K 0.0047; late half grows 3.2% (slope 3.7e-06 +- 7.2e-06)",
     "held": true,
     "source": "spec",
     "error": 0.000696849544161212,
-    "note": ""
+    "note": "",
+    "direct": false
    },
    {
-    "claim": "R7/C3 hazard saturates",
-    "prediction": "GREP, uniform lag: limit 0.0252",
-    "observed": "max error 0.0016; late half grows 6.6% (slope 3.4e-05 +- 1.4e-05)",
+    "claim": "hazard follows the curve from R1 and R2",
+    "prediction": "GREP, uniform lag: limit 0.0252 for K to infinity",
+    "observed": "max error 0.0016; mean of the last 10 K 0.0233; late half grows 6.6% (slope 3.4e-05 +- 1.4e-05)",
     "held": true,
     "source": "spec",
     "error": 0.0016091575590973725,
-    "note": ""
+    "note": "The lag law spreads with the run, so the hazard is still climbing at K=90. The run does not show the limit.",
+    "direct": false
    },
    {
-    "claim": "R7/C3 hazard saturates",
-    "prediction": "GREP, power 1.2 lag: limit 0.0252",
-    "observed": "max error 0.0009; late half grows 15.2% (slope 2.2e-05 +- 8.1e-06)",
+    "claim": "hazard follows the curve from R1 and R2",
+    "prediction": "GREP, power 1.2 lag: limit 0.0252 for K to infinity",
+    "observed": "max error 0.0009; mean of the last 10 K 0.0061; late half grows 15.2% (slope 2.2e-05 +- 8.1e-06)",
     "held": true,
     "source": "spec",
     "error": 0.0009114633139564298,
-    "note": ""
+    "note": "The lag law spreads with the run, so the hazard is still climbing at K=80. The run does not show the limit.",
+    "direct": false
    },
    {
     "claim": "R7 used with lag in steps",
     "prediction": "loss = 1-(1-w)/(1-w r) with w=(1-1/lag)^L",
-    "observed": "relative error 11% to 76%; sign of error (R7-sim): mixed",
+    "observed": "relative error 11% to 76%; R7 loss too low in 9 of 9 settings",
     "held": false,
-    "source": "spec",
+    "source": "use",
     "error": 0.7575703940559183,
-    "note": "R7 needs the age to be geometric in compactions. A lag that is geometric in steps gives a different weight to age 0."
+    "note": "R7 needs the age to be geometric in compactions. A lag that is geometric in steps gives a different weight to age 0.",
+    "direct": false
    },
    {
     "claim": "R7 with phase average",
@@ -100,7 +110,8 @@
     "held": true,
     "source": "ext",
     "error": 0.023293590021533417,
-    "note": ""
+    "note": "",
+    "direct": false
    },
    {
     "claim": "R1 from a budget",
@@ -109,16 +120,18 @@
     "held": true,
     "source": "ext",
     "error": 0.0026505533854166707,
-    "note": ""
+    "note": "",
+    "direct": false
    },
    {
-    "claim": "K1' mean recall under uniform demand",
+    "claim": "V1 mean recall under uniform demand",
     "prediction": "both modes keep 60/600 = 0.100",
     "observed": "recursive 0.1000, rebuild 0.1000",
     "held": true,
     "source": "ext",
     "error": 0.0,
-    "note": ""
+    "note": "",
+    "direct": true
    },
    {
     "claim": "rebuild is better than recursive (common belief)",
@@ -127,28 +140,58 @@
     "held": false,
     "source": "ext",
     "error": null,
-    "note": "Not a claim of the spec. It fails for recall. Rebuild still avoids the build-up of corrupt values."
+    "note": "Not a claim of the spec. It fails for recall. Rebuild still avoids the build-up of corrupt values.",
+    "direct": false
    },
    {
     "claim": "P(T)=prod(1-h_t) with h_t of a fresh access",
     "prediction": "marginal rate 0.0506 at steps 30 to 90",
     "observed": "rate given no earlier failure 0.0280; max gap in P(T) 0.157 at T=48 (sim above)",
     "held": false,
-    "source": "spec",
+    "source": "use",
     "error": 0.15695012209465758,
-    "note": "Facts are read twice on average here. Success so far selects facts that are intact. The product form is too pessimistic unless every access is to a fresh fact."
+    "note": "Facts are read twice on average here. Success so far selects facts that are intact. The product form is too pessimistic unless every access is to a fresh fact.",
+    "direct": false
+   },
+   {
+    "claim": "survival curve at high precision (GREP, 40000 runs, 0.2 reads per step)",
+    "prediction": "T50 231",
+    "observed": "T50 235; max gap in P(T) 0.0101, band 0.0068",
+    "held": false,
+    "source": "use",
+    "error": 0.010080198671794993,
+    "note": "The remaining gap comes from facts that are read more than once. It is too small to see with 1000 runs.",
+    "direct": false
    }
   ],
-  "held": 12,
+  "held": {
+   "spec": [
+    9,
+    9
+   ],
+   "spec6": [
+    0,
+    0
+   ],
+   "use": [
+    0,
+    3
+   ],
+   "ext": [
+    3,
+    4
+   ]
+  },
   "failed": [
-   "R7 used with lag in steps: loss = 1-(1-w)/(1-w r) with w=(1-1/lag)^L",
-   "rebuild is better than recursive (common belief): rebuild gives higher recall",
-   "P(T)=prod(1-h_t) with h_t of a fresh access: marginal rate 0.0506 at steps 30 to 90"
+   "[use] R7 used with lag in steps: loss = 1-(1-w)/(1-w r) with w=(1-1/lag)^L",
+   "[ext] rebuild is better than recursive (common belief): rebuild gives higher recall",
+   "[use] P(T)=prod(1-h_t) with h_t of a fresh access: marginal rate 0.0506 at steps 30 to 90",
+   "[use] survival curve at high precision (GREP, 40000 runs, 0.2 reads per step): T50 231"
   ]
  },
  "E2": {
   "title": "R5, R6: mixtures decelerate. Error of a geometric extrapolation.",
-  "seconds": 1.0,
+  "seconds": 2.3,
   "checks": [
    {
     "claim": "R5 mixture",
@@ -157,7 +200,8 @@
     "held": true,
     "source": "spec",
     "error": 0.004863780582265054,
-    "note": ""
+    "note": "",
+    "direct": true
    },
    {
     "claim": "R5 mixture",
@@ -166,7 +210,8 @@
     "held": true,
     "source": "spec",
     "error": 0.009372324323206949,
-    "note": ""
+    "note": "",
+    "direct": true
    },
    {
     "claim": "R5 mixture",
@@ -175,49 +220,70 @@
     "held": true,
     "source": "spec",
     "error": 0.004871559899999878,
-    "note": ""
+    "note": "",
+    "direct": true
    },
    {
-    "claim": "geometric fit from early compactions predicts late recall",
+    "claim": "R1 with one rate, fitted early and used late, on mixed facts",
     "prediction": "recall at k=40 from the fit to k<=5: 0.005",
     "observed": "simulated 0.256, factor 51 too low",
     "held": false,
-    "source": "spec",
+    "source": "use",
     "error": 0.2506349607218448,
-    "note": "Expected by R5. The fit underestimates."
+    "note": "Expected by R5. The fit underestimates.",
+    "direct": false
    },
    {
     "claim": "R5 for a summary that fills up",
     "prediction": "log-convex: loss slows down",
     "observed": "recall 1.000 after 5, 0.827 after 12, 0.150 after 30; largest log-concavity gap 0.0899",
     "held": false,
-    "source": "spec",
+    "source": "use",
     "error": 0.08993333333333331,
-    "note": "R5 needs a rate per fact that is constant in time. A summary with free room loses nothing until it is full. Then a fit from early compactions is too high: fit to k<=12 gives 0.622 at k=30."
+    "note": "R5 needs a rate per fact that is constant in time. A summary with free room loses nothing until it is full. Then a fit from early compactions is too high: fit to k<=12 gives 0.622 at k=30.",
+    "direct": false
    },
    {
     "claim": "detecting R5 with probes up to k=10",
     "prediction": "one-sided test, level 0.05",
-    "observed": "facts needed for power 0.8: {'mild': None, 'three classes': 50}",
-    "held": true,
-    "source": "ext",
+    "observed": "facts needed for power 0.8 (None: more than 1600): {'mild': None, 'three classes': 50}; false alarms on one class 0.041 to 0.061",
+    "held": null,
+    "source": "info",
     "error": null,
-    "note": ""
+    "note": "Facts are independent here. Facts of one run share its compactions, so a real experiment needs more.",
+    "direct": false
    }
   ],
   "facts_for_power_80": {
    "mild": null,
    "three classes": 50
   },
-  "held": 4,
+  "held": {
+   "spec": [
+    3,
+    3
+   ],
+   "spec6": [
+    0,
+    0
+   ],
+   "use": [
+    0,
+    2
+   ],
+   "ext": [
+    0,
+    0
+   ]
+  },
   "failed": [
-   "geometric fit from early compactions predicts late recall: recall at k=40 from the fit to k<=5: 0.005",
-   "R5 for a summary that fills up: log-convex: loss slows down"
+   "[use] R1 with one rate, fitted early and used late, on mixed facts: recall at k=40 from the fit to k<=5: 0.005",
+   "[use] R5 for a summary that fills up: log-convex: loss slows down"
   ]
  },
  "E3": {
   "title": "K2 to K5: success against store size and horizon against window size.",
-  "seconds": 48.6,
+  "seconds": 42.1,
   "checks": [
    {
     "claim": "C2 flat index (equal-variance detection model)",
@@ -226,7 +292,18 @@
     "held": false,
     "source": "ext",
     "error": 0.05854167699758134,
-    "note": "q(n) falls slowly, about with sqrt(ln n), not as a power of n."
+    "note": "q(n) falls slowly, about with sqrt(ln n), not as a power of n.",
+    "direct": false
+   },
+   {
+    "claim": "C2 flat index, score law from the vector geometry",
+    "prediction": "d'=3.45, sd=0.94, no fitted parameter: q(4096)=0.429",
+    "observed": "max error 0.005",
+    "held": true,
+    "source": "ext",
+    "error": 0.004864315526221685,
+    "note": "",
+    "direct": false
    },
    {
     "claim": "K4 topic tree",
@@ -235,16 +312,18 @@
     "held": true,
     "source": "spec",
     "error": 0.0024219722222221796,
-    "note": ""
+    "note": "",
+    "direct": false
    },
    {
     "claim": "K4 chronological tree with mean labels",
     "prediction": "n^-0.0161",
     "observed": "q(64)=0.441, q(512)=0.095, q(4096)=0.015; K4 says 0.935, 0.905, 0.875",
     "held": false,
-    "source": "spec",
+    "source": "use",
     "error": 0.8604944144957415,
-    "note": "K4 needs the same hop success at every level. A label that averages unrelated children carries less signal near the root."
+    "note": "K4 needs the same hop success at every level. A label that averages unrelated children carries less signal near the root.",
+    "direct": false
    },
    {
     "claim": "K4 against a flat index",
@@ -253,16 +332,18 @@
     "held": true,
     "source": "ext",
     "error": null,
-    "note": "With the same label noise the tree loses in accuracy. It wins only in index tokens."
+    "note": "The topic tree has new label information at every level, so it beats the flat index. A tree whose labels only average the leaves has no new information and is far worse than the flat index.",
+    "direct": false
    },
    {
     "claim": "K3 reach bound",
     "prediction": "q <= min(1, J m/n)",
-    "observed": "largest excess 0.0028 (3 s.e. = 0.0075)",
+    "observed": "largest excess 0.0033 (3 s.e. = 0.0075)",
     "held": true,
     "source": "spec",
-    "error": 0.0027500000000000024,
-    "note": ""
+    "error": 0.0033250000000000224,
+    "note": "",
+    "direct": true
    },
    {
     "claim": "K5 exact key",
@@ -271,25 +352,48 @@
     "held": true,
     "source": "spec",
     "error": 0.0,
-    "note": ""
+    "note": "True by construction: distinct keys, and the agent knows the key.",
+    "direct": true
+   },
+   {
+    "claim": "K5 corrected: the key length must grow like log2 n",
+    "prediction": "random keys of b bits: q > 0.99 needs b >= log2(n/0.02), 17.6 at n=4096",
+    "observed": "q(4096) = 0.004 (4 bits), 0.063 (8 bits), 0.629 (12 bits), 0.968 (16 bits), 0.998 (20 bits); max error of the collision formula 0.0033",
+    "held": true,
+    "source": "spec6",
+    "error": 0.0033154705556539543,
+    "note": "",
+    "direct": false
+   },
+   {
+    "claim": "the key draw used in the agent runs",
+    "prediction": "same q(n) as explicit files and keys",
+    "observed": "max difference 0.0085",
+    "held": true,
+    "source": "ext",
+    "error": 0.008513020833333385,
+    "note": "",
+    "direct": false
    },
    {
     "claim": "K5 with key collisions kappa",
     "prediction": "flat in n (spec needs an injective key)",
-    "observed": "kappa=0.01: q(4096)=0.025; kappa=0.001: 0.240",
+    "observed": "kappa=0.01: q(4096)=0.024; kappa=0.001: 0.236",
     "held": false,
-    "source": "spec",
-    "error": 0.97475,
-    "note": "C2 returns once n*kappa is near 1. Then q is about 1/(n kappa)."
+    "source": "use",
+    "error": 0.97585,
+    "note": "C2 returns once n*kappa is near 1. Then q is about 1/(n kappa).",
+    "direct": false
    },
    {
     "claim": "q=(1-(1-kappa)^n)/(n kappa)",
     "prediction": "collision formula",
-    "observed": "max error 0.0027",
+    "observed": "max error 0.0067 against explicit keys",
     "held": true,
     "source": "ext",
-    "error": 0.002730488241308837,
-    "note": ""
+    "error": 0.00668016772848834,
+    "note": "",
+    "direct": false
    },
    {
     "claim": "K2 overflow bound",
@@ -298,34 +402,98 @@
     "held": false,
     "source": "spec",
     "error": 0.25,
-    "note": "The first cycle has no summary and no reload, so it is longer by (sigma+R)/g steps, and each cycle ends on a whole step. Adding (sigma+R)/g + K_max steps gives a valid bound."
+    "note": "The first cycle has no summary and no reload, so it is longer by (sigma+R)/g steps, and each cycle ends on a whole step. Adding (sigma+R)/g + B'/e steps gives a valid bound.",
+    "direct": false
    },
    {
-    "claim": "K2 with whole steps and a free first cycle",
-    "prediction": "steps <= K2 + (sigma+R)/g + B'/e + 1",
-    "observed": "largest ratio 0.986",
+    "claim": "K2 corrected (exact first cycle)",
+    "prediction": "steps <= B/g + (B'-e/2)^2/(2eg)",
+    "observed": "steps/bound from 1.009 to 1.082",
+    "held": false,
+    "source": "spec6",
+    "error": 0.08219531048698792,
+    "note": "The trigger is checked after a step, so a cycle has ceil, not floor, of its budget over g. That adds up to one step per cycle.",
+    "direct": false
+   },
+   {
+    "claim": "K2 corrected, plus one step per cycle",
+    "prediction": "steps <= B/g + (B'-e/2)^2/(2eg) + B'/e",
+    "observed": "steps/bound from 0.827 to 0.986",
     "held": true,
     "source": "ext",
     "error": 0.0,
-    "note": ""
+    "note": "",
+    "direct": false
+   },
+   {
+    "claim": "K3 corrected: index of the newest Jm files, recent demand",
+    "prediction": "reach 1-omega^(Jm) for every n",
+    "observed": "max error 0.0003 for Jm = 1, 2, 4, 8",
+    "held": true,
+    "source": "spec6",
+    "error": 0.00028275038182123957,
+    "note": "Holds for lags that are geometric in steps, because the age given age >= 1 is geometric.",
+    "direct": false
+   },
+   {
+    "claim": "K4 corrected: run success (T!)^-gamma",
+    "prediction": "50% horizon 17 steps with one lookup per step, gamma=0.0194",
+    "observed": "simulated 18 steps; max gap in P(T) 0.030",
+    "held": true,
+    "source": "spec6",
+    "error": 0.05882352941176472,
+    "note": "A tree with a partly full root has a whole extra hop, so the real curve is a staircase below or near n^-gamma.",
+    "direct": false
+   },
+   {
+    "claim": "K2 exponent: steps before overflow against B'",
+    "prediction": "2 (IDX is min(plateau, B'^2))",
+    "observed": "exponents 1.976, 1.969, 1.955",
+    "held": true,
+    "source": "spec",
+    "error": 0.04535770124318139,
+    "note": "",
+    "direct": false
    },
    {
     "claim": "horizon by window, hazard curve from R1, R2, H6, q(n)",
     "prediction": "T50 for 6 harnesses and 8 windows",
-    "observed": "median error 1.5%, worst 10.4% (HIER, W=112000); survival curve error at most 0.054 where no run overflows (95% band 0.043)",
+    "observed": "median error 1.5% (sampling noise alone gives 1.7%), worst 10.4% (HIER, W=112000); survival curve error at most 0.054 where no run overflows (95% band 0.043)",
     "held": true,
     "source": "spec",
     "error": 0.10441385856668249,
-    "note": ""
+    "note": "",
+    "direct": false
    },
    {
-    "claim": "IDX horizon is quadratic in B' when overflow binds",
-    "prediction": "exponent 2 for small windows",
-    "observed": "local exponents (small windows, large windows): FULL 0.90/0.99, SUM 0.57/0.84, IDX 1.72/0.55, BIDX 1.75/0.85, HIER 2.43/0.40, GREP 0.58/0.37",
+    "claim": "50% horizon against B', all classes",
+    "prediction": "local exponents, small and large windows",
+    "observed": "FULL 0.90/0.99, SUM 0.57/0.84, IDX 1.72/0.55, BIDX 1.75/0.85, HIER 2.43/0.40, GREP 0.58/0.37",
+    "held": null,
+    "source": "info",
+    "error": null,
+    "note": "With a large window every class flattens towards the baseline limit ln2/eps. Index overflow only binds for small windows.",
+    "direct": false
+   },
+   {
+    "claim": "table in section 4: horizon ln(1/tau)/h_inf for SUM and GREP",
+    "prediction": "at tau=1/2: SUM geometric 53, SUM uniform 4, GREP geometric 1783, GREP uniform 116",
+    "observed": "SUM geometric 101, SUM uniform 86, GREP geometric 1858, GREP uniform 525",
+    "held": false,
+    "source": "spec",
+    "error": 22.573636968125655,
+    "note": "The hazard climbs to h_inf from below, so ln(1/tau)/h_inf is only a lower bound. With a wide lag law most runs fail during the climb. Use the product of the hazards instead.",
+    "direct": false
+   },
+   {
+    "claim": "table in section 4: BIDX horizon sublinear in ln(1/tau)",
+    "prediction": "exponent < 1",
+    "observed": "SUM geometric 0.59, SUM uniform 0.45, BIDX geometric 0.31, BIDX uniform 0.27, HIER geometric 0.81, HIER uniform 0.47, GREP geometric 0.98, GREP uniform 0.56",
     "held": true,
     "source": "spec",
-    "error": 0.277193104824045,
-    "note": ""
+    "error": null,
+    "note": "True for BIDX, but also for every class under uniform lag, because the hazard then grows with t before it saturates. So this is not special to BIDX.",
+    "direct": false
    }
   ],
   "dprime_vectors": 3.592932101397213,
@@ -356,411 +524,31 @@
     0.3700900257449211
    ]
   },
-  "held": 8,
-  "failed": [
-   "C2 flat index (equal-variance detection model): q(n) from d'=3.59 fitted at n=2: q(4096)=0.489",
-   "K4 chronological tree with mean labels: n^-0.0161",
-   "K5 with key collisions kappa: flat in n (spec needs an injective key)",
-   "K2 overflow bound: steps <= (B'+e/2)^2/(2eg)"
-  ]
- },
- "E4": {
-  "title": "H2, H5, H6, H7: dichotomy, silent error floor, retries at log cost.",
-  "seconds": 41.9,
-  "checks": [
-   {
-    "claim": "H6 retries",
-    "prediction": "q(1-(1-q-s)^m)/(q+s), s(1-v) with verification",
-    "observed": "max error 0.0035, chi2 26 on 24, p=0.34",
-    "held": true,
-    "source": "spec",
-    "error": 0.003496481525713302,
-    "note": ""
-   },
-   {
-    "claim": "H2/H3",
-    "prediction": "no verification: P -> 0",
-    "observed": "P(20000)=0.000 [0.000, 0.005], T50=28, curve error 0.066",
-    "held": true,
-    "source": "spec",
-    "error": 0.06596472977889656,
-    "note": ""
-   },
-   {
-    "claim": "H2/H3",
-    "prediction": "v=1, 3 attempts: P -> 0",
-    "observed": "P(20000)=0.000 [0.000, 0.005], T50=823, curve error 0.036",
-    "held": true,
-    "source": "spec",
-    "error": 0.03577090188741716,
-    "note": ""
-   },
-   {
-    "claim": "H7",
-    "prediction": "v=0.95, log attempts: P -> 0",
-    "observed": "P(20000)=0.000 [0.000, 0.005], T50=541, curve error 0.026",
-    "held": true,
-    "source": "spec",
-    "error": 0.025917790986287603,
-    "note": ""
-   },
-   {
-    "claim": "H7",
-    "prediction": "v=1, log, 1% stuck: same as without stuck queries",
-    "observed": "P(20000)=0.223 [0.195, 0.253], T50=8981, curve error 0.777",
-    "held": false,
-    "source": "spec",
-    "error": 0.7769471115812434,
-    "note": "H7 needs independent retries."
-   },
-   {
-    "claim": "H7",
-    "prediction": "v=1, log attempts: P >= 1/2 for all T",
-    "observed": "P(20000)=1.000 [0.995, 1.000], T50=20000, curve error 0.001",
-    "held": true,
-    "source": "spec",
-    "error": 0.0005528888268845344,
-    "note": ""
-   },
-   {
-    "claim": "H7 cost",
-    "prediction": "O(log t) attempts per step",
-    "observed": "allowed rounds 9 at T=100, 19 at T=20000; used tokens per step 1043 and 1058 (no retries: 1009)",
-    "held": true,
-    "source": "spec",
-    "error": null,
-    "note": "The mean cost stays constant. Only the cap grows with log t. The attempts of one step must fit in the window, so with a fixed window the horizon is at most about exp(B' ln(1/f)/(2c)), not unbounded."
-   }
-  ],
-  "final_survival": {
-   "no verification": 0.0,
-   "v=1, 3 attempts": 0.0,
-   "v=0.95, log attempts": 0.0,
-   "v=1, log, 1% stuck": 0.22250000000000003,
-   "v=1, log attempts": 1.0
+  "held": {
+   "spec": [
+    6,
+    8
+   ],
+   "spec6": [
+    3,
+    4
+   ],
+   "use": [
+    0,
+    2
+   ],
+   "ext": [
+    5,
+    6
+   ]
   },
-  "held": 6,
   "failed": [
-   "H7: v=1, log, 1% stuck: same as without stuck queries"
-  ]
- },
- "E5": {
-  "title": "P1, P2: sweep the trigger, find the best cycle length.",
-  "seconds": 331.8,
-  "checks": [
-   {
-    "claim": "P1 L*=sqrt(2 ell/beta), ell from pending demand",
-    "prediction": "exponent -0.5 in beta; r=0.95, mean lag 30",
-    "observed": "exponent -0.545; L_emp/L* from 0.73 to 0.98",
-    "held": false,
-    "source": "spec",
-    "error": 0.36212921655246416,
-    "note": ""
-   },
-   {
-    "claim": "P1 when many facts are lost per compaction (r=0.6, mean lag 100)",
-    "prediction": "L* = 126, 89, 63, 45",
-    "observed": "best L = 90, 45, 17, 2",
-    "held": false,
-    "source": "spec",
-    "error": 21.360679774997894,
-    "note": "ell is not constant. Loss per step saturates at 1-qt when L is below (1-r)/r times the mean lag (here 67 steps). Below that length ell/L is not the cost."
-   },
-   {
-    "claim": "P1 hazard h(L), r=0.95, L>=5",
-    "prediction": "h0+beta L/2+ell/L",
-    "observed": "median relative error 1.9%, worst 28%",
-    "held": false,
-    "source": "spec",
-    "error": 0.282304703936747,
-    "note": ""
-   },
-   {
-    "claim": "hazard with loss from R7_phase",
-    "prediction": "all settings, all L",
-    "observed": "median relative error 0.2%, worst 17.0%",
-    "held": true,
-    "source": "ext",
-    "error": 0.17045370453688857,
-    "note": ""
-   },
-   {
-    "claim": "P2 more compactions can help",
-    "prediction": "h falls when L is cut from 130 to L*",
-    "observed": "beta=0.002, r=0.95: 0.150 -> 0.052; beta=0.008, r=0.95: 0.590 -> 0.136; beta=0.002, r=0.6: 0.194 -> 0.158; beta=0.004, r=0.6: 0.336 -> 0.205; beta=0.008, r=0.6: 0.614 -> 0.253",
-    "held": true,
-    "source": "spec",
-    "error": null,
-    "note": ""
-   }
-  ],
-  "optimum": [
-   {
-    "harness": "GREP",
-    "r": 0.95,
-    "mean_lag": 30.0,
-    "beta": 2e-05,
-    "ell": 0.03810000000000004,
-    "L_star": 61.725197448043886,
-    "L_exact": 59.0,
-    "L_emp": 60.62787229699568,
-    "lo": 58.42671386605852,
-    "hi": 62.85134194370393,
-    "h_min": 0.0013966666666666667,
-    "h_star": 0.001424503948960878,
-    "h_smallest_L": 0.011455238095238095,
-    "h_largest_L": 0.0017342857142857142,
-    "crossover": 1.5789473684210542
-   },
-   {
-    "harness": "GREP",
-    "r": 0.95,
-    "mean_lag": 30.0,
-    "beta": 5e-05,
-    "ell": 0.03810000000000004,
-    "L_star": 39.03844259188629,
-    "L_exact": 39.0,
-    "L_emp": 36.86370544029305,
-    "lo": 36.13141385302713,
-    "hi": 38.44736620625902,
-    "h_min": 0.0024004761904761903,
-    "h_star": 0.0024269221295943146,
-    "h_smallest_L": 0.011651428571428571,
-    "h_largest_L": 0.004027142857142857,
-    "crossover": 1.5789473684210542
-   },
-   {
-    "harness": "GREP",
-    "r": 0.95,
-    "mean_lag": 30.0,
-    "beta": 0.0002,
-    "ell": 0.03810000000000004,
-    "L_star": 19.519221295943144,
-    "L_exact": 18.0,
-    "L_emp": 17.980016346202838,
-    "lo": 17.634162379206437,
-    "hi": 18.310416721727997,
-    "h_min": 0.005627619047619048,
-    "h_star": 0.005803844259188629,
-    "h_smallest_L": 0.012984761904761905,
-    "h_largest_L": 0.014994761904761905,
-    "crossover": 1.5789473684210542
-   },
-   {
-    "harness": "GREP",
-    "r": 0.95,
-    "mean_lag": 30.0,
-    "beta": 0.0008,
-    "ell": 0.03810000000000004,
-    "L_star": 9.759610647971572,
-    "L_exact": 8.0,
-    "L_emp": 7.358140923785896,
-    "lo": 7.121947797403592,
-    "hi": 7.559647813817787,
-    "h_min": 0.014855238095238095,
-    "h_star": 0.015407688518377257,
-    "h_smallest_L": 0.01933,
-    "h_largest_L": 0.059405714285714284,
-    "crossover": 1.5789473684210542
-   },
-   {
-    "harness": "SUM",
-    "r": 0.95,
-    "mean_lag": 30.0,
-    "beta": 0.0002,
-    "ell": 0.30000000000000027,
-    "L_star": 54.772255750516635,
-    "L_exact": 59.0,
-    "L_emp": 53.65895803232104,
-    "lo": 53.09436531419473,
-    "hi": 54.21532325233092,
-    "h_min": 0.012831904761904761,
-    "h_star": 0.012854451150103328,
-    "h_smallest_L": 0.08777428571428571,
-    "h_largest_L": 0.017038095238095238,
-    "crossover": 1.5789473684210542
-   },
-   {
-    "harness": "SUM",
-    "r": 0.95,
-    "mean_lag": 30.0,
-    "beta": 0.0005,
-    "ell": 0.30000000000000027,
-    "L_star": 34.64101615137756,
-    "L_exact": 32.0,
-    "L_emp": 32.66706412193713,
-    "lo": 32.35280971223794,
-    "hi": 32.95484737069789,
-    "h_min": 0.02188714285714286,
-    "h_star": 0.02207050807568878,
-    "h_smallest_L": 0.09056761904761905,
-    "h_largest_L": 0.03925142857142857,
-    "crossover": 1.5789473684210542
-   },
-   {
-    "harness": "SUM",
-    "r": 0.95,
-    "mean_lag": 30.0,
-    "beta": 0.002,
-    "ell": 0.30000000000000027,
-    "L_star": 17.32050807568878,
-    "L_exact": 15.0,
-    "L_emp": 15.454350895382463,
-    "lo": 15.332077687614538,
-    "hi": 15.542156716931437,
-    "h_min": 0.05181285714285714,
-    "h_star": 0.05364101615137756,
-    "h_smallest_L": 0.10474809523809524,
-    "h_largest_L": 0.15024714285714286,
-    "crossover": 1.5789473684210542
-   },
-   {
-    "harness": "SUM",
-    "r": 0.95,
-    "mean_lag": 30.0,
-    "beta": 0.008,
-    "ell": 0.30000000000000027,
-    "L_star": 8.66025403784439,
-    "L_exact": 7.0,
-    "L_emp": 6.357879951920721,
-    "lo": 6.318887281070384,
-    "hi": 6.406681471875842,
-    "h_min": 0.1361795238095238,
-    "h_star": 0.1452820323027551,
-    "h_smallest_L": 0.16226047619047618,
-    "h_largest_L": 0.5898847619047619,
-    "crossover": 1.5789473684210542
-   },
-   {
-    "harness": "SUM",
-    "r": 0.6,
-    "mean_lag": 100.0,
-    "beta": 0.001,
-    "ell": 8.0,
-    "L_star": 126.49110640673517,
-    "L_exact": 87.0,
-    "L_emp": 90.36381715168034,
-    "lo": 88.72448473815936,
-    "hi": 92.29674392161876,
-    "h_min": 0.11879571428571428,
-    "h_star": 0.13599110640673517,
-    "h_smallest_L": 0.19248666666666667,
-    "h_largest_L": 0.12263428571428571,
-    "crossover": 66.66666666666667
-   },
-   {
-    "harness": "SUM",
-    "r": 0.6,
-    "mean_lag": 100.0,
-    "beta": 0.002,
-    "ell": 8.0,
-    "L_star": 89.44271909999159,
-    "L_exact": 48.0,
-    "L_emp": 44.71431115685707,
-    "lo": 44.379667911899425,
-    "hi": 45.03869952347598,
-    "h_min": 0.15849047619047618,
-    "h_star": 0.19788543819998317,
-    "h_smallest_L": 0.20074380952380952,
-    "h_largest_L": 0.19408761904761904,
-    "crossover": 66.66666666666667
-   },
-   {
-    "harness": "SUM",
-    "r": 0.6,
-    "mean_lag": 100.0,
-    "beta": 0.004,
-    "ell": 8.0,
-    "L_star": 63.245553203367585,
-    "L_exact": 22.0,
-    "L_emp": 17.366231525914618,
-    "lo": 17.0463401179436,
-    "hi": 18.54678323716309,
-    "h_min": 0.2049847619047619,
-    "h_star": 0.2909822128134703,
-    "h_smallest_L": 0.21779238095238096,
-    "h_largest_L": 0.33556714285714284,
-    "crossover": 66.66666666666667
-   },
-   {
-    "harness": "SUM",
-    "r": 0.6,
-    "mean_lag": 100.0,
-    "beta": 0.008,
-    "ell": 8.0,
-    "L_star": 44.721359549995796,
-    "L_exact": 2.0,
-    "L_emp": 2.0,
-    "lo": 2.0,
-    "hi": 3.124664459346057,
-    "h_min": 0.2525357142857143,
-    "h_star": 0.43377087639996637,
-    "h_smallest_L": 0.2525357142857143,
-    "h_largest_L": 0.6144604761904762,
-    "crossover": 66.66666666666667
-   }
-  ],
-  "held": 2,
-  "failed": [
-   "P1 L*=sqrt(2 ell/beta), ell from pending demand: exponent -0.5 in beta; r=0.95, mean lag 30",
-   "P1 when many facts are lost per compaction (r=0.6, mean lag 100): L* = 126, 89, 63, 45",
-   "P1 hazard h(L), r=0.95, L>=5: h0+beta L/2+ell/L"
-  ]
- },
- "E7": {
-  "title": "P5: feedback between lookups and compactions, and the working-set limit.",
-  "seconds": 11.2,
-  "checks": [
-   {
-    "claim": "P5 rate y",
-    "prediction": "one positive root of the fixed-point equation",
-    "observed": "y_sim/y_P5-1 from -31% to 1%, median -2.9%",
-    "held": false,
-    "source": "spec",
-    "error": 0.30960404068006864,
-    "note": "The last step of a cycle overshoots the trigger, so real cycles hold more than B' tokens. The error is below 4% while M <= 0.18 B' and grows when one step uses a large share of the context."
-   },
-   {
-    "claim": "compaction rate with whole-step cycles",
-    "prediction": "token path of hazard_curve",
-    "observed": "relative error at most 8%, median 2.6%",
-    "held": true,
-    "source": "ext",
-    "error": 0.07549203108161773,
-    "note": ""
-   },
-   {
-    "claim": "P5 bound",
-    "prediction": "y <= (g+M)/B'",
-    "observed": "max y/bound 0.997",
-    "held": true,
-    "source": "spec",
-    "error": 0.0,
-    "note": ""
-   },
-   {
-    "claim": "P5 collapse only if sigma+I+R >= B",
-    "prediction": "a step always completes otherwise",
-    "observed": "a step that needs D facts at once takes at most 15 compactions for D = 0.8 D_c and at least 396 for D = 1.4 D_c, D_c=(B'/c)/(1-r)",
-    "held": false,
-    "source": "spec",
-    "error": null,
-    "note": "P5 misses a second collapse. The facts of one step must be in the context together. If d*c*(1-r) > B' each compaction removes them faster than lookups bring them back."
-   },
-   {
-    "claim": "working-set limit d*c*(1-r) = B'",
-    "prediction": "cost explodes at x=1",
-    "observed": "cost at x=1.4 over cost at x=0.8: at least 135 in 6 settings",
-    "held": true,
-    "source": "ext",
-    "error": null,
-    "note": ""
-   }
-  ],
-  "held": 3,
-  "failed": [
-   "P5 rate y: one positive root of the fixed-point equation",
-   "P5 collapse only if sigma+I+R >= B: a step always completes otherwise"
+   "[ext] C2 flat index (equal-variance detection model): q(n) from d'=3.59 fitted at n=2: q(4096)=0.489",
+   "[use] K4 chronological tree with mean labels: n^-0.0161",
+   "[use] K5 with key collisions kappa: flat in n (spec needs an injective key)",
+   "[spec] K2 overflow bound: steps <= (B'+e/2)^2/(2eg)",
+   "[spec6] K2 corrected (exact first cycle): steps <= B/g + (B'-e/2)^2/(2eg)",
+   "[spec] table in section 4: horizon ln(1/tau)/h_inf for SUM and GREP: at tau=1/2: SUM geometric 53, SUM uniform 4, GREP geometric 1783, GREP uniform 116"
   ]
  }
 }

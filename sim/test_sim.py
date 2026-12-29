@@ -183,3 +183,30 @@ def test_vector_store_beats_chance_and_decays():
         hit = [S.VectorStore(rng, n).flat(rng.integers(0, n, 200)).mean() for _ in range(20)]
         q.append(np.mean(hit))
     assert q[0] > q[1] > 5 / 512
+
+
+def test_key_store_matches_a_direct_scan():
+    rng = np.random.default_rng(6)
+    ks = S.KeyStore(rng, 50, vocab=10)
+    tg = np.repeat(np.arange(50), 2000)
+    hit = ks.search(tg).reshape(50, 2000).mean(1)
+    same = np.array([(ks.key == k).sum() for k in ks.key])
+    assert np.abs(hit - 1 / same).max() < 0.06
+    assert S.KeyStore(rng, 300).search(np.arange(300)).all()
+
+
+def test_checks_can_cost_tokens():
+    h = replace(HARNESSES["GREP"], v=1.0, m=3)
+    a = simulate(h, Model(r=1.0), Task(T=300), R=4, stop_at_failure=False)
+    b = simulate(replace(h, c_check=500), Model(r=1.0), Task(T=300), R=4, stop_at_failure=False)
+    assert a.tokens == 1000 and b.tokens == 1500 and b.compactions > a.compactions
+
+
+def test_stuck_queries_formula():
+    h = replace(HARNESSES["GREP"], v=1.0, m=4)
+    m, task, st = Model(r=0.8, cx=0.2, pkey=0.6, u=0.3), Task(T=300), Stress(retry_stuck=0.3)
+    a = simulate(h, m, task, R=4000, seed=12, st=st)
+    P = 1 - np.searchsorted(np.sort(a.t_fail), np.arange(301), side="left") / 4000
+    good = np.abs(P - Th.survival(Th.hazard_curve(h, m, task, st=st)[0])).max()
+    bad = np.abs(P - Th.survival(Th.hazard_curve(h, m, task)[0])).max()
+    assert good < 0.03 and bad > 0.2

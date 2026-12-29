@@ -1,0 +1,132 @@
+{
+ "SUM": {
+  "n_runs": 5,
+  "steps_ok": 0.8166666666666667,
+  "first_failure": [
+   11,
+   14,
+   14,
+   16,
+   18
+  ],
+  "survival": [
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   0.8,
+   0.8,
+   0.8,
+   0.4,
+   0.4,
+   0.2,
+   0.2,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "models": {
+   "theory": {
+    "logloss": 0.4585787406888862,
+    "mean_pred": 0.784425,
+    "max_gap": 0.8146,
+    "inside_band": false,
+    "median_first": 5
+   },
+   "geom": {
+    "logloss": 0.42129373739761483,
+    "mean_pred": 0.8508958333333333,
+    "max_gap": 0.5254,
+    "inside_band": true,
+    "median_first": 10
+   },
+   "const": {
+    "logloss": 0.47150784181219746,
+    "mean_pred": 0.8527833333333333,
+    "max_gap": 0.6830999999999999,
+    "inside_band": false,
+    "median_first": 7
+   }
+  },
+  "entropy_floor_constant_fit": 0.4764105187520543,
+  "band": 0.6082104898799429,
+  "median_first": 14.0,
+  "share_failed_steps_inherited": 0.0,
+  "share_failed_steps_detected": 0.9090909090909091
+ },
+ "GREP": {
+  "n_runs": 5,
+  "steps_ok": 0.9416666666666667,
+  "first_failure": [
+   14,
+   25,
+   25,
+   25,
+   25
+  ],
+  "survival": [
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   0.8,
+   0.8,
+   0.8,
+   0.8,
+   0.8,
+   0.8,
+   0.8,
+   0.8,
+   0.8,
+   0.8,
+   0.8
+  ],
+  "models": {
+   "theory": {
+    "logloss": 0.25885870834473373,
+    "mean_pred": 0.9833125,
+    "max_gap": 0.14739999999999998,
+    "inside_band": true,
+    "median_first": 25
+   },
+   "geom": {
+    "logloss": 0.2601842791378244,
+    "mean_pred": 0.9854666666666667,
+    "max_gap": 0.12249999999999994,
+    "inside_band": true,
+    "median_first": 25
+   },
+   "const": {
+    "logloss": 0.3137886565991395,
+    "mean_pred": 0.9949999999999997,
+    "max_gap": 0.19999999999999996,
+    "inside_band": true,
+    "median_first": 25
+   }
+  },
+  "entropy_floor_constant_fit": 0.22235678813303203,
+  "band": 0.6082104898799429,
+  "median_first": 25.0,
+  "share_failed_steps_inherited": 0.0,
+  "share_failed_steps_detected": 0.8571428571428571
+ }
+}

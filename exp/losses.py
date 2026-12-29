@@ -11,6 +11,9 @@ from world import World
 HERE = pathlib.Path(__file__).parent
 
 
+SETTINGS = [("c", 600), ("c", 1500), ("c", 3000), ("a", 1500)]      # a = text over the limit goes back to the model
+
+
 def cached(model, prompt, tag):
     k = hashlib.sha256(json.dumps([model, H.SYS_COMPACT, prompt, "low", tag]).encode()).hexdigest()
     f = HERE / ".cache" / k[:2] / f"{k}.json"
@@ -21,16 +24,24 @@ def cached(model, prompt, tag):
 def main():
     out = {}
     for model, seeds in (("claude-haiku-5-5", 30), ("claude-sonnet-5-6", 6), ("claude-opus-5-6", 4)):
-        for size in (600, 1500, 3000):
-            b, t = H.Budget(size), dict(old_risk=0, new_risk=0, cut=0, dropped=0, new_cut=0, new_dropped=0, compactions=0, over=0, bursts=[])
+        for rule, size in SETTINGS[:4 if "haiku" in model else 3]:
+            b, t = H.Budget(size, over="ask" if rule == "a" else "cut"), dict(old_risk=0, new_risk=0, cut=0, dropped=0, new_cut=0, new_dropped=0, compactions=0, over=0, returned=0, bursts=[])
             for s in range(seeds):
                 w, st = World(s, 32), ""
                 for j in range(1, 33):
                     r = cached(model, H.p_sum(st, w.segments[j - 1], b), str(s))
                     if r is None:
                         break
-                    raw = H.tag(r["text"], "summary"); new = b.cut(raw)
+                    raw = H.tag(r["text"], "summary")
                     t["compactions"] += 1; t["over"] += len(raw) > size
+                    for i in range(3 if rule == "a" else 0):
+                        if len(raw) <= size:
+                            break
+                        r = cached(model, H.p_shorten(raw, b), f"{s}-{i}")
+                        if r is None:
+                            break
+                        t["returned"] += 1; raw = H.tag(r["text"], "summary")
+                    new = b.cut(raw)
                     lost = 0
                     for f in w.truth(j).values():
                         fresh = f["seg"] == j
@@ -44,8 +55,8 @@ def main():
             if t["compactions"]:
                 x = sorted(t.pop("bursts"), reverse=True)
                 t["share_of_losses_in_worst_tenth"] = sum(x[:max(1, len(x) // 10)]) / max(1, sum(x)); t["share_lossless"] = sum(v == 0 for v in x) / len(x)
-                out[f"{model} c{size}"] = t
-                print(model, size, t)
+                out[f"{model} {rule}{size}"] = t
+                print(model, rule, size, t)
     (HERE / "results" / "losses.json").write_text(json.dumps(out, indent=1))
 
 

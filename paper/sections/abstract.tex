@@ -1,0 +1,12 @@
+\begin{abstract}
+Agents on long tasks compact their context, store the full history outside, and load parts of it by tool calls.
+A common expectation is that such agents forget more with each compaction, find the right memory less often, and therefore have a limited horizon.
+We state this conjecture as four claims and test it with proofs in Lean~4, a simulator that does not use the formulas, experiments on Claude Haiku 5.5, Sonnet 5.6 and Opus 5.6, and predictions committed before the data.
+The claims hold for some harnesses and fail for others with the same model, so they are properties of the pair (model, harness).
+(i)~Forgetting depends on the amount of live information relative to the capacity of the summary, not on the number of compactions.
+(ii)~With an external store, access to old facts falls to a floor set by the lookup, not to zero.
+(iii)~Lookup decay is a property of flat indexes and of how the model uses them; copying the matching index line before the choice raised first-try success of Haiku 5.5 at 128 files from \rHaikuNameLast{} to \rHaikuQuoteLast{}.
+(iv)~Every setup with a constant failure rate has a finite horizon, also with perfect memory. Verification with independent retries removes the limit only if no error stays undetected.
+The predictions for summary capacity at other length limits held approximately for \SCALEMODELS. Two other predictions failed: returning over-long summaries to the model instead of cutting them only delayed the loss, and the predicted time of the first failure in complete runs was too early.
+We derive a procedure for harness design from the theory: find the largest failure term, compare live information with summary capacity, then fix the lookup, verification and trigger in this order.
+\end{abstract}

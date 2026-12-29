@@ -1,13 +1,28 @@
 mix,facts,power
-three classes,50,0.8525
-three classes,100,0.9925
+three classes,10,0.313
+three classes,20,0.55
+three classes,30,0.662
+three classes,50,0.868
+three classes,100,0.991
 three classes,200,1
 three classes,400,1
 three classes,800,1
 three classes,1600,1
-mild,50,0.1175
-mild,100,0.1
-mild,200,0.1875
-mild,400,0.265
-mild,800,0.445
-mild,1600,0.71
+mild,10,0.078
+mild,20,0.08
+mild,30,0.074
+mild,50,0.107
+mild,100,0.155
+mild,200,0.195
+mild,400,0.294
+mild,800,0.479
+mild,1600,0.676
+one class,10,0.054
+one class,20,0.049
+one class,30,0.05
+one class,50,0.043
+one class,100,0.041
+one class,200,0.053
+one class,400,0.041
+one class,800,0.052
+one class,1600,0.061

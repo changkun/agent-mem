@@ -196,7 +196,12 @@ def main():
         rows = [dict(r, grade="ok" if r["in_state"] else "miss") for r in summary_rows(m, tag)]       # target: value present in the summary
         y = np.array([r["grade"] == "ok" for r in rows], float)
         null = float(-np.mean(y * np.log(y.mean()) + (1 - y) * np.log(1 - y.mean()))) if 0 < y.mean() < 1 else 0.0
-        out[m] = dict(rows=len(rows), seeds=len({r["seed"] for r in rows}), null=null, capacity=cap_only(rows), models={})
+        cell = {}
+        for r, v in zip(rows, y):
+            cell.setdefault((r["seed"], r["K"]), []).append(v)
+        # best possible for a model that knows how many facts each run holds at each K, but not which ones
+        oracle = float(np.mean([-(v * np.log(max(np.mean(c), 1e-9)) + (1 - v) * np.log(max(1 - np.mean(c), 1e-9))) for c in cell.values() for v in c]))
+        out[m] = dict(oracle=oracle, rows=len(rows), seeds=len({r["seed"] for r in rows}), null=null, capacity=cap_only(rows), models={})
         print(m, "rows", len(rows), "null", round(null, 4), "c", out[m]["capacity"])
         base = None
         for name in MODELS:
@@ -207,7 +212,9 @@ def main():
             out[m]["models"][name] = dict(loso=v, per_seed=per, theta=[float(x) for x in t], seeds_better_than_m0=int((d < 0).sum()))
             print(f"  {name:28s} LOSO log loss {v:.4f}  better than M0 on {(d < 0).sum()}/{len(d)} seeds  theta {np.round(t, 2)}")
     (DATA.parent / "results").mkdir(exist_ok=True)
-    (DATA.parent / "results" / ("ladder.json" if tag == "c1500" else f"ladder_{tag}.json")).write_text(json.dumps(out, indent=1))
+    f = DATA.parent / "results" / ("ladder.json" if tag == "c1500" else f"ladder_{tag}.json")
+    old = json.loads(f.read_text()) if f.exists() else {}
+    f.write_text(json.dumps({**old, **out}, indent=1))
 
 
 if __name__ == "__main__":

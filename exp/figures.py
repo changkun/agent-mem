@@ -96,7 +96,7 @@ def routing_fig():
         ax.set_xscale("log", base=2); ax.set_xticks(ns, [str(n) for n in ns]); ax.set_ylim(0, 1.03)
         ax.set_title(S.MODEL_LABEL[m]); ax.set_xlabel("files in the store, n")
     axs[0][0].set_ylabel("right file (or line) at first try")
-    h, l = axs[0][0].get_legend_handles_labels()
+    h, l = max((x.get_legend_handles_labels() for x in axs.flat), key=lambda t: len(t[0]))
     fig.legend(h, l, ncol=3, loc="upper center", bbox_to_anchor=(0.5, 1.08))
     fig.tight_layout(); fig.savefig(FIG / "claude_routing.pdf"); plt.close(fig)
 
@@ -110,18 +110,18 @@ def ladder_fig():
     for i, m in enumerate(ms):
         v = [d[m]["models"][n]["loso"] for n in names]
         ax.plot(v, range(len(names)), ls="none", marker="osD"[i], color=S.MODEL_COLOR[m], label=S.MODEL_LABEL[m], mec="white", mew=0.7, ms=6.5)
-    ax.set_yticks(range(len(names)), names); ax.invert_yaxis(); ax.set_xlabel("held-out log loss (lower is better)"); ax.set_title("(a) model ladder"); ax.legend(loc="lower right"); ax.grid(axis="y", lw=0.4)
+    ax.set_yticks(range(len(names)), names); ax.invert_yaxis(); ax.set_xlabel("held-out log loss (lower is better)"); ax.set_title("(a) model ladder"); ax.set_xlim(-0.03, 0.78); ax.legend(loc="center", bbox_to_anchor=(0.27, 0.5), frameon=True, framealpha=1, edgecolor="none"); ax.grid(axis="y", lw=0.4)
+    import fit as F
     ax = axs[1]
-    for i, m in enumerate(ms):
-        rows = [r for r in load(f"probe_{m}_c1500*.jsonl") if r["arm"] == "SUM"]
-        ks = sorted({r["K"] for r in rows})
-        N = [np.mean([r["n_live"] for r in rows if r["K"] == k]) for k in ks]
-        e = np.array([cluster_ci([r for r in rows if r["K"] == k], lambda r: r["in_state"]) for k in ks])
-        ax.errorbar(N, e[:, 0], yerr=[e[:, 0] - e[:, 1], e[:, 2] - e[:, 0]], ls="none", marker="osD"[i], color=S.MODEL_COLOR[m], mec="white", mew=0.7, elinewidth=1, label=S.MODEL_LABEL[m])
-        C = d[m]["capacity"]; x = np.geomspace(6, 230, 200)
-        ax.plot(x, np.minimum(1, C / x), color=S.MODEL_COLOR[m], lw=1.2)
+    for i, m in enumerate(ms[:2]):
+        g = {}
+        for r in F.summary_rows(m, "c1500"):
+            g.setdefault(r["seed"], {}).setdefault(r["K"], []).append((r["n_live"], r["in_state"]))
+        for j, (s, v) in enumerate(sorted(g.items())):
+            ks = sorted(v)
+            ax.plot([v[k][0][0] for k in ks], [np.mean([y for _, y in v[k]]) for k in ks], color=S.MODEL_COLOR[m], lw=1.0, alpha=0.75, marker="osD"[i], ms=2.5, label=S.MODEL_LABEL[m] if j == 0 else None)
     ax.set_xscale("log"); ax.set_xticks([8, 25, 50, 100, 200], ["8", "25", "50", "100", "200"]); ax.minorticks_off(); ax.set_ylim(0, 1.05)
-    ax.set_xlabel("live facts so far, N"); ax.set_ylabel("share of facts in summary"); ax.set_title(r"(b) recall and $\min(1, c_\sigma/N)$"); ax.legend(loc="lower left")
+    ax.set_xlabel("live facts so far, N"); ax.set_ylabel("share of facts in summary"); ax.set_title("(b) single runs"); ax.legend(loc="lower left")
     fig.tight_layout(); fig.savefig(FIG / "claude_ladder.pdf"); plt.close(fig)
 
 
@@ -148,7 +148,7 @@ def scaling_fig():
         ax.set_xscale("log"); ax.set_xticks([8, 25, 50, 100, 200], ["8", "25", "50", "100", "200"]); ax.minorticks_off(); ax.set_ylim(0, 1.05)
         ax.set_title(S.MODEL_LABEL[m]); ax.set_xlabel("live facts so far, N")
     axs[0][0].set_ylabel("share of facts in summary")
-    h, l = axs[0][0].get_legend_handles_labels()
+    h, l = max((x.get_legend_handles_labels() for x in axs.flat), key=lambda t: len(t[0]))
     fig.legend(h, l, ncol=3, loc="upper center", bbox_to_anchor=(0.5, 1.07))
     fig.tight_layout(); fig.savefig(FIG / "claude_scaling.pdf"); plt.close(fig)
 
@@ -165,7 +165,7 @@ def mechanism_fig():
         a, b = (t["dropped"] + t["new_dropped"]) / n, (t["cut"] + t["new_cut"]) / n
         ax.bar(i, a, width=0.55, color=S.BLUE, label="left out by the model" if i == 0 else None)
         ax.bar(i, b, width=0.55, bottom=a + (0.03 if a and b else 0), color=S.ORANGE, label="cut off by the harness" if i == 0 else None)
-    ax.set_xticks(range(len(names)), [S.MODEL_LABEL[m].replace(" ", "\n") for m, _ in names]); ax.set_ylabel("facts lost per compaction"); ax.set_title("(a) how facts leave"); ax.legend(loc="upper right"); ax.grid(axis="x", visible=False)
+    ax.set_xticks(range(len(names)), [S.MODEL_LABEL[m].replace(" ", "\n") for m, _ in names]); ax.set_ylabel("facts lost per compaction"); ax.set_title("(a) how facts leave"); ax.set_ylim(0, 5); ax.legend(loc="upper right"); ax.grid(axis="x", visible=False)
     ax = axs[1]
     for tag, lab, c, mk in (("c1500", "too long: cut", S.ORANGE, "^"), ("a1500", "too long: sent back", S.AQUA, "D")):
         r = F.summary_rows(H, tag)
@@ -197,14 +197,16 @@ def e2e_fig():
         ax.fill_between(T, np.clip(o - r["band"], 0, 1), np.clip(o + r["band"], 0, 1), step="post", color=S.INK2, alpha=0.13, lw=0)
         ax.step(T, o, where="post", color=S.INK, lw=1.6, label="observed, 95% band")
         for n, c, ls in (("theory", S.BLUE, "-"), ("geom", S.ORANGE, "--"), ("const", S.AQUA, ":")):
+            if a == "FULL" and n == "geom":
+                continue            # no summary, so both predictors are the same
             ax.plot(T, [1] + p[n]["survival"], color=c, ls=ls, lw=1.5, label={"theory": "capacity theory", "geom": "geometric $r^k$", "const": "constant rate"}[n])
         ax.set_title(f"{S.MODEL_LABEL[m]}, {a} ({r['n_runs']} runs)", fontsize=7.5); ax.set_ylim(0, 1.03)
     for ax in axs[-1]:
         ax.set_xlabel("steps, T")
     for ax in axs[:, 0]:
         ax.set_ylabel("runs without failure")
-    h, l = axs[0][0].get_legend_handles_labels()
-    fig.legend(h, l, ncol=4, loc="upper center", bbox_to_anchor=(0.5, 1.04))
+    h, l = max((x.get_legend_handles_labels() for x in axs.flat), key=lambda t: len(t[0]))
+    fig.legend(h, l, ncol=4, loc="upper center", bbox_to_anchor=(0.5, 1.05))
     fig.tight_layout(); fig.savefig(FIG / "claude_e2e.pdf"); plt.close(fig)
 
 

@@ -1,0 +1,120 @@
+\section{Tests on Claude models}\label{sec:claude}
+
+\subsection{Setup}
+\paragraph{Task.} A synthetic operations log. Each segment is the work between two compactions, about 1000 tokens. It sets 8 values for 2 services, for example
+``\texttt{fraud-worker-ap: ttl\_seconds is now 32066}'', mixed with 16 unrelated lines. Names are easy to confuse, a third of the facts use an alias or a pronoun, and later segments change some values.
+The correct answer is the latest value. After $K$ compactions the agent is asked for facts of every age. After 32 compactions about 190 facts are live.
+
+\paragraph{Harnesses.} \harness{Full} keeps the whole log in context. \harness{Sum} rewrites a summary at every compaction, with a hard limit of 1500 characters; text over the limit is cut.
+\harness{Idx} adds one annotation line per stored file and a tool that opens files. \harness{Grep} adds a regular-expression search over the stored files instead.
+\harness{Bidx} has one 1500-character note that may hold facts and pointers to files. \harness{Rebuild} writes one summary from the raw log at question time. Tool harnesses allow 4 lookups per question.
+
+\paragraph{Models.} Haiku 5.5 (\nHaikuSeeds{} independent runs), Sonnet 5.6 (\nSonnetSeeds{}) and Opus 5.6 (\nOpusSeeds{}), all at low effort. Intervals are 95\% bootstrap intervals over runs.
+With 2 or 3 runs they are only a rough guide. The experiments used \calls{} calls with a list price of about \usd{} USD.
+
+\paragraph{A measurement error we made and fixed.} Our first check for ``value is in the summary'' needed a word boundary before the number. When space got tight, the models changed from \texttt{rate=78728} to \texttt{RL78728}, and the check reported a sudden loss of all facts at $K=16$. The raw summaries showed that nothing was lost. All numbers below use a check on digits only.
+
+\subsection{Forgetting depends on model and harness}
+\begin{figure}[t]\centering
+\includegraphics[width=\textwidth]{figures/claude_probe}
+\caption{Share of correct answers against the number of compactions. Same questions for all harnesses. Bands are 95\% bootstrap intervals over runs.}\label{fig:probe}
+\end{figure}
+\Cref{fig:probe} shows the main result. After 32 compactions, a summary alone gives \rHaikuSUM{} correct answers with Haiku 5.5, \rSonnetSUM{} with Sonnet 5.6 and \rOpusSUM{} with Opus 5.6.
+With a store, Haiku 5.5 reaches \rHaikuIDX{} (\harness{Idx}) and \rHaikuGREP{} (\harness{Grep}). Changing the harness and changing the model have effects of similar size here,
+and they interact: for Opus the harness hardly matters at this scale, because its summary does not overflow.
+\harness{Bidx} is the weakest design for Haiku and Sonnet. Facts and pointers compete for the same space, as \cref{thm:address}(b) describes.
+\harness{Rebuild} is worse than the recursive summary for Haiku (\rHaikuREBUILD{} against \rHaikuSUM{}).
+
+\subsection{What a summary holds}\label{sec:capacity}
+\begin{figure}[t]\centering
+\includegraphics[width=\textwidth]{figures/claude_scaling}
+\caption{Share of live facts in the summary for three length limits. Lines show $\min(1,c_\sigma/N)$. Solid lines are fitted at 1500 characters. Dashed lines are predictions for other limits, scaled in proportion and committed before those runs.}\label{fig:scaling}
+\end{figure}
+Models do not start with a dense summary. They write readable text first and switch to a tighter notation each time the limit binds.
+Opus 5.6 held \peakOpus{} facts on average at the end, in 1500 characters, and lost almost nothing. Loss begins only when the notation cannot get tighter.
+So the capacity $c_\sigma$ is a limit that the model approaches, not a constant from the start.
+
+\paragraph{Prediction 1: capacity is proportional to the limit.} From the 1500-character runs we predicted the capacity at 600 characters and committed the numbers first.
+Sonnet: predicted \cPredSonnetSix{}, observed \cObsSonnetSix{}. Opus: predicted at least \cPredOpusSix{}, observed \cObsOpusSix{}. Haiku: predicted \cPredHaikuSix{} and \cPredHaikuThree{} (3000 characters), observed \cObsHaikuSix{} and \cObsHaikuThree{}.
+\HAIKUSCALE
+
+\paragraph{Dense text is harder to use.} A value in the summary is useless if the reader cannot assign it. We found three forms.
+(i) \emph{Lost names.} To save space, models shorten service names. Haiku dropped parts of some names, for example \texttt{fraud-worker-ap} became \texttt{worker-ap}. Of \nHaikuUnnamed{} questions about facts without a full name it answered \nHaikuUnnamedOk{}. Sonnet and Opus shortened names with a legend and with region headings, and answered \nSonnetUnnamedOk{} of \nSonnetUnnamed{} and \nOpusUnnamedOk{} of \nOpusUnnamed{}.
+(ii) \emph{Reading errors.} When the value was in the summary, Haiku answered \readHaikuFirst{} at $K=1$ and \readHaikuLast{} at $K=32$. Two values in one question: \rBaseEarly{} up to $K=12$ and \rBaseLate{} at $K=24$.
+(iii) \emph{Private codes.} At 600 characters and $K=16$, Opus still had \tightOpusHeld{} of the asked values in its summary but answered only \tightOpusOk{}. The next call of the same model could not decode the notation.
+The capacity for use is therefore smaller than the capacity for storage.
+
+\paragraph{Refusals.} When the notation became very dense, the provider's safety classifier refused the compaction request, with the reason ``cryptanalysis''. This ended \refusedChains{} of the \refusedTotal{} Sonnet and Opus chains with a character limit before $K=32$. We did not reword the prompt to avoid it. For an agent this is a stop, and it is a cost of dense summaries that no theory of recall contains. Data after a refusal are missing, so the late Sonnet values come from fewer runs.
+
+\subsection{How facts leave a summary}
+\begin{figure}[t]\centering
+\includegraphics[width=\textwidth]{figures/claude_mechanism}
+\caption{(a) Facts lost per compaction, by route. (b) Share of facts in the summary if a text over the limit is cut, or sent back to the model to be shortened. (c) Share of correct answers among facts that are in the summary (\harness{Sum}).}\label{fig:mechanism}
+\end{figure}
+Losses come in bursts. For Haiku \rHaikuLossless{} of the compactions lost nothing, and the worst tenth of the compactions caused \rHaikuBurst{} of the losses (Sonnet: \rSonnetBurst{}).
+This violates A1: facts of one run are lost together.
+
+\paragraph{Prediction 2: return instead of cut. It failed.} Haiku exceeded the limit in \rHaikuOver{} of its compactions, and \rHaikuCutShare{} of its lost facts had been written and were then cut off.
+We predicted that sending the text back for shortening would halve the loss rate of old facts and give clearly higher recall at $K=32$. Neither happened. The loss rate per compaction was \rHaikuLossRate{} with the cut and \rAskLossRate{} with the return.
+The return delayed the loss and then made it larger (\cref{fig:mechanism}b). At $K=12$ the share held was \rAskTwelve{} with the return and \rCutTwelve{} with the cut. At $K=32$ it was \rAskThirtytwo{} and \rCutThirtytwo{}.
+With the return, \rAskBurst{} of the losses came from the worst tenth of the compactions. When the model has to shorten a text that is already dense, it sometimes drops a large part of it at once.
+So the cut is a slow leak, and the return is a rare, large loss. Neither raises the capacity.
+
+\subsection{Compactions or information?}\label{sec:cadence}
+\begin{figure}[t]\centering
+\includegraphics[width=\textwidth]{figures/claude_isolation}
+\caption{(a) Haiku 5.5: further compactions without new facts, against compactions that each bring 8 facts. (b) The same 32 segments, compacted in 1 to 32 rounds. (c) The full log in context, with more unrelated text.}\label{fig:isolation}
+\end{figure}
+\textbf{Idle compactions.} After 4 segments with facts we added 28 segments without any. The share of facts in the summary went from \rIdleStart{} to \rIdleEnd{}, a loss of \rIdleRate{} per compaction. An independent repetition ended at 0.92.
+Rewriting alone has a small cost, but not zero.
+
+\textbf{Cadence.} We then fixed the information (32 segments) and changed only the number of compactions. \Cref{thm:conserve} predicts no effect.
+For Sonnet the share held was \cadSonnetTwo{}, \cadSonnetFour{}, \cadSonnetEight{} and \cadSonnetSixteen{} for 2, 4, 8 and 16 compactions, in line with the theorem, and \cadSonnetOne{} for a single one.
+For Haiku it was \cadHaikuOne{} for one compaction, \cadHaikuTwo{} for 2, \cadHaikuSixteen{} for 16 and \cadHaikuThirtytwo{} for 32.
+So more compactions did not reduce recall. It was lowest for one large compaction in both models, although the interval for Sonnet is wide. The likely reason is that a model does not reach its densest notation in one pass over a long text.
+This contradicts the conjecture and also the constant $c_\sigma$ in our theorem.
+
+\textbf{Context rot.} With the full log in context, Haiku answered \rRotLow{} at \rRotLowTok{}k tokens, \rRotMid{} at \rRotMidTok{}k and \rRotHigh{} at \rRotHighTok{}k. Not compacting has a price as well.
+
+\subsection{Finding the right file}\label{sec:routing}
+\begin{figure}[t]\centering
+\includegraphics[width=.92\textwidth]{figures/claude_routing}
+\caption{Success of the first lookup against the number of files. The same questions and annotations are used at every size.}\label{fig:routing}
+\end{figure}
+\Cref{fig:routing} separates the lookup from the summary. The index lists one annotation line per file, and the model names one file.
+If Haiku may reply only with the name, success falls from \rHaikuNameFirst{} at 4 files to \rHaikuNameLast{} at 128. If it must copy the matching line first, success at 128 files is \rHaikuQuoteLast{}.
+The index, the model and the effort are the same. Sonnet does not need the quote (\rSonnetNameLast{} against \rSonnetQuoteLast{}).
+The first text search succeeds in \rHaikuGrepFirst{} (Haiku) and \rSonnetGrepFirst{} (Sonnet) of the cases at 4 files and in \rHaikuGrepLast{} and \rSonnetGrepLast{} at 128. It is worse at the start, because the log uses aliases and pronouns, but it declines little.
+The decline comes from outdated values that also match (\rHaikuStaleLast{} and \rSonnetStaleLast{} at 128 files), the silent errors of \cref{thm:silent}.
+
+\subsection{Hill climb: which retention law fits?}\label{sec:ladder}
+\begin{figure}[t]\centering
+\includegraphics[width=\textwidth]{figures/claude_ladder}
+\caption{(a) Held-out log loss of the retention models. (b) Share of facts in the summary for each single run.}\label{fig:ladder}
+\end{figure}
+\begin{table}[t]\centering\small
+\begin{tabular}{@{}llccc@{}}
+\toprule
+ & retention model & Haiku 5.5 & Sonnet 5.6 & Opus 5.6 \\
+\midrule
+\ladderRows
+\bottomrule
+\end{tabular}
+\caption{Log loss on the run left out (lower is better). Target: is a live fact in the 1500-character summary, for 14 checkpoints. Each step was added to fix the largest error of the step before.}\label{tab:ladder}
+\end{table}
+We started from the geometric law $r^k$ and added one mechanism at a time (\cref{tab:ladder}).
+For Haiku the best model has a capacity that grows with demand, random eviction, a small loss per rewrite and an age preference (M8).
+A capacity without eviction order (M4) is worse than the geometric law, because old facts have been exposed to more evictions.
+The gain is modest. The log loss is \ladderHaikuNull{} for a constant, \ladderHaikuGeom{} for the geometric law and \ladderHaikuBest{} for M8.
+A reference that knows the share of facts held in each run at each checkpoint, but not which facts, reaches \ladderHaikuOracle{}. M8 covers \ladderShare{} of the distance from the constant to this reference.
+For Sonnet no model beats a constant. One of its three runs lost facts early and the other two did not (\cref{fig:ladder}b), and no model of the ladder predicts which.
+The limit on precision is now the difference between runs, not the shape of the curve.
+
+\subsection{Prediction of whole runs}\label{sec:e2e}
+\begin{figure}[t]\centering
+\includegraphics[width=\textwidth]{figures/claude_e2e}
+\caption{Share of runs without a failed step. Black: observed, with a 95\% band. Lines: predictions committed before the results, from calibration data only.}\label{fig:e2e}
+\end{figure}
+The last test uses new runs. A run has 24 steps. In each step a new segment arrives, the memory is compacted, and the agent must report two earlier values. The harness adds them and writes the sum into the next segment, where a later step may need it. A wrong step can thus spoil later steps.
+We predicted the share of runs without a failure after each step from the calibration data alone (retention model M8, read rate, lookup curves), and compared with two simpler predictors: $r^k$ instead of the capacity model, and a constant success rate per access.
+\EETEXT

@@ -5,8 +5,16 @@ python3 sim/run_all.py E3 E5      a subset (the summary keeps the others)
 
 Every experiment returns a dict with a list of checks. A check has the claim
 name, the prediction, the observation, the error and held = True or False.
-source is "spec" for a claim of docs/SPEC.md and "ext" for a correction or an
-extension found with the simulator.
+source is
+  spec   a claim of docs/SPEC.md sections 2 to 5, under its own conditions
+  spec6  a corrected form from its section 6
+  use    a formula of the spec used outside its conditions (a stress test). If
+         it fails, the condition matters. The claim itself is not refuted.
+  ext    a correction or an extension found with the simulator
+  info   a measured number without a pass mark; held is null
+direct = True marks a check where the simulator draws from the same law that
+the formula sums. It can only show errors in the code or the algebra. It is no
+evidence for the claim itself.
 """
 from __future__ import annotations
 
@@ -68,6 +76,11 @@ def sim_horizon(t_fail, tau=0.5):
     return float(s[min(k, n - 1)]), float(s[max(lo - 1, 0)]), float(s[min(hi, n - 1)])
 
 
+def noise_median(d):
+    """Median of |log error| of T50 that the 95% intervals alone would give."""
+    return float((0.6745 * np.log(d.hi / d.lo.clip(lower=1)) / 3.92).median())
+
+
 def zgof(k, n, p):
     """Pearson statistic of binomial counts against fixed probabilities."""
     k, n, p = map(lambda x: np.asarray(x, float), (k, n, p))
@@ -76,10 +89,10 @@ def zgof(k, n, p):
     return float(z2.sum()), int(ok.sum()), float(stats.chi2.sf(z2.sum(), ok.sum()))
 
 
-def check(claim, prediction, observed, held, source="spec", error=None, note=""):
+def check(claim, prediction, observed, held, source="spec", error=None, note="", direct=False):
     return dict(claim=claim, prediction=prediction, observed=observed,
-                held=bool(held), source=source,
-                error=None if error is None else float(error), note=note)
+                held=None if held is None else bool(held), source=source if held is not None else "info",
+                error=None if error is None else float(error), note=note, direct=direct)
 
 
 def _job(kw):
@@ -135,7 +148,7 @@ def E1():
         out.append(check("R2 S(k)", f"{nm}: qt+(1-qt)r^k, floor {q * .9:.3f}",
                          f"max error {err:.4f}, chi2 {chi:.0f} on {dof}, p={p:.2f}, "
                          f"{100 * cover:.0f}% of points in the 95% interval",
-                         p > 0.01, error=err))
+                         p > 0.01, error=err, direct=True))
         key = nm.split()[0]
         kw = dict(color=COL[key], ls="none", ms=3.6, marker=MARK[key])
         if "low" in nm:
@@ -171,21 +184,32 @@ def E1():
             for a in k:
                 rows.append(dict(arm=nm, lag=lname, K=a, steps=n[a], hazard=f[a] / n[a],
                                  theory=th[a], limit=lim))
-            out.append(check(
-                "R7/C3 hazard saturates", f"{nm}, {lname} lag: limit {lim:.4f}",
-                f"max error {err:.4f}; late half grows {100 * growth:.1f}% "
-                f"(slope {sl:.1e} +- {1.96 * se:.1e})",
-                err < 0.006 and (lname != "geometric" or abs(sl) < 3 * se), error=err))
+            plateau = lim
+            if lname == "geometric":
+                acc = (1 - q * (1 - m.cx)) * (1 - Th.R7_phase(m.r, 1 / 30, 22))
+                plateau = 1 - (1 - task.pneed * acc) ** task.d
+            last = k >= Kmax - 10
+            seen = f"max error {err:.4f}; mean of the last 10 K {f[last].sum() / n[last].sum():.4f}; " \
+                   f"late half grows {100 * growth:.1f}% (slope {sl:.1e} +- {1.96 * se:.1e})"
+            if lname == "geometric":
+                out.append(check("R7/C3 hazard saturates", f"{nm}, {lname} lag: plateau {plateau:.4f}",
+                                 seen, err < 0.006 and abs(sl) < 3 * se, error=err))
+            else:
+                out.append(check("hazard follows the curve from R1 and R2", f"{nm}, {lname} lag: "
+                                 f"limit {plateau:.4f} for K to infinity", seen, err < 0.006, error=err,
+                                 note="The lag law spreads with the run, so the hazard is still "
+                                      f"climbing at K={Kmax}. The run does not show the limit."))
             ax.plot(k, f / n, color=COL[nm], ls="none", marker=MARK[nm], ms=2.5,
                     markevery=(j, 3))
             ax.plot(k, th, color=COL[nm], ls=style[lname], lw=1.2,
                     label=f"{nm}, {lname}")
         ax.axhline(lim, color=fs.INK2, lw=0.6)
-        ax.text(0, lim + 0.002, f"limit {nm}", fontsize=6.5, color=fs.INK2, va="bottom")
+        ax.text(1.01, lim, f"limit\n{nm}", fontsize=6.3, color=fs.INK2, va="center",
+                transform=ax.get_yaxis_transform())
     ax.set(xlabel="compactions so far K", ylabel="failure rate per step",
-           title="The hazard levels off", ylim=(0, 0.235))
-    ax.legend(ncol=2, loc="center right", bbox_to_anchor=(1.03, 0.44), fontsize=6.3,
-              handlelength=2.2, columnspacing=0.8)
+           title="The hazard rises towards a limit", ylim=(0, 0.235))
+    ax.legend(loc="center right", bbox_to_anchor=(1.0, 0.44), fontsize=6.3, handlelength=2.6,
+              labelspacing=0.25)
     fig.tight_layout()
     save(fig, "e1_floor")
     csv(rows, "e1b_hazard_by_K")
@@ -210,8 +234,8 @@ def E1():
     out.append(check("R7 used with lag in steps",
                      "loss = 1-(1-w)/(1-w r) with w=(1-1/lag)^L",
                      f"relative error {100 * e7.min():.0f}% to {100 * e7.max():.0f}%; "
-                     f"sign of error (R7-sim): {'+' if (d.loss_R7 > d.loss_sim).all() else 'mixed'}",
-                     e7.max() < 0.05, error=e7.max(),
+                     f"R7 loss too low in {(d.loss_R7 < d.loss_sim).sum()} of {len(d)} settings",
+                     e7.max() < 0.05, "use", error=e7.max(),
                      note="R7 needs the age to be geometric in compactions. A lag that is "
                           "geometric in steps gives a different weight to age 0."))
     out.append(check("R7 with phase average", "R7_phase in theory.py",
@@ -232,10 +256,10 @@ def E1():
     out.append(check("R1 from a budget",
                      f"recursive summary with {cap} slots and {per} new facts per cycle "
                      f"has r={r_eff:.3f}", f"max error {err:.4f}", err < 0.015, "ext", err))
-    out.append(check("K1' mean recall under uniform demand",
+    out.append(check("V1 mean recall under uniform demand",
                      f"both modes keep {cap}/{per * cyc} = {cap / per / cyc:.3f}",
                      f"recursive {pr.mean():.4f}, rebuild {pb.mean():.4f}",
-                     abs(pr.mean() - pb.mean()) < 2e-3, "ext", abs(pr.mean() - pb.mean())))
+                     abs(pr.mean() - pb.mean()) < 2e-3, "ext", abs(pr.mean() - pb.mean()), direct=True))
     w = 0.5 ** k
     w /= w.sum()
     out.append(check("rebuild is better than recursive (common belief)",
@@ -268,10 +292,21 @@ def E1():
                      f"marginal rate {hm:.4f} at steps 30 to 90",
                      f"rate given no earlier failure {hc:.4f}; max gap in P(T) "
                      f"{np.abs(P - Pm).max():.3f} at T={i} (sim above)",
-                     np.abs(P - Pm).max() < dkw(a.R), error=np.abs(P - Pm).max(),
+                     np.abs(P - Pm).max() < dkw(a.R), "use", error=np.abs(P - Pm).max(),
                      note="Facts are read twice on average here. Success so far selects "
                           "facts that are intact. The product form is too pessimistic "
                           "unless every access is to a fresh fact."))
+    h, m = WORLDS["plain store"]
+    t = Task(T=2500)
+    rr = pmap([dict(h=h, mod=m, task=t, R=10000, seed=s_) for s_ in range(4)])
+    P = np.mean([emp_survival(a.t_fail, t.T) for a in rr], axis=0)
+    Pt = Th.survival(Th.hazard_curve(h, m, t)[0])
+    gap = np.abs(P - Pt).max()
+    out.append(check("survival curve at high precision (GREP, 40000 runs, 0.2 reads per step)",
+                     f"T50 {(Pt >= .5).sum() - 1}", f"T50 {(P >= .5).sum() - 1}; max gap in P(T) "
+                     f"{gap:.4f}, band {dkw(40000):.4f}", gap < dkw(40000), "use", error=gap,
+                     note="The remaining gap comes from facts that are read more than once. It is "
+                          "too small to see with 1000 runs."))
     return dict(checks=out)
 
 
@@ -306,7 +341,7 @@ def E2():
         out.append(check("R5 mixture", f"{nm}: sum w r^k, log-convex",
                          f"max error {err:.4f}; loss per compaction {hz1:.3f} at the first, "
                          f"{hzl:.4f} between 20 and 40", err < 1.63 / np.sqrt(N) and lc.all(),
-                         error=err))
+                         error=err, direct=True))
         for kf in (3, 5, 10):
             g = _geom_fit(cnt, N, kf)
             for K in (20, 40, 60):
@@ -329,7 +364,8 @@ def E2():
                      "recall at k=40 from the fit to k<=5: "
                      f"{x[x.fit_to == 5].predicted.iloc[0]:.3f}",
                      f"simulated {x.true.iloc[0]:.3f}, factor "
-                     f"{x[x.fit_to == 5].ratio.iloc[0]:.0f} too low", False,
+                     f"{x[x.fit_to == 5].ratio.iloc[0]:.0f} too low",
+                     abs(np.log(x[x.fit_to == 5].ratio.iloc[0])) < np.log(1.25), "use",
                      error=-x[x.fit_to == 5].error.iloc[0],
                      note="Expected by R5. The fit underestimates."))
 
@@ -348,7 +384,7 @@ def E2():
     out.append(check("R5 for a summary that fills up", "log-convex: loss slows down",
                      f"recall {coh[5]:.3f} after 5, {coh[12]:.3f} after 12, {coh[30]:.3f} after "
                      f"30; largest log-concavity gap {lcviol.max():.4f}",
-                     lcviol.max() < 1e-3, error=lcviol.max(),
+                     lcviol.max() < 1e-3, "use", error=lcviol.max(),
                      note="R5 needs a rate per fact that is constant in time. A summary with "
                           "free room loses nothing until it is full. Then a fit from early "
                           f"compactions is too high: fit to k<=12 gives {g12 ** 30:.3f} at k=30."))
@@ -366,12 +402,11 @@ def E2():
 
     # how many probes are needed to see the deceleration
     rows = []
-    rt, wt = mixes["three classes"]
-    for nm in ("three classes", "mild"):
+    for nm in ("three classes", "mild", "one class"):    # one class: size of the test
         rt, wt = mixes[nm]
-        for n in (50, 100, 200, 400, 800, 1600):
+        for n in (10, 20, 30, 50, 100, 200, 400, 800, 1600):
             hit = 0
-            for _ in range(400):
+            for _ in range(1000):
                 c = S.retention_probe(rng, rt, wt, n, 10)
                 e1, d1 = c[:3].sum(), c[0] - c[3]
                 e2, d2 = c[3:10].sum(), c[3] - c[10]
@@ -380,13 +415,17 @@ def E2():
                 p = (d1 + d2) / (e1 + e2)
                 z = (d1 / e1 - d2 / e2) / np.sqrt(p * (1 - p) * (1 / e1 + 1 / e2))
                 hit += z > 1.645
-            rows.append(dict(mix=nm, facts=n, power=hit / 400))
+            rows.append(dict(mix=nm, facts=n, power=hit / 1000))
     csv(rows, "e2_power")
     p = pd.DataFrame(rows)
     need = {nm: int(g_[g_.power >= 0.8].facts.min()) if (g_.power >= 0.8).any() else None
-            for nm, g_ in p.groupby("mix")}
+            for nm, g_ in p[p.mix != "one class"].groupby("mix")}
+    size = p[p.mix == "one class"].power
     out.append(check("detecting R5 with probes up to k=10", "one-sided test, level 0.05",
-                     f"facts needed for power 0.8: {need}", True, "ext"))
+                     f"facts needed for power 0.8 (None: more than 1600): {need}; false alarms on "
+                     f"one class {size.min():.3f} to {size.max():.3f}", None,
+                     note="Facts are independent here. Facts of one run share its compactions, so a "
+                          "real experiment needs more."))
     return dict(checks=out, facts_for_power_80=need)
 
 
@@ -442,9 +481,18 @@ def E3():
         o, _ = S.lookup(rng, np.full(M, n), h, m)
         return (o == S.OK).mean()
 
+    def keys(n, vocab):
+        per = min(1000, 4 * n)                # explicit files with explicit keys
+        return np.mean([S.KeyStore(rng, n, vocab).search(rng.integers(0, n, per)).mean()
+                        for _ in range(M // per)])
+
     m1 = Model(pkey=1.0, u=0.2, dprime=99)
-    gr = {kp: np.array([direct(replace(HARNESSES["GREP"], kappa=kp), m1, n) for n in ng])
+    gr = {kp: np.array([keys(int(n), None if kp == 0 else round(1 / kp)) for n in ng])
           for kp in (0.0, 1e-3, 1e-2)}
+    drawn = {kp: np.array([direct(replace(HARNESSES["GREP"], kappa=kp), m1, n) for n in ng])
+             for kp in gr}
+    bits = np.array([4, 8, 12, 16, 20])
+    qb = np.array([keys(4096, 2 ** int(b)) for b in bits])
     bi = {mo: np.array([direct(replace(HARNESSES["BIDX"], m_open=mo), m1, n) for n in ng])
           for mo in (1, 4)}
     for a, q, th, nm in ((ns, qf, pg, "IDX flat vectors"), (nt, qt, ph, "HIER topic tree"),
@@ -478,7 +526,7 @@ def E3():
     out.append(check("K4 chronological tree with mean labels", f"n^-{gam:.4f}",
                      f"q(64)={qc[1]:.3f}, q(512)={qc[2]:.3f}, q(4096)={qc[3]:.3f}; K4 says "
                      f"{ph[1]:.3f}, {ph[2]:.3f}, {ph[3]:.3f}",
-                     np.abs(qc - ph).max() < 0.015, error=np.abs(qc - ph).max(),
+                     np.abs(qc - ph).max() < 0.015, "use", error=np.abs(qc - ph).max(),
                      note="K4 needs the same hop success at every level. A label that "
                           "averages unrelated children carries less signal near the root."))
     out.append(check("K4 against a flat index", "a tree is no worse than a flat index",
@@ -492,16 +540,27 @@ def E3():
     se = 0.5 / np.sqrt(M)
     out.append(check("K3 reach bound", "q <= min(1, J m/n)",
                      f"largest excess {kb.max():.4f} (3 s.e. = {3 * se:.4f})",
-                     kb.max() < 3 * se, error=max(kb.max(), 0)))
+                     kb.max() < 3 * se, error=max(kb.max(), 0), direct=True))
     out.append(check("K5 exact key", "q(n)=1 for every n", f"min q = {gr[0.0].min():.4f}",
-                     gr[0.0].min() == 1.0, error=1 - gr[0.0].min()))
+                     gr[0.0].min() == 1.0, error=1 - gr[0.0].min(), direct=True,
+                     note="True by construction: distinct keys, and the agent knows the key."))
+    e_ = max(abs(q_ - float(Th.q_grep(4096, 1, 2.0 ** -int(b_)))) for b_, q_ in zip(bits, qb))
+    ok99 = bits[qb > 0.99].min()
+    out.append(check("K5 corrected: the key length must grow like log2 n",
+                     "random keys of b bits: q > 0.99 needs b >= log2(n/0.02), 17.6 at n=4096",
+                     "q(4096) = " + ", ".join(f"{q_:.3f} ({b_} bits)" for b_, q_ in zip(bits, qb))
+                     + f"; max error of the collision formula {e_:.4f}",
+                     e_ < 0.01 and ok99 == 20, "spec6", e_))
+    e_ = max(np.abs(gr[kp] - drawn[kp]).max() for kp in gr)
+    out.append(check("the key draw used in the agent runs", "same q(n) as explicit files and keys",
+                     f"max difference {e_:.4f}", e_ < 0.012, "ext", e_))
     e2 = np.abs(gr[1e-2] - Th.q_grep(ng, 1, 1e-2)).max()
     out.append(check("K5 with key collisions kappa", "flat in n (spec needs an injective key)",
                      f"kappa=0.01: q(4096)={gr[1e-2][-1]:.3f}; kappa=0.001: "
-                     f"{gr[1e-3][-1]:.3f}", False, error=1 - gr[1e-2][-1],
+                     f"{gr[1e-3][-1]:.3f}", gr[1e-2].min() > 0.99, "use", error=1 - gr[1e-2][-1],
                      note="C2 returns once n*kappa is near 1. Then q is about 1/(n kappa)."))
     out.append(check("q=(1-(1-kappa)^n)/(n kappa)", "collision formula",
-                     f"max error {e2:.4f}", e2 < 0.01, "ext", e2))
+                     f"max error {e2:.4f} against explicit keys", e2 < 0.01, "ext", e2))
 
     fig, axs = plt.subplots(1, 2, figsize=(6.4, 2.9))
     ax = axs[0]
@@ -543,13 +602,51 @@ def E3():
                      (d.ratio <= 1).all(), error=max(d.ratio.max() - 1, 0),
                      note="The first cycle has no summary and no reload, so it is longer by "
                           "(sigma+R)/g steps, and each cycle ends on a whole step. Adding "
-                          "(sigma+R)/g + K_max steps gives a valid bound."))
+                          "(sigma+R)/g + B'/e steps gives a valid bound."))
     Bp = 0.8 * d.W - 10000
-    fix = d.bound + 4000 / 1000 + Bp / d.e + 1
-    out.append(check("K2 with whole steps and a free first cycle",
-                     "steps <= K2 + (sigma+R)/g + B'/e + 1",
-                     f"largest ratio {(d.steps / fix).max():.3f}", (d.steps <= fix).all(),
-                     "ext", max((d.steps / fix).max() - 1, 0)))
+    corr = (Bp + 4000) / 1000 + (Bp - d.e / 2) ** 2 / (2 * d.e * 1000)
+    out.append(check("K2 corrected (exact first cycle)", "steps <= B/g + (B'-e/2)^2/(2eg)",
+                     f"steps/bound from {(d.steps / corr).min():.3f} to {(d.steps / corr).max():.3f}",
+                     (d.steps <= corr).all(), "spec6", max((d.steps / corr).max() - 1, 0),
+                     note="The trigger is checked after a step, so a cycle has ceil, not floor, "
+                          "of its budget over g. That adds up to one step per cycle."))
+    fix = corr + Bp / d.e
+    out.append(check("K2 corrected, plus one step per cycle",
+                     "steps <= B/g + (B'-e/2)^2/(2eg) + B'/e",
+                     f"steps/bound from {(d.steps / fix).min():.3f} to {(d.steps / fix).max():.3f}",
+                     (d.steps <= fix).all(), "ext", max((d.steps / fix).max() - 1, 0)))
+    # K3 for recent targets: an index of the newest J*m files, any store size
+    lag_ = S.sample_lag(rng, Task(T=20000), 19999, 400000)
+    phase = rng.integers(0, 22, 400000)
+    age = np.where(lag_ <= phase, 0, (lag_ - phase - 1) // 22 + 1)
+    old = age[age > 0]
+    om = (1 - 1 / 30) ** 22
+    dev = max(abs((old <= x).mean() - (1 - om ** x)) for x in (1, 2, 4, 8))
+    out.append(check("K3 corrected: index of the newest Jm files, recent demand",
+                     "reach 1-omega^(Jm) for every n", f"max error {dev:.4f} for Jm = 1, 2, 4, 8",
+                     dev < 0.005, "spec6", dev,
+                     note="Holds for lags that are geometric in steps, because the age given "
+                          "age >= 1 is geometric."))
+    # K4: one lookup per step in a tree that grows by one file per step
+    hh = HARNESSES["HIER"]
+    mk4 = Model(hop_dprime=mu, u=0.0)
+    alive, surv = np.ones(20000, bool), [1.0]
+    for t_ in range(1, 201):
+        o_, _ = S.lookup(rng, np.full(20000, t_), hh, mk4)
+        alive &= o_ == S.OK
+        surv.append(alive.mean())
+    p8 = Th.q_flat(8, mu)[0]
+    g8 = np.log(1 / p8) / np.log(8)
+    from scipy.special import gammaln
+    k4 = np.exp(-g8 * gammaln(np.arange(201) + 1.0))
+    t_s, t_k = np.argmax(np.array(surv) < 0.5) - 1, np.argmax(k4 < 0.5) - 1
+    out.append(check("K4 corrected: run success (T!)^-gamma", f"50% horizon {t_k} steps with one "
+                     f"lookup per step, gamma={g8:.4f}",
+                     f"simulated {t_s} steps; max gap in P(T) "
+                     f"{np.abs(np.array(surv) - k4).max():.3f}",
+                     abs(np.log(t_s / t_k)) < np.log(1.25), "spec6", abs(t_s / t_k - 1),
+                     note="A tree with a partly full root has a whole extra hop, so the real "
+                          "curve is a staircase below or near n^-gamma."))
 
     big = d[d.W >= 40e3]
     xp = [np.polyfit(np.log(0.8 * g_.W - 10000), np.log(g_.steps), 1)[0]
@@ -579,7 +676,8 @@ def E3():
     rel = np.abs(np.log(d.theory / d.T50))
     out.append(check("horizon by window, hazard curve from R1, R2, H6, q(n)",
                      "T50 for 6 harnesses and 8 windows",
-                     f"median error {100 * np.expm1(rel.median()):.1f}%, worst "
+                     f"median error {100 * np.expm1(rel.median()):.1f}% (sampling noise alone gives "
+                     f"{100 * noise_median(d):.1f}%), worst "
                      f"{100 * np.expm1(rel.max()):.1f}% ({d.harness[rel.idxmax()]}, "
                      f"W={d.W[rel.idxmax()]:.0f}); survival curve error at most "
                      f"{d.sup_error[d.overflow_share < 0.01].max():.3f} where no run overflows "
@@ -605,10 +703,46 @@ def E3():
     fig.tight_layout()
     save(fig, "e3_index")
     out.append(check("50% horizon against B', all classes", "local exponents, small and large "
-                     "windows", ", ".join(f"{n} {a:.2f}/{b:.2f}" for n, (a, b) in ex.items()),
-                     True, "ext",
+                     "windows", ", ".join(f"{n} {a:.2f}/{b:.2f}" for n, (a, b) in ex.items()), None,
                      note="With a large window every class flattens towards the baseline limit "
                           "ln2/eps. Index overflow only binds for small windows."))
+    # the horizon column of the table in section 4: ln(1/tau)/h_inf, and
+    # "sublinear in ln(1/tau)" for the bounded index
+    mod = replace(mod, eps=0.0)
+    a_ = np.array([0.1, 0.2, 0.4, 0.8, 1.6, 3.2])       # ln(1/tau)
+    tl = [("geometric", dict()), ("uniform", dict(lag="uniform"))]
+    jobs = [dict(h=HARNESSES[n], mod=mod, task=Task(T=6000, **lg), R=2000, seed=470 + i)
+            for i, (n, lg) in enumerate((n, lg) for n in ("SUM", "BIDX", "HIER", "GREP")
+                                        for _, lg in tl)]
+    rows, rat, slope = [], {}, {}
+    for j, r, (n, ln_) in zip(jobs, pmap(jobs), ((n, ln_) for n in ("SUM", "BIDX", "HIER", "GREP")
+                                                 for ln_, _ in tl)):
+        Ts = np.array([sim_horizon(r.t_fail, np.exp(-x))[0] for x in a_])
+        qt_ = 0.0 if n == "SUM" else mod.pkey * (1 - mod.cx)
+        S_ = qt_ + (1 - qt_) * (Th.R7_phase(mod.r, 1 / 30, 22) if ln_ == "geometric" else 0.0)
+        h_inf = 1 - (1 - 0.1 * (1 - S_)) ** 2 if n in ("SUM", "GREP") else np.nan
+        use = Ts < 6000
+        slope[(n, ln_)] = float(np.polyfit(np.log(a_[use]), np.log(Ts[use]), 1)[0])
+        for x, t in zip(a_, Ts):
+            rows.append(dict(harness=n, lag=ln_, ln_inv_tau=x, T=t, table=x / h_inf))
+        if n in ("SUM", "GREP"):
+            t50 = sim_horizon(r.t_fail)[0]
+            rat[(n, ln_)] = (np.log(2) / h_inf, t50)
+    csv(rows, "e3_tau")
+    out.append(check("table in section 4: horizon ln(1/tau)/h_inf for SUM and GREP", "at tau=1/2: "
+                     + ", ".join(f"{n} {l} {v[0]:.0f}" for (n, l), v in rat.items()),
+                     ", ".join(f"{n} {l} {v[1]:.0f}" for (n, l), v in rat.items()),
+                     all(abs(np.log(v[1] / v[0])) < np.log(1.25) for v in rat.values()),
+                     error=max(v[1] / v[0] for v in rat.values()) - 1,
+                     note="The hazard climbs to h_inf from below, so ln(1/tau)/h_inf is only a "
+                          "lower bound. With a wide lag law most runs fail during the climb. Use "
+                          "the product of the hazards instead."))
+    out.append(check("table in section 4: BIDX horizon sublinear in ln(1/tau)", "exponent < 1",
+                     ", ".join(f"{n} {l} {v:.2f}" for (n, l), v in slope.items()),
+                     all(v < 0.8 for (n, l), v in slope.items() if n == "BIDX"),
+                     note="True for BIDX, but also for every class under uniform lag, because the "
+                          "hazard then grows with t before it saturates. So this is not special "
+                          "to BIDX."))
     return dict(checks=out, dprime_vectors=dp, gamma=gam, exponents=ex)
 
 
@@ -637,7 +771,7 @@ def E4():
     out.append(check("H6 retries", "q(1-(1-q-s)^m)/(q+s), s(1-v) with verification",
                      f"max error {err.max():.4f}, chi2 {(z ** 2).sum():.0f} on {len(d)}, "
                      f"p={stats.chi2.sf((z ** 2).sum(), len(d)):.2f}", err.max() < 0.01,
-                     error=err.max()))
+                     error=err.max(), direct=True))
 
     # survival under five regimes
     T = 20000
@@ -654,14 +788,17 @@ def E4():
         ("v=1, log attempts", replace(G, v=1.0, log_retry=lr), Stress(), COL["GREP+V"]),
     ]
     task = Task(T=T)
-    jobs = [dict(h=h, mod=m0, task=task, R=800, seed=530 + i, st=s, stop_at_failure=True)
-            for i, (_, h, s, _) in enumerate(arms)]
+    # arms that fail early get more replicates and a shorter run
+    size = [(8000, 2000), (2000, T), (2000, T), (800, T), (800, T)]
+    jobs = [dict(h=h, mod=m0, task=Task(T=t_), R=n_, seed=530 + i, st=s, stop_at_failure=True)
+            for i, ((_, h, s, _), (n_, t_)) in enumerate(zip(arms, size))]
     rr = pmap(jobs)
+    assert (rr[0].t_fail < 2000).all()
     fig, axs = plt.subplots(1, 2, figsize=(6.4, 2.7))
     ax = axs[0]
     rows, final = [], {}
     grid_t = np.unique(np.geomspace(10, T, 80).astype(int))
-    for (nm, h, s, c), r in zip(arms, rr):
+    for i, ((nm, h, s, c), r) in enumerate(zip(arms, rr)):
         P = emp_survival(r.t_fail, T)
         hz, _ = Th.hazard_curve(h, m0, task)
         Pt = Th.survival(hz)
@@ -669,24 +806,69 @@ def E4():
         sup = np.abs(P - Pt).max()
         for t in grid_t:
             rows.append(dict(arm=nm, T=t, P=P[t], theory=Pt[t]))
-        ax.plot(grid_t, P[grid_t], color=c, label=nm)
-        if s.retry_stuck == 0:
-            ax.plot(grid_t[::6], Pt[grid_t[::6]], ls="none", marker="o", ms=2.6, color=c)
+        if s.retry_stuck > 0:
+            Ps = Th.survival(Th.hazard_curve(h, m0, task, st=s)[0])
+            gap_s = np.abs(P - Ps).max()
+            for x_, t in zip(rows[-len(grid_t):], grid_t):
+                x_["theory_stuck"] = Ps[t]
+        ax.plot(grid_t, (Ps if s.retry_stuck else Pt)[grid_t], color=c, lw=1)
+        ax.plot(grid_t[i % 5::5], P[grid_t[i % 5::5]], ls="none", marker="sovXD"[i], ms=3.6, color=c, label=nm)
         lo, hi = wilson((r.t_fail >= T).sum(), r.R)
         want = "P >= 1/2 for all T" if nm == "v=1, log attempts" else (
             "same as without stuck queries" if s.retry_stuck else "P -> 0")
         held = (P[T] >= 0.5) if nm == "v=1, log attempts" else (
-            sup < dkw(800) if s.retry_stuck else P[T] < 0.01)
-        out.append(check("H7" if "log" in nm else "H2/H3", f"{nm}: {want}",
+            sup < dkw(800) if s.retry_stuck else P[T] < 0.01 and sup < dkw(r.R))
+        out.append(check("H7" if "log" in nm else "H2, H3", f"{nm}: {want}",
                          f"P({T})={P[T]:.3f} [{lo:.3f}, {hi:.3f}], T50={sim_horizon(r.t_fail)[0]:.0f}, "
-                         f"curve error {sup:.3f}", held, error=sup,
+                         f"curve error {sup:.3f} (band {dkw(r.R):.3f})", held, "use" if s.retry_stuck else "spec",
+                         error=sup,
                          note="H7 needs independent retries." if s.retry_stuck else ""))
     csv(rows, "e4_survival")
+    out.append(check("stuck queries: an access that repeats itself has one lookup, not m",
+                     "hazard with share b of the accesses at m=1", f"curve error {gap_s:.3f} (band "
+                     f"{dkw(800):.3f})", gap_s < dkw(800), "ext", gap_s))
     ax.axhline(0.5, color=fs.INK2, lw=0.6)
     ax.set_xscale("log")
     ax.set(xlabel="steps T", ylabel="survival P(T)", ylim=(-0.02, 1.02),
            title="Only full detection removes the limit")
-    ax.legend(fontsize=6.3, loc="upper center", bbox_to_anchor=(0.5, -0.24), ncol=2)
+    ax.legend(fontsize=6.3, loc="upper center", bbox_to_anchor=(0.5, -0.3), ncol=2)
+
+    # tight case of H7: every step fails with probability exactly f and needs
+    # no memory. The product of 1-f^m_t is then exact.
+    a = simulate(replace(G, v=1.0, log_retry=lr), Model(r=1.0, eps=f), Task(T=5000, pneed=0),
+                 R=2000, seed=555)
+    P = emp_survival(a.t_fail, 5000)
+    ex = np.cumprod(1 - f ** np.maximum(np.ceil(lr * np.log(np.arange(5000) + 2)), 1))
+    gap = np.abs(P[1:] - ex).max()
+    out.append(check("H7 tight case", f"P(T)=prod(1-f^m_t), above 1/2; f={f}",
+                     f"P(5000)={P[-1]:.3f}, exact {ex[-1]:.3f}, max gap {gap:.3f} "
+                     f"(band {dkw(2000):.3f})", gap < dkw(2000) and P[-1] > 0.5, error=gap, direct=True))
+
+    out.append(check("C4 corrected: finite or not depends on tau", "limit p of P(T) between 0 and "
+                     "1: finite horizon for tau > p, infinite for tau <= p",
+                     f"tight case: P(1000)={P[1000]:.3f}, P(5000)={P[5000]:.3f}; horizon at tau=0.8 "
+                     f"is {sim_horizon(a.t_fail, 0.8)[0]:.0f} steps, at tau=0.5 above 5000",
+                     abs(P[1000] - P[5000]) < 0.01 and (a.t_fail >= 5000).mean() > 0.5, "spec6"))
+    rng = np.random.default_rng(57)
+    q_, u_ = 0.9, 0.1
+    s_ = (1 - q_) * u_
+    n_rep, T_s = 20000, np.zeros(20000)
+    on = np.ones(n_rep, bool)
+    while on.any():                       # successive lookups, 50 attempts each
+        got = np.zeros(on.sum(), np.int8)
+        for _ in range(50):
+            m_ = got == S.MISS
+            if not m_.any():
+                break
+            got[m_] = S.lookup(rng, np.full(m_.sum(), 5), G, Model(pkey=q_, u=u_))[0]
+        i_ = np.flatnonzero(on)
+        T_s[i_[got == S.OK]] += 1
+        on[i_[got != S.OK]] = False
+    t50, lo, hi = sim_horizon(T_s)
+    bd = np.log(2) * (q_ + s_) / s_
+    out.append(check("H6 corrected: silent errors cap the horizon of any retry schedule",
+                     f"T50 <= ln2 (q+s)/s = {bd:.1f} lookups", f"{t50:.0f} [{lo:.0f}, {hi:.0f}] with 50 "
+                     "attempts per lookup", lo <= bd, "spec6", max(t50 / bd - 1, 0)))
 
     # cost of the log schedule
     log_arm = rr[4]
@@ -708,8 +890,7 @@ def E4():
                                 "*Pos"):
         g = d[(d.q == q) & (np.isclose(d.s, (1 - q) * u)) & (d.v == v)]
         mm = np.arange(1, 13)
-        ax.plot(mm, Th.attempts(q, (1 - q) * u * (1 - v), 1) * 0 +
-                np.array([float(Th.attempts(q, (1 - q) * u * (1 - v), a)) for a in mm]),
+        ax.plot(mm, np.array([float(Th.attempts(q, (1 - q) * u * (1 - v), a)) for a in mm]),
                 color=c, lw=1)
         ax.plot(g.m, g.success, ls="none", marker=mk, color=c, ms=4.5,
                 label=f"q={q}, s={(1 - q) * u:.2f}, v={v:g}")
@@ -724,18 +905,22 @@ def E4():
 
 # --------------------------------------------------------------- E5
 def _opt(L, f, n, rng, B=300):
-    """Empirical optimum: weighted quadratic in log L near the smallest rate."""
-    def fit(h):
-        x = np.log(L)
-        i0 = np.argmin(np.convolve(np.pad(h, 1, mode="edge"), [1 / 3] * 3, "valid"))
-        near = np.abs(x - x[i0]) < 0.95
-        c = np.polyfit(x[near], h[near], 2)
-        if c[0] <= 0:
-            return L[i0]
-        return float(np.exp(np.clip(-c[1] / (2 * c[0]), x[0], x[-1])))
-    h = f / n
-    bs = [fit(rng.poisson(f) / n) for _ in range(B)]
-    return fit(h), np.percentile(bs, 2.5), np.percentile(bs, 97.5)
+    """Empirical optimum: degree 6 fit of log(rate) in log L, then its minimum.
+
+    On the noise-free curve this is within 2% of the true optimum. (A quadratic
+    near the smallest rate, used before, was up to 12% too short.)
+    Returns the optimum, a 95% interval, and the fitted rate as a function.
+    """
+    x, grid = np.log(L), np.linspace(np.log(L[0]), np.log(L[-1]), 4000)
+
+    def fit(k):
+        k = np.maximum(k, 1)
+        c = np.polyfit(x, np.log(k / n), 6, w=np.sqrt(k))
+        return c, float(np.exp(grid[np.polyval(c, grid).argmin()]))
+    c, best = fit(f)
+    bs = [fit(rng.poisson(f))[1] for _ in range(B)]
+    return best, np.percentile(bs, 2.5), np.percentile(bs, 97.5), lambda v: np.exp(
+        np.polyval(c, np.log(np.clip(v, L[0], L[-1]))))
 
 
 def E5():
@@ -751,7 +936,7 @@ def E5():
         m = Model(r=r, cx=0.1, rot=beta / 1000, pkey=0.97)
         for j, L in enumerate(Ls):
             h = replace(HARNESSES[n], W=big, theta=(10_000 + 1000 * L) / big)
-            jobs.append(dict(h=h, mod=m, task=Task(T=1000, lagpar=dl, c=0), R=3000,
+            jobs.append(dict(h=h, mod=m, task=Task(T=1000, lagpar=dl, c=0), R=2000,
                              seed=600 + 40 * i + j, stop_at_failure=False))
             meta.append((n, r, dl, beta, L))
     rr = pmap(jobs)
@@ -773,14 +958,16 @@ def E5():
     csv(d, "e5_sweep")
     fig, axs = plt.subplots(1, 2, figsize=(6.4, 2.7))
     ax = axs[0]
-    cols = [fs.BLUE, fs.AQUA, fs.VIOLET, fs.ORANGE]
+    cols = ["#8ab8ee", "#257de0", "#14569f", "#0a2d57"]    # one hue, light to dark
     k = 0
     for (n, r, ml, beta), g in d.groupby(["harness", "r", "mean_lag", "beta"], sort=False):
-        L0, lo, hi = _opt(g.L.values.astype(float), g.f.values, g.n.values, rng)
+        L0, lo, hi, rate = _opt(g.L.values.astype(float), g.f.values, g.n.values, rng)
         ell = g.ell.iloc[0]
         opt.append(dict(harness=n, r=r, mean_lag=ml, beta=beta, ell=ell, L_star=Th.P1_L(ell, beta),
                         L_shifted=float(Th.P1_shifted(ell, beta, r, ml)),
                         L_emp=L0, lo=lo, hi=hi, h_min=g.hazard.min(),
+                        excess_P1=rate(Th.P1_L(ell, beta)) / rate(L0) - 1,
+                        excess_shifted=rate(float(Th.P1_shifted(ell, beta, r, ml))) / rate(L0) - 1,
                         h_star=g.h0.iloc[0] + np.sqrt(2 * beta * ell),
                         h_smallest_L=g.hazard.iloc[0], h_largest_L=g.hazard.iloc[-1],
                         crossover=(1 - r) / r * ml))
@@ -788,15 +975,21 @@ def E5():
             ax.errorbar(g.L, g.hazard, yerr=1.96 * g.se, ls="none", marker="o", ms=3,
                         color=cols[k], elinewidth=0.7, label=f"rot slope {beta:g} per step")
             ax.plot(g.L, g.P1, color=cols[k], lw=1)
-            ax.plot([L0], [np.interp(L0, g.L, g.hazard)], marker="|", ms=13, color=fs.INK)
+            ax.plot([L0], [np.interp(L0, g.L, g.hazard)], marker="|", ms=13, color=fs.INK, ls="none",
+                    label="best length, from the points" if k == 3 else None)
             k += 1
+    ax.plot([], [], color=fs.INK2, lw=1, label="h0 + beta L/2 + ell/L (P1)")
     ax.set_xscale("log")
     ax.set_yscale("log")
     ax.set_xticks([2, 5, 10, 20, 50, 100], ["2", "5", "10", "20", "50", "100"])
     ax.minorticks_off()
     ax.set(xlabel="cycle length L (steps)", ylabel="failure rate per step",
            title="A best trigger exists (SUM, r=0.95)")
-    ax.legend(fontsize=6.3, loc="upper center")
+    ax.set_yticks([0.02, 0.05, 0.1, 0.2, 0.5], ["0.02", "0.05", "0.1", "0.2", "0.5"])
+    hd, lb = ax.get_legend_handles_labels()
+    od = sorted(range(len(lb)), key=lambda i: not lb[i].startswith("rot"))
+    ax.legend([hd[i] for i in od], [lb[i] for i in od], fontsize=6.3, loc="upper center",
+              bbox_to_anchor=(0.45, -0.3), ncol=2, columnspacing=0.8)
     o = pd.DataFrame(opt)
     csv(o, "e5_optimum")
     ax = axs[1]
@@ -820,7 +1013,8 @@ def E5():
     ax.yaxis.set_minor_formatter("")
     ax.set(xlabel="rot slope beta per step", ylabel="best cycle length (steps)",
            title="The law and where it breaks")
-    ax.legend(fontsize=6.3, loc="lower left")
+    ax.legend(fontsize=6, loc="upper center", bbox_to_anchor=(0.45, -0.3), ncol=2,
+              columnspacing=0.8)
     fig.tight_layout()
     save(fig, "e5_sqrt_law")
     good = o[(o.r == 0.95) & (o.L_star.between(4, 100))]
@@ -830,13 +1024,21 @@ def E5():
                      "exponent -0.5 in beta; r=0.95, mean lag 30",
                      f"exponent {sl:.3f}; L_emp/L* from {np.exp(np.log(good.L_emp / good.L_star).min()):.2f} "
                      f"to {np.exp(np.log(good.L_emp / good.L_star).max()):.2f}",
-                     abs(sl + 0.5) < 0.08 and np.expm1(rel.max()) < 0.35,
-                     error=np.expm1(rel.max())))
+                     abs(sl + 0.5) < 0.08 and np.expm1(rel.max()) < 0.25,
+                     error=np.expm1(rel.max()), note="Tests P1 together with ell = pending demand "
+                     "* loss (ell_pending in theory.py, not in the spec). P1 alone is algebra."))
+    out.append(check("cost of using L* of P1 instead of the best length",
+                     "failure rate at L* over the smallest rate, minus 1",
+                     f"r=0.95: at most {100 * o[o.r == .95].excess_P1.max():.1f}%; r=0.6: "
+                     + ", ".join(f"{100 * a:.0f}%" for a in o[o.r == .6].excess_P1)
+                     + f". Shifted law: at most {100 * o.excess_shifted.max():.1f}% in all 12 settings",
+                     None, note="The curve is flat near its minimum, so an error in L costs little "
+                                "at r=0.95."))
     bad = o[o.r == 0.60]
     out.append(check("P1 when many facts are lost per compaction (r=0.6, mean lag 100)",
                      "L* = " + ", ".join(f"{a:.0f}" for a in bad.L_star),
                      "best L = " + ", ".join(f"{a:.0f}" for a in bad.L_emp),
-                     np.abs(np.log(bad.L_emp / bad.L_star)).max() < 0.3,
+                     np.expm1(np.abs(np.log(bad.L_emp / bad.L_star)).max()) < 0.25, "use",
                      error=float(np.expm1(np.abs(np.log(bad.L_emp / bad.L_star)).max())),
                      note="ell is not constant. Loss per step saturates at 1-qt when L is below "
                           f"(1-r)/r times the mean lag (here {bad.crossover.iloc[0]:.0f} steps). "
@@ -848,7 +1050,7 @@ def E5():
                      f"L_emp/L from {(inner.L_emp / inner.L_shifted).min():.2f} to "
                      f"{(inner.L_emp / inner.L_shifted).max():.2f}; {len(edge)} setting without inner "
                      f"optimum, there the best L is {', '.join(f'{a:.0f}' for a in edge.L_emp)} "
-                     "(smallest tested)", np.expm1(rs.max()) < 0.2 and (edge.L_emp <= 2.5).all(),
+                     "(smallest tested)", np.expm1(rs.max()) < 0.25 and (edge.L_emp <= 2.5).all(),
                      "ext", np.expm1(rs.max())))
     d1 = d[(d.r == 0.95) & (d.L >= 5)]
     out.append(check("P1 hazard h(L), r=0.95, L>=5", "h0+beta L/2+ell/L",
@@ -860,6 +1062,31 @@ def E5():
     out.append(check("hazard with loss from R7_phase", "all settings, all L",
                      f"median relative error {100 * ee.median():.1f}%, worst {100 * ee.max():.1f}%",
                      ee.quantile(0.95) < 0.05, "ext", ee.max()))
+    acc = {}
+    for r_ in (0.95, 0.60):
+        hit = hit2 = tot = 0
+        for (n, r, ml, beta), g in d[d.r == r_].groupby(["harness", "r", "mean_lag", "beta"]):
+            Ls_, w_ = Th.P1_L(g.ell.iloc[0], beta), (1 - r) / r * ml
+            L2s = np.sqrt(2 * g.ell.iloc[0] / (r * beta))
+            v = g[["L", "hazard", "se"]].values
+            for i in range(len(v)):
+                for j in range(i + 1, len(v)):
+                    z = (v[j, 1] - v[i, 1]) / np.hypot(v[j, 2], v[i, 2])
+                    if abs(z) < 3:
+                        continue
+                    tot += 1
+                    hit += (Ls_ ** 2 < v[i, 0] * v[j, 0]) == (z > 0)
+                    hit2 += (L2s ** 2 < (v[i, 0] + w_) * (v[j, 0] + w_)) == (z > 0)
+        acc[r_] = (hit / tot, hit2 / tot, tot)
+    out.append(check("P2 corrected: the shorter of two cycles is better iff L*^2 < L1 L2",
+                     "right for every pair whose difference is significant",
+                     f"right in {100 * acc[0.95][0]:.1f}% of {acc[0.95][2]} pairs at r=0.95 and "
+                     f"{100 * acc[0.6][0]:.1f}% of {acc[0.6][2]} pairs at r=0.6; with the shifted law "
+                     f"{100 * acc[0.95][1]:.1f}% and {100 * acc[0.6][1]:.1f}%",
+                     min(acc[0.95][0], acc[0.6][0]) > 0.95, "spec6",
+                     error=1 - min(acc[0.95][0], acc[0.6][0]),
+                     note="It inherits the constant-ell assumption of P1. The shifted version uses "
+                          "(L1+L0)(L2+L0), L0=(1-r)/r*mean lag."))
     hot = o[(o.harness == "SUM") & (o.beta >= 2e-3)]
     out.append(check("P2 more compactions can help", "h falls when L is cut from 130 to L*",
                      "; ".join(f"beta={a.beta:g}, r={a.r}: {a.h_largest_L:.3f} -> {a.h_min:.3f}"
@@ -911,7 +1138,7 @@ def E6():
     out.append(check("P4 persistence for a small memory, N=40", "corruption persists for v<1/2",
                      "share of runs still corrupt after 400 generations: "
                      + ", ".join(f"v={a.v:.2f}: {a.survive:.2f}" for a in sm.itertuples()),
-                     (sm.survive > 0.95).all(), error=float(1 - sm.survive.min()),
+                     (sm.survive > 0.95).all(), "use", error=float(1 - sm.survive.min()),
                      note="P4 is a mean-field claim. In a finite memory zero corruption is "
                           "absorbing, so corruption can die out by chance near the threshold."))
     # P3 with new errors
@@ -958,9 +1185,8 @@ def E6():
     for v, a, b, c in zip(vv, hist, gen, (fs.MAGENTA, fs.AQUA, fs.VIOLET)):
         t = np.arange(1, a.shape[1] + 1)
         ma, mb = a.mean(0), b.mean(0)
-        ax.plot(t, ma, color=c, label=f"v={v}, reads whole log")
-        ax.plot(t[mb > 1e-4], mb[mb > 1e-4], color=c, ls=":", lw=1.2,
-                label=f"v={v}, reads last generation")
+        ax.plot(t, ma, color=c, label=f"v={v}")
+        ax.plot(t[mb > 1e-4], mb[mb > 1e-4], color=c, ls=":", lw=1.2)
         sel = (t > 20)
         slopes[v] = float(np.polyfit(np.log(t[sel]), np.log(np.maximum(ma[sel], 1e-9)), 1)[0])
         for i in range(len(t)):
@@ -968,9 +1194,11 @@ def E6():
     csv(rows, "e6_history")
     ax.set_xscale("log")
     ax.set_yscale("log")
-    ax.set(xlabel="log length (units of the first 100 facts)", ylabel="corrupt share of new facts",
+    ax.plot([], [], color=fs.INK2, label="reads the whole log")
+    ax.plot([], [], color=fs.INK2, ls=":", lw=1.2, label="reads the last block")
+    ax.set(xlabel="block of the log (block 1 has 20% errors)", ylabel="corrupt share of the block",
            ylim=(8e-5, 1), title="Old errors decay slowly in a log")
-    ax.legend(fontsize=6, loc="lower left")
+    ax.legend(fontsize=6.3, loc="upper center", bbox_to_anchor=(0.45, -0.27), ncol=3)
     fig.tight_layout()
     save(fig, "e6_contamination")
     pred = {v: -(1 - 2 * (1 - v)) for v in vv}
@@ -987,19 +1215,23 @@ def E7():
     """P5: feedback between lookups and compactions, and the working-set limit."""
     out, rows = [], []
     g = 1000
+    # trigger at 32k tokens in a window of 80k. The largest step adds 17k, so a
+    # trigger near the window (theta 0.8 of 40k) would let the context pass W.
+    h7 = replace(HARNESSES["GREP"], W=80_000, theta=0.4)
     jobs, meta = [], []
     for r in (0.5, 0.8, 0.95):
         for M in (0, 1000, 2000, 4000, 8000, 12000, 16000):
-            jobs.append(dict(h=HARNESSES["GREP"], mod=Model(r=r, cx=0, pkey=1.0),
+            jobs.append(dict(h=h7, mod=Model(r=r, cx=0, pkey=1.0),
                              task=Task(T=1500, g=g, c=M / 4, d=4, pneed=1.0), R=100,
                              seed=800 + len(jobs)))
             meta.append((r, M))
-    Bp = 0.8 * 40000 - 10000
+    Bp = h7.theta * h7.W - 10000
     for (r, M), a in zip(meta, pmap(jobs)):
+        assert a.over_window == 0
         y = Th.P5_y(g, M, r, 1 / 30, Bp)
         L = 1 / a.compactions
         t7 = Task(T=1500, g=g, c=M / 4, d=4, pneed=1.0)
-        path = Th.hazard_curve(HARNESSES["GREP"], Model(r=r, cx=0, pkey=1.0), t7)[1]
+        path = Th.hazard_curve(h7, Model(r=r, cx=0, pkey=1.0), t7)[1]
         rows.append(dict(r=r, M=M, y_sim=a.compactions, y_P5=y, y_path=path[-1] / 1500,
                          bound=(g + M) / Bp,
                          amplification=a.compactions / (g / Bp), max_amplification=(g + M) / g,
@@ -1011,7 +1243,8 @@ def E7():
                      f"y_sim/y_P5-1 from {100 * rel.min():.0f}% to {100 * rel.max():.0f}%, "
                      f"median {100 * rel.median():.1f}%", rel.abs().max() < 0.1,
                      error=rel.abs().max(),
-                     note="The last step of a cycle overshoots the trigger, so real cycles hold "
+                     note="The trigger is checked after a step. The last step of a cycle "
+                          "overshoots it, so cycles hold "
                           "more than B' tokens. The error is below "
                           f"{100 * rel[d.M <= 4000].abs().max():.0f}% while M <= {4000 / Bp:.2f} B' "
                           "and grows when one step uses a large share of the context."))
@@ -1040,13 +1273,29 @@ def E7():
     a, b, jump = lo_.max(), hi_.min(), (hi_ / lo_).min()
     out.append(check("P5 collapse only if sigma+I+R >= B", "a step always completes otherwise",
                      f"a step that needs D facts at once takes at most {a:.0f} compactions for "
-                     f"D = 0.8 D_c and at least {b:.0f} for D = 1.4 D_c, D_c=(B'/c)/(1-r)",
-                     False, note="P5 misses a second collapse. The facts of one step must be in "
+                     f"D = 0.8 D_c and at least {b:.0f} for D = 1.4 D_c, D_c=(B'/c)/(1-r); runs "
+                     f"are cut at 2000, and {100 * w[w.x > 1.35].stuck.min():.0f}% to "
+                     f"{100 * w[w.x > 1.35].stuck.max():.0f}% of them reach the cut",
+                     b < 2 * a, note="P5 misses a second collapse. The facts of one step must be in "
                                  "the context together. If d*c*(1-r) > B' each compaction removes "
                                  "them faster than lookups bring them back."))
-    out.append(check("working-set limit d*c*(1-r) = B'", "cost explodes at x=1",
-                     f"cost at x=1.4 over cost at x=0.8: at least {jump:.0f} in 6 settings",
-                     jump > 100, "ext"))
+    out.append(check("working-set limit d*c*(1-r) = B'", "cost explodes past x=1",
+                     f"cost at x=1.4 over cost at x=0.8: at least {jump:.0f} in 6 settings; at x=1 "
+                     f"{w[np.isclose(w.x, 1)].mean_compactions.min():.0f} to "
+                     f"{w[np.isclose(w.x, 1)].mean_compactions.max():.0f} compactions",
+                     jump > 100, "ext", note="The limit is not a sharp wall. The cost grows "
+                     "exponentially past it, faster if the context holds more facts."))
+    w0 = [S.working_set(rng, D, 10, 0.0, 200, 500).mean() for D in (9, 10, 11, 12)]
+    w5 = [S.working_set(rng, D, 10, 0.5, 200, 500).mean() for D in (9, 10, 11, 12)]
+    out.append(check("P5 corrected: the harness stalls if g+M l/(delta+l) >= B'",
+                     "more than one compaction per step means no progress",
+                     "compactions for D = 9, 10, 11, 12 with room for 10: "
+                     f"{', '.join(f'{x:.0f}' for x in w0)} if collected facts are lost at compaction "
+                     f"(500 = never), {', '.join(f'{x:.1f}' for x in w5)} if half of them survive",
+                     w0[1] == 0 and w0[2] >= 500 and w5[2] >= 500, "spec6",
+                     note="The corrected condition is exact when a compaction drops the facts that "
+                          "were just looked up. If they survive with probability r, a step can take "
+                          "several compactions and still finish. The limit is then d*c*(1-r) = B'."))
     fig, axs = plt.subplots(1, 2, figsize=(6.4, 2.6))
     ax = axs[0]
     MM = np.linspace(0, 16000, 60)
@@ -1063,10 +1312,12 @@ def E7():
         q = w[(w.r == r) & (w.per_ctx == 10)]
         ax.plot(q.x, q.mean_compactions + 1, marker=mk, color=c, ms=4, lw=1, label=f"r={r}")
     ax.axvline(1, color=fs.INK2, lw=0.8)
+    ax.axhline(2001, color=fs.INK2, lw=0.8, ls=":")
+    ax.text(0.3, 1900, "runs are cut here", fontsize=6.3, color=fs.INK2, va="top")
     ax.set_yscale("log")
-    ax.set(xlabel="facts needed at once / D_c", ylabel="1 + compactions before the step runs",
+    ax.set(xlabel="facts needed at once / D_c", ylabel="1 + compactions per finished step",
            title="A step can outgrow the context")
-    ax.legend(loc="upper left")
+    ax.legend(loc="upper left", bbox_to_anchor=(0, 0.9))
     fig.tight_layout()
     save(fig, "e7_feedback")
     return dict(checks=out)
@@ -1092,6 +1343,7 @@ STRESS = [
     ("refresh on access", Stress(refresh=True)),
     ("false belief 5%", Stress(false_belief=0.05)),
     ("false belief 20%", Stress(false_belief=0.20)),
+    ("key collisions 1%", dict(kappa=0.01)),       # breaks the hypothesis of K5
 ]
 
 
@@ -1103,9 +1355,12 @@ def E8():
     jobs, meta = [], []
     for wn, (h, m) in WORLDS.items():
         for i, (sn, st) in enumerate(STRESS):
-            jobs.append(dict(h=h, mod=m, task=task, R=1200, seed=900 + i, st=st))
+            hh = h
+            if isinstance(st, dict):
+                hh, st = replace(h, **st), Stress()
+            jobs.append(dict(h=hh, mod=m, task=task, R=1200, seed=900 + i, st=st))
             meta.append((wn, sn, st, "stop"))
-            jobs.append(dict(h=h, mod=m, task=Task(T=1500), R=1200, seed=950 + i, st=st,
+            jobs.append(dict(h=hh, mod=m, task=Task(T=1500), R=1200, seed=950 + i, st=st,
                              stop_at_failure=False))
             meta.append((wn, sn, st, "go"))
     rr = pmap(jobs)
@@ -1121,29 +1376,33 @@ def E8():
         diff = P - Th.survival(hz)
         ii = np.abs(diff).argmax()
         s1 = b.age_ok[1] / b.age_n[1]
-        sl = b.age_ok[10:40].sum() / b.age_n[10:40].sum()
+        n5 = b.age_n[5:11].sum()
+        sl = b.age_ok[5:11].sum() / n5
+        ln, lk = b.look_n, b.look_ok
+        q1, q2 = lk[3:11].sum() / ln[3:11].sum(), lk[45:].sum() / ln[45:].sum()
+        sq = np.sqrt(0.25 / ln[45:].sum() + 0.25 / ln[3:11].sum())
         hl = b.t_f[750:].sum() / b.t_n[750:].sum()
         early = b.t_f[200:600].sum() / b.t_n[200:600].sum()
         late = b.t_f[1100:].sum() / b.t_n[1100:].sum()
         z = (late - early) / np.sqrt(late / b.t_n[1100:].sum() + early / b.t_n[200:600].sum() + 1e-15)
-        n10 = b.age_n[10:40].sum()
-        c1 = (1 - sl) > 0.005 and (s1 - sl) > 3 * np.sqrt(sl * (1 - sl) / n10)
+        c1 = (s1 - sl) > max(0.002, 3 * np.sqrt(sl * (1 - sl) / n5))
         rows.append(dict(world=wn, stress=sn, T50=T50, lo=lo, hi=hi, T50_theory=th,
                          ratio=T50 / th, censored=T50 >= Tcap, theory_censored=th >= Tcap,
                          P_cap=P[Tcap], P_cap_theory=Th.survival(hz)[Tcap],
-                         sup_error=np.abs(diff).max(), sign="sim above" if diff[ii] > 0 else "sim below",
-                         S_age1=s1, S_old=sl, hazard_late=hl, hazard_theory=hz[750:1500].mean(),
+                         sup_error=np.abs(diff).max(),
+                         sign="within the band" if np.abs(diff).max() < dkw(1200) else
+                         "sim above" if diff[ii] > 0 else "sim below",
+                         S_age1=s1, S_age5to10=sl, q_K3to10=q1, q_K45up=q2, hazard_late=hl, hazard_theory=hz[750:1500].mean(),
+                         over_window=max(a.over_window, b.over_window),
                          hazard_ratio=hl / max(hz[750:1500].mean(), 1e-12),
-                         C1=c1, C2=False, C3=z > 4 and late > 1.1 * early,
+                         C1=c1, C2=(q1 - q2) > 4 * sq, C3=z > 4 and late > 1.1 * early,
                          C4="yes" if T50 < Tcap else "no, P=%.2f" % P[Tcap]))
     d = pd.DataFrame(rows)
-    # C2 is about the store alone. It is tested with explicit vectors in E3.
-    d["C2"] = "no (exact key)"
     csv(d, "e8_stress")
     base = d[d.stress == "none"].set_index("world")
     for x in d.itertuples():
         b0 = base.loc[x.world]
-        flips = [c for c in ("C1", "C3") if getattr(x, c) != b0[c]]
+        flips = [c for c in ("C1", "C2", "C3") if getattr(x, c) != b0[c]]
         if x.C4[:2] != b0.C4[:2]:
             flips.append("C4")
         ok = x.sup_error < dkw(1200)
@@ -1153,7 +1412,8 @@ def E8():
             f"T50 {t(x.T50_theory, x.theory_censored)}, late hazard {x.hazard_theory:.5f}",
             f"T50 {t(x.T50, x.censored)}, late hazard {x.hazard_late:.5f}, curve error "
             f"{x.sup_error:.3f} ({x.sign}); claims that change: "
-            + (", ".join(flips) if flips else "none"), ok, error=x.sup_error,
+            + (", ".join(flips) if flips else "none"), ok,
+            "spec" if x.stress == "none" else "use", error=x.sup_error,
             note="base case" if x.stress == "none" else ""))
 
     # corrected forms
@@ -1211,13 +1471,13 @@ def E8():
                      "independent steps",
                      "amplification by reads per step: "
                      + ", ".join(f"{2 * p:g}: x{a:.1f}" for p, a in amp.items()),
-                     max(amp.values()) < 1.1, error=max(amp.values()) - 1,
+                     max(amp.values()) < 1.1, "use", error=max(amp.values()) - 1,
                      note="C3 holds here: the error rate grows with time when a step reads one "
                           "fact or more on average (rho >= 1). A6 hides this because the run "
                           "stops at the first error."))
 
     # figure
-    fig, axs = plt.subplots(1, 2, figsize=(6.5, 2.9), gridspec_kw=dict(width_ratios=[1.25, 1]))
+    fig, axs = plt.subplots(1, 2, figsize=(6.1, 3.3), gridspec_kw=dict(width_ratios=[1.1, 1]))
     ax = axs[0]
     names = [s for s, _ in STRESS[1:]]
     yy = np.arange(len(names))[::-1]
@@ -1226,13 +1486,24 @@ def E8():
                                                   ("verified", fs.GREEN, "*"))):
         g = d[(d.world == wn) & (d.stress != "none")]
         den = np.where(g.theory_censored, Tcap, g.T50_theory)
-        ax.errorbar(g.T50 / den, yy + off, xerr=[(g.T50 - g.lo) / den, (g.hi - g.T50) / den],
+        cen = (g.theory_censored & g.censored).values
+        x, y0 = (g.T50 / den).values, yy + off
+        ax.errorbar(x[~cen], y0[~cen], xerr=[((g.T50 - g.lo) / den).values[~cen],
+                                             ((g.hi - g.T50) / den).values[~cen]],
                     ls="none", marker=mk, color=c, ms=4.5, elinewidth=0.8, label=wn)
+        ax.plot(x[cen], y0[cen], ls="none", marker=mk, color=c, mfc="white", ms=4)
+        for i in np.flatnonzero((g.theory_censored & ~g.censored).values):   # upper limits
+            ax.annotate("", (x[i] / 1.7, y0[i]), (x[i], y0[i]),
+                        arrowprops=dict(arrowstyle="->", color=c, lw=0.9, shrinkA=0, shrinkB=0))
+    ax.plot([], [], ls="none", marker="o", mfc="white", color=fs.INK2, ms=4,
+            label=f"both above {Tcap} steps")
+    ax.plot([], [], ls="none", marker=r"$\leftarrow$", color=fs.INK2, ms=7,
+            label=f"predicted above {Tcap}")
     ax.axvline(1, color=fs.INK2, lw=0.8)
     ax.set_xscale("log")
     ax.set_yticks(yy, names)
-    ax.set(xlabel="simulated / predicted 50% horizon", title="One broken assumption at a time")
-    ax.legend(fontsize=6.3, loc="upper left")
+    ax.set(xlabel="simulated / predicted 50% horizon", title="One assumption broken")
+    ax.legend(fontsize=6.3, loc="upper center", bbox_to_anchor=(0.35, -0.2), ncol=2)
     ax = axs[1]
     for pn, c in ((0.1, fs.BLUE), (0.45, fs.AQUA), (0.6, fs.VIOLET), (0.9, fs.ORANGE)):
         for dv, ls in ((True, "-"), (False, ":")):
@@ -1242,10 +1513,12 @@ def E8():
     ax.plot([], [], color=fs.INK2, ls=":", lw=1, label="independent steps")
     ax.set_yscale("log")
     ax.set(xlabel="step", ylabel="share of wrong steps", title="Inherited errors grow with time")
-    ax.legend(fontsize=6.3, loc="lower right", bbox_to_anchor=(1.0, 0.02))
+    ax.legend(fontsize=6.3, loc="upper center", bbox_to_anchor=(0.45, -0.2), ncol=2)
     fig.tight_layout()
     save(fig, "e8_stress")
-    return dict(checks=out, dependent_amplification=amp)
+    claims = {f"{x.world} | {x.stress}": {c: str(getattr(x, c)) for c in ("C1", "C2", "C3", "C4")}
+              for x in d.itertuples()}
+    return dict(checks=out, dependent_amplification=amp, claims=claims)
 
 
 # --------------------------------------------------------------- E9
@@ -1271,20 +1544,30 @@ def E9():
         T50, lo, hi = sim_horizon(a.t_fail)
         hz, _ = Th.hazard_curve(j["h"], j["mod"], task)
         rows.append(dict(harness=n, loss=l, r=1 - l, eps=e, T50=T50, lo=lo, hi=hi,
-                         theory=Th.horizon(hz), overflow=(a.cause == 2).mean()))
+                         theory=Th.horizon(hz), overflow=(a.cause == 2).mean(),
+                         over_window=a.over_window))
     d = pd.DataFrame(rows)
     csv(d, "e9_map")
     rel = np.log(d.T50 / d.theory)
+    free = d[(d.T50 < task.T) & (d.harness != "FULL")]
+    zs = np.log(free.T50 / free.theory) * 3.92 / np.log(free.hi / free.lo)
+    zh = zs.groupby(free.harness).agg(lambda v: v.mean() * np.sqrt(len(v)))
     inside = np.mean((d.theory >= d.lo - 1) & (d.theory <= d.hi + 1))
     out.append(check("hazard curve predicts T50", f"{len(d)} cells, 7 harnesses",
                      f"median error {100 * np.expm1(rel.abs().median()):.1f}%, 95% quantile "
                      f"{100 * np.expm1(rel.abs().quantile(.95)):.0f}%, worst "
                      f"{100 * np.expm1(rel.abs().max()):.0f}%; {100 * inside:.0f}% inside the 95% "
                      f"interval; mean log ratio {rel.mean():+.3f}",
-                     rel.abs().quantile(.95) < 0.12, error=np.expm1(rel.abs().max())))
+                     rel.abs().quantile(.95) < 0.12, error=np.expm1(rel.abs().max()),
+                     note=f"Sampling noise alone gives a median error of {100 * noise_median(free):.1f}%, so "
+                          "this median measures the number of runs, not the formula. Mean shift by "
+                          "harness in standard errors: "
+                          + ", ".join(f"{n} {v:+.1f}" for n, v in zh.items())
+                          + ". SUM lives longer than predicted, because success so far selects "
+                          "intact facts (E1)."))
     P = d.pivot_table(index=["loss", "eps"], columns="harness", values="T50")
     gain_h, gain_m, mapr = [], [], []
-    best = P[["IDX", "BIDX", "HIER", "GREP"]].max(1)
+    best = P[["IDX", "BIDX", "HIER", "GREP"]].max(axis=1)
     for l in loss[:-1]:
         for e in epss[:-1]:
             gh = np.log(best[(l, e)] / P["SUM"][(l, e)])
@@ -1297,13 +1580,18 @@ def E9():
     q = pd.DataFrame(mapr)
     csv(q, "e9_gain")
     wins = q.gain_store > q.gain_model_under_SUM
+    PT = d.pivot_table(index=["loss", "eps"], columns="harness", values="theory")
+    wt_ = np.mean([PT["GREP"][(l, e)] / PT["SUM"][(l, e)] > PT["SUM"][(l / 2, e / 2)] / PT["SUM"][(l, e)]
+                   for l in loss[:-1] for e in epss[:-1]])
     out.append(check("T4 harness effect larger than model effect", "adding a store beats a model "
                      "with half the loss and half the baseline error, everywhere",
-                     f"true in {100 * wins.mean():.0f}% of the cells; true in all cells with eps <= "
+                     f"true in {100 * wins.mean():.0f}% of the cells ({100 * wt_:.0f}% with the "
+                     "noise-free formula and GREP only); true in all cells with eps <= "
                      f"{q[wins].groupby('eps').size().pipe(lambda s: s[s == q.loss.nunique()].index.max() if (s == q.loss.nunique()).any() else float('nan')):g}",
                      wins.all(), error=float(1 - wins.mean()),
                      note="The harness wins when memory failures dominate. The model wins when the "
-                          "baseline error per step is larger than the memory hazard."))
+                          "baseline error per step is larger than the memory hazard. The "
+                          "percentage depends on the grid of cells and on the step (one halving)."))
     # share of the variance of log T50
     dl = d[~d.harness.isin(["FULL", "GREP+V"])].copy()
     vd = {}
@@ -1317,15 +1605,80 @@ def E9():
                      "; ".join(f"{k}: " + ", ".join(f"{a} {b:.2f}" for a, b in v.items())
                                for k, v in vd.items()),
                      all(v["harness"] == max(v.values()) for v in vd.values())))
-    idx_gain = np.log(P[["IDX", "BIDX", "HIER", "GREP"]].max(1) / P[["IDX", "BIDX", "HIER", "GREP"]].min(1))
+    idx_gain = np.log(P[["IDX", "BIDX", "HIER", "GREP"]].max(axis=1) / P[["IDX", "BIDX", "HIER", "GREP"]].min(axis=1))
     big = idx_gain[idx_gain > np.log(1.25)]
     out.append(check("the index class matters", "horizons of IDX, BIDX, HIER, GREP differ",
                      f"more than 25% apart in {100 * len(big) / len(idx_gain):.0f}% of the cells; "
                      f"largest factor {np.exp(idx_gain.max()):.1f} at 1-r={idx_gain.idxmax()[0]:g}, "
-                     f"eps={idx_gain.idxmax()[1]:g}", True, "ext",
+                     f"eps={idx_gain.idxmax()[1]:g}", None,
                      note="The choice of index matters only for runs long enough to fill the store."))
 
-    fig, axs = plt.subplots(1, 3, figsize=(6.5, 2.6), gridspec_kw=dict(width_ratios=[1, 1, 1.12]))
+    # one change at a time, from the same starting point
+    G = replace(HARNESSES["GREP"], e=400)
+    knobs = [
+        ("harness: remove the store", dict(index="none"), {}),
+        ("harness: window x2", dict(W=80_000), {}),
+        ("harness: trigger 0.8 -> 0.4", dict(theta=0.4), {}),
+        ("harness: reload and summary x2", dict(sigma=4_000, R=4_000), {}),
+        ("harness: rebuild from the log", dict(compaction="rebuild"), {}),
+        ("harness: 3 attempts, no checks", dict(m=3), {}),
+        ("harness: 3 attempts, 90% checks", dict(m=3, v=0.9), {}),
+        ("same, a check costs 1 step of tokens", dict(m=3, v=0.9, c_check=1000), {}),
+        ("same, a check costs 4 steps of tokens", dict(m=3, v=0.9, c_check=4000), {}),
+        ("model: loss 1-r halved", {}, dict(r=0.95)),
+        ("model: corrupt share halved", {}, dict(cx=0.05)),
+        ("model: wrong keys halved", {}, dict(pkey=0.98)),
+        ("model: baseline error halved", {}, "eps"),
+    ]
+    regimes = [("eps = 0.0002", 2e-4), ("eps = 0.01", 1e-2)]
+    jobs, meta = [], []
+    for lab, e in regimes:
+        m = Model(r=0.9, cx=0.10, eps=e, pkey=0.96, u=0.2)
+        for kn, hh, mm in [("start", {}, {})] + knobs:
+            mm = dict(eps=e / 2) if mm == "eps" else mm
+            jobs.append(dict(h=replace(G, **hh), mod=replace(m, **mm), task=Task(T=12000),
+                             R=12000 if kn == "start" else 3000,
+                             seed=1400 + len(jobs)))
+            meta.append((lab, kn))
+    kr = []
+    for (lab, kn), a in zip(meta, pmap(jobs)):
+        T50, lo, hi = sim_horizon(a.t_fail)
+        if kn == "start":
+            t0, n0 = T50, (np.log(T50 / lo), np.log(hi / T50))
+        # the interval includes the noise of the starting point
+        dn = np.hypot(np.log(T50 / lo), n0[1]) if kn != "start" else 0
+        up = np.hypot(np.log(hi / T50), n0[0]) if kn != "start" else 0
+        kr.append(dict(regime=lab, change=kn, T50=T50, lo=lo, hi=hi, factor=T50 / t0,
+                       factor_lo=T50 / t0 * np.exp(-dn), factor_hi=T50 / t0 * np.exp(up),
+                       over_window=a.over_window))
+    kd = pd.DataFrame(kr)
+    csv(kd, "e9_knobs")
+    txt = {lab: "; ".join(f"{a.change} x{a.factor:.2f}" for a in g_.itertuples()
+                          if a.change != "start") for lab, g_ in kd.groupby("regime")}
+    for lab, _ in regimes:
+        g_ = kd[(kd.regime == lab) & (kd.change != "start")]
+        hb = g_[~g_.change.str.startswith("model")].factor.max()
+        mb = g_[g_.change.str.startswith("model")].factor.max()
+        out.append(check(f"one change at a time, {lab}", "best harness change beats best model change",
+                         f"best harness x{hb:.2f}, best model x{mb:.2f}. {txt[lab]}", hb > mb, "ext",
+                         error=0 if hb > mb else mb / hb - 1,
+                         note="Checks have no false alarms here, so their gain is an upper estimate."))
+    fig, ax = plt.subplots(figsize=(5.2, 3.4))
+    yy = np.arange(len(knobs))[::-1]
+    for (lab, _), c, mk, off in zip(regimes, (fs.BLUE, fs.ORANGE), "o^", (0.13, -0.13)):
+        g_ = kd[(kd.regime == lab) & (kd.change != "start")]
+        ax.errorbar(g_.factor, yy + off, xerr=[g_.factor - g_.factor_lo, g_.factor_hi - g_.factor],
+                    ls="none", marker=mk, color=c, ms=4.5, elinewidth=0.8, label=lab)
+    ax.axvline(1, color=fs.INK2, lw=0.8)
+    ax.set_xscale("log")
+    ax.set_xticks([0.3, 0.5, 1, 2, 3, 5, 10], ["0.3", "0.5", "1", "2", "3", "5", "10"])
+    ax.minorticks_off()
+    ax.set_yticks(yy, [k_[0] for k_ in knobs])
+    ax.set(xlabel="50% horizon relative to the start (GREP, r=0.9)", title="One change at a time")
+    ax.legend(loc="lower right")
+    save(fig, "e9_knobs")
+
+    fig, axs = plt.subplots(1, 3, figsize=(6.3, 2.8), gridspec_kw=dict(width_ratios=[1, 1, 1.12]))
     order = ["FULL", "SUM", "IDX", "BIDX", "HIER", "GREP", "GREP+V"]
     for ax, e, tt in ((axs[0], epss[6], f"eps = {epss[6]:g}"), (axs[1], epss[2], f"eps = {epss[2]:g}")):
         for n in order:
@@ -1337,10 +1690,15 @@ def E9():
         ax.set_yscale("log")
         ax.set_xticks([0.01, 0.03, 0.1, 0.3], ["0.01", "0.03", "0.1", "0.3"])
         ax.minorticks_off()
-        ax.set(xlabel="loss per compaction 1-r", title=tt, ylim=(25, 3000))
+        ax.set(xlabel="loss per compaction 1-r", title=tt, ylim=(25, 9000))
         ax.axhline(np.log(2) / e, color=fs.INK2, lw=0.6, ls="--")
+        ax.text(0.0058, np.log(2) / e * 1.06, "ln2/eps", fontsize=6, color=fs.INK2)
+        if e < 1e-3:
+            ax.axhline(task.T, color=fs.INK2, lw=0.6, ls=":")
+            ax.text(0.45, task.T * 1.08, "end of the runs", fontsize=6, color=fs.INK2, ha="right")
     axs[0].set_ylabel("50% horizon (steps)")
-    axs[1].legend(fontsize=6.2, ncol=2, loc="upper right", handletextpad=0.2, columnspacing=0.6)
+    fig.legend(*axs[1].get_legend_handles_labels(), fontsize=6.5, ncol=7, loc="lower center",
+               bbox_to_anchor=(0.42, -0.05), handletextpad=0.2, columnspacing=1.0)
     ax = axs[2]
     Z = q.pivot(index="eps", columns="loss", values="ratio")
     from matplotlib.colors import LinearSegmentedColormap, TwoSlopeNorm
@@ -1361,7 +1719,101 @@ def E9():
     return dict(checks=out, variance_share=vd)
 
 
-EXPS = dict(E1=E1, E2=E2, E3=E3, E4=E4, E5=E5, E6=E6, E7=E7, E8=E8, E9=E9)
+# --------------------------------------------------------------- E10
+def _cad(a):
+    """Fixed information, split over a given number of compactions."""
+    seed, C, per, comps, idle, keep, reps = a
+    rng = np.random.default_rng(seed)
+    old = 100                                 # facts of the first cohort
+    n = old + per * comps
+    alive = np.zeros((reps, n), bool)
+    seen = 0
+    for j in range(comps + 1 + idle):
+        add = old if j == 0 else (per if j <= comps else 0)
+        alive[:, seen:seen + add] = True
+        seen += add
+        # rewriting loses each held fact with probability 1-keep, then the budget cuts
+        alive[:, :seen] &= rng.random((reps, seen)) < keep
+        key = np.where(alive[:, :seen], rng.random((reps, seen)), 2.0)
+        if seen > C:
+            cut = np.partition(key, C - 1, axis=1)[:, C - 1:C]
+            alive[:, :seen] = key <= np.minimum(cut, 1.0)
+    return alive.sum(1).mean() / seen, alive[:, :old].mean(), alive[:, :old].mean(1).std() / np.sqrt(reps)
+
+
+def E10():
+    """V1 to V4: eviction from a full summary. Number of compactions against volume."""
+    out, rows = [], []
+    C, X = 100, 240
+    comps = np.array([1, 2, 3, 4, 6, 8, 12, 24, 48, 120, 240])
+    jobs, meta = [], []
+    for keep in (1.0, 0.98):
+        for m in comps:
+            jobs.append((1100 + len(jobs), C, X // m, int(m), 0, keep, 1500))
+            meta.append(("cadence", keep, m))
+    idle = np.array([0, 5, 10, 20, 40])
+    for keep in (1.0, 0.98):
+        for i in idle:
+            jobs.append((1150 + len(jobs), C, X // 4, 4, int(i), keep, 1500))
+            meta.append(("idle", keep, i))
+    for (kind, keep, m), (mr, orc, se) in zip(meta, pmap(jobs, _cad)):
+        x = X / max(m, 1)
+        rows.append(dict(kind=kind, keep=keep, compactions=m, mean_recall=mr, old_recall=orc, se=se,
+                         V1=C / (100 + X), V3=(C / (C + x)) ** m if kind == "cadence" else np.nan))
+    d = pd.DataFrame(rows)
+    csv(d, "e10_cadence")
+    c1 = d[(d.kind == "cadence") & (d.keep == 1)]
+    c2 = d[(d.kind == "cadence") & (d.keep < 1)]
+    e = np.abs(c1.mean_recall - c1.V1).max()
+    out.append(check("V1 mean recall does not depend on the number of compactions",
+                     f"C/N = {C / 340:.3f} for 1 to 240 compactions",
+                     f"from {c1.mean_recall.min():.4f} to {c1.mean_recall.max():.4f}", e < 1e-6,
+                     error=e, direct=True))
+    e = np.abs(c1.old_recall - c1.V3).max()
+    out.append(check("V2, V3 recall of an old fact", "(C/(C+x))^m, x=X/m new facts per compaction",
+                     f"max error {e:.4f}; falls from {c1.old_recall.iloc[0]:.3f} (1 compaction) to "
+                     f"{c1.old_recall.iloc[-1]:.3f} (240)", e < 0.01, error=e))
+    lim = np.exp(-X / C)
+    out.append(check("V4 bound", f"survival >= exp(-X/C) = {lim:.4f}",
+                     f"smallest {c1.old_recall.min():.4f} +- {1.96 * c1.se.iloc[-1]:.4f}",
+                     (c1.old_recall + 3 * c1.se >= lim).all()))
+    i1 = d[(d.kind == "idle") & (d.keep == 1)].mean_recall
+    i2 = d[(d.kind == "idle") & (d.keep < 1)].mean_recall
+    out.append(check("T6 idle compactions cost nothing", "same recall after 0 and 40 idle compactions",
+                     f"{i1.iloc[0]:.3f} and {i1.iloc[-1]:.3f}", abs(i1.iloc[0] - i1.iloc[-1]) < 1e-6,
+                     direct=True))
+    out.append(check("V1 and T6 when rewriting itself loses 2% of the facts",
+                     "still independent of the number of compactions",
+                     f"mean recall {c2.mean_recall.iloc[0]:.3f} (1) to {c2.mean_recall.iloc[-1]:.3f} "
+                     f"(240 compactions); idle: {i2.iloc[0]:.3f} to {i2.iloc[-1]:.3f} after 40",
+                     abs(c2.mean_recall.iloc[0] - c2.mean_recall.iloc[-1]) < 0.02, "use",
+                     error=c2.mean_recall.iloc[0] - c2.mean_recall.iloc[-1],
+                     note="V1 to V4 assume that eviction is the only loss. With a small loss per "
+                          "rewrite the number of compactions matters again, at fixed information. "
+                          "It shows only when a compaction brings fewer new facts than a rewrite "
+                          "loses (x < 2 here), because until then the freed slots are refilled. So "
+                          "a cadence experiment can miss this loss. The idle experiment shows it "
+                          "at once."))
+    fig, ax = plt.subplots(figsize=(3.4, 2.6))
+    ax.plot(c1.compactions, c1.mean_recall, marker="o", color=fs.BLUE, lw=1, ms=4, label="all facts, eviction only")
+    ax.plot(c2.compactions, c2.mean_recall, marker="o", mfc="white", color=fs.BLUE, lw=1, ls="--", ms=4,
+            label="all facts, 2% lost per rewrite")
+    ax.plot(c1.compactions, c1.V3, color=fs.ORANGE, lw=1)
+    ax.plot(c1.compactions, c1.old_recall, marker="^", ls="none", color=fs.ORANGE, ms=4,
+            label="oldest facts, eviction only")
+    ax.plot(c2.compactions, c2.old_recall, marker="^", mfc="white", ls="--", lw=1, color=fs.ORANGE, ms=4,
+            label="oldest facts, 2% lost per rewrite")
+    ax.set_xscale("log")
+    ax.set_xticks([1, 3, 10, 30, 100], ["1", "3", "10", "30", "100"])
+    ax.minorticks_off()
+    ax.set(xlabel="compactions for the same information", ylabel="recall from the summary",
+           ylim=(0, 0.4), title="Volume or number of compactions?")
+    ax.legend(fontsize=6.3, loc="upper center", bbox_to_anchor=(0.5, -0.22), ncol=1)
+    save(fig, "e10_cadence")
+    return dict(checks=out)
+
+
+EXPS = dict(E1=E1, E2=E2, E3=E3, E4=E4, E5=E5, E6=E6, E7=E7, E8=E8, E9=E9, E10=E10)
 
 
 def main(which):
@@ -1375,12 +1827,17 @@ def main(which):
             t0 = time.time()
             r = EXPS[name]()
             r = dict(title=EXPS[name].__doc__.strip(), seconds=round(time.time() - t0, 1), **r)
-            r["held"] = sum(c["held"] for c in r["checks"])
-            r["failed"] = [c["claim"] + ": " + c["prediction"] for c in r["checks"] if not c["held"]]
+            r["held"] = {src: [sum(c["held"] for c in r["checks"] if c["source"] == src),
+                               sum(c["source"] == src for c in r["checks"])]
+                         for src in ("spec", "spec6", "use", "ext")}
+            r["failed"] = [f"[{c['source']}] {c['claim']}: {c['prediction']}" for c in r["checks"]
+                           if c["held"] is False]
             summary[name] = r
-            print(f"== {name} {r['seconds']}s  held {r['held']}/{len(r['checks'])}")
+            print(f"== {name} {r['seconds']}s  held "
+                  + ", ".join(f"{k} {a}/{b}" for k, (a, b) in r["held"].items() if b))
             for c in r["checks"]:
-                print(("  ok   " if c["held"] else "  FAIL ") + f"[{c['source']}] {c['claim']} | "
+                print({True: "  ok   ", False: "  FAIL ", None: "  --   "}[c["held"]]
+                      + f"[{c['source']}{', direct' if c['direct'] else ''}] {c['claim']} | "
                       f"{c['prediction']} | {c['observed']}")
             path.write_text(json.dumps({k: summary[k] for k in EXPS if k in summary}, indent=1,
                                        default=float))

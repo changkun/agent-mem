@@ -57,6 +57,7 @@ class Harness:
     m: int = 1             # rounds of attempts per step
     log_retry: float = 0.0  # if > 0: rounds at step t = ceil(log_retry*ln(t+2))
     v: float = 0.0         # an error is detected before use
+    c_check: float = 0.0   # tokens per round of checks (0: checks are free)
     compaction: str = "recursive"  # or rebuild (summary from the raw log)
     budget: int = 0        # if > 0: the summary holds at most this many facts
 
@@ -94,6 +95,8 @@ class Result:
     age_ok: np.ndarray            # accesses that ended correct, by age
     K_steps: np.ndarray           # steps by number of compactions so far
     K_fails: np.ndarray           # failed steps by number of compactions so far
+    look_n: np.ndarray            # lookups by number of segments in the store
+    look_ok: np.ndarray           # lookups that found the right segment
     t_n: np.ndarray               # replicates observed at step t
     t_f: np.ndarray               # failures at step t
     t_nc: np.ndarray              # same, only replicates without earlier failure
@@ -102,6 +105,7 @@ class Result:
     lookups: float                # mean lookups per step
     rounds: float                 # mean rounds per step
     tokens: float                 # mean tokens added per step
+    over_window: float            # share of steps whose context passed W
     steps: int                    # total simulated steps
     extra: dict = field(default_factory=dict)
 
@@ -177,6 +181,26 @@ def index_tokens(h: Harness, n):
     if h.index == "hier":
         return h.e * np.minimum(n, h.b)
     return 0.0 * n
+
+
+class KeyStore:
+    """Explicit search by content. A search returns every file whose key equals
+    the key of the target, and one of them is opened at random.
+
+    vocab=None: all keys differ. Otherwise each key is drawn from vocab values.
+    """
+
+    def __init__(self, rng, n, vocab=None):
+        self.rng = rng
+        self.key = rng.permutation(n) if vocab is None else rng.integers(0, vocab, n)
+        self.order = np.argsort(self.key)
+        self.sorted = self.key[self.order]
+
+    def search(self, target):
+        k = self.key[target]
+        lo = np.searchsorted(self.sorted, k, side="left")
+        hi = np.searchsorted(self.sorted, k, side="right")
+        return self.order[self.rng.integers(lo, hi)] == target
 
 
 class VectorStore:
@@ -317,8 +341,10 @@ def simulate(h: Harness, mod: Model, task: Task, R=1000, seed=0,
     age_ok = np.zeros(kmax, np.int64)
     K_steps = np.zeros(kmax, np.int64)
     K_fails = np.zeros(kmax, np.int64)
+    look_n = np.zeros(kmax, np.int64)
+    look_ok = np.zeros(kmax, np.int64)
     t_n, t_f, t_nc, t_fc = (np.zeros(T, np.int64) for _ in range(4))
-    tot_comp = tot_look = tot_round = tot_tok = 0.0
+    tot_comp = tot_look = tot_round = tot_tok = tot_over = 0.0
     tot_steps = 0
 
     demand = last_use = None
@@ -421,6 +447,9 @@ def simulate(h: Harness, mod: Model, task: Task, R=1000, seed=0,
             if len(rr):
                 out, calls = lookup(rng, np.maximum(Ka[rr], 1), h, mod)
                 res[rr, cc] = out
+                kk = np.minimum(Ka[rr], kmax - 1)
+                look_n += np.bincount(kk, minlength=kmax)
+                look_ok += np.bincount(kk[out == OK], minlength=kmax)
                 looked[rr, cc] = True
                 ncalls += np.bincount(rr, weights=calls, minlength=A)
             # verification turns an error into an open item. each error is
@@ -452,9 +481,10 @@ def simulate(h: Harness, mod: Model, task: Task, R=1000, seed=0,
         if st.burst_cv > 0:
             sh = 1 / st.burst_cv ** 2
             g = rng.gamma(sh, task.g / sh, size=A)
-        tok = g + task.c * ncalls + task.g * redo
+        tok = g + task.c * ncalls + task.g * redo + (h.c_check * used if h.v > 0 else 0.0)
         ctx[a] += tok
         tot_tok += tok.sum()
+        tot_over += (ctx[a] > h.W).sum()      # the trigger is only checked after a step
         tot_look += ncalls.sum()
         tot_round += used.sum()
         tot_steps += A
@@ -490,9 +520,9 @@ def simulate(h: Harness, mod: Model, task: Task, R=1000, seed=0,
     left = live & ~failed
     K_fail[ids[left]] = K[left]
     s = max(tot_steps, 1)
-    return Result(t_fail, cause, K_fail, age_n, age_ok, K_steps, K_fails, t_n, t_f,
-                  t_nc, t_fc, tot_comp / s, tot_look / s, tot_round / s, tot_tok / s,
-                  tot_steps)
+    return Result(t_fail, cause, K_fail, age_n, age_ok, K_steps, K_fails, look_n,
+                  look_ok, t_n, t_f, t_nc, t_fc, tot_comp / s, tot_look / s, tot_round / s, tot_tok / s,
+                  tot_over / s, tot_steps)
 
 
 # --------------------------------------------------------------------------

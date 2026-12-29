@@ -1,0 +1,25 @@
+regime,change,T50,lo,hi,factor,factor_lo,factor_hi
+eps = 0.0002,start,249,240,261,1,0.963855,1.04819
+eps = 0.0002,harness: remove the store,71,70,73,0.285141,0.281124,0.293173
+eps = 0.0002,harness: window x2,489,452,506,1.96386,1.81526,2.03213
+eps = 0.0002,harness: trigger 0.8 -> 0.4,104,100,108,0.417671,0.401606,0.433735
+eps = 0.0002,harness: reload and summary x2,207,197,217,0.831325,0.791165,0.871486
+eps = 0.0002,harness: rebuild from the log,357,340,377,1.43373,1.36546,1.51406
+eps = 0.0002,"harness: 3 attempts, no checks",287,274,301,1.15261,1.1004,1.20884
+eps = 0.0002,"harness: 3 attempts, 90% checks",2399,2280,2522,9.63454,9.15663,10.1285
+eps = 0.0002,model: loss 1-r halved,397,375,414,1.59438,1.50602,1.66265
+eps = 0.0002,model: corrupt share halved,348,331,359,1.39759,1.32932,1.44177
+eps = 0.0002,model: wrong keys halved,281,268,292,1.12851,1.07631,1.17269
+eps = 0.0002,model: baseline error halved,242,230,251,0.971888,0.923695,1.00803
+eps = 0.01,start,62,59,66,1,0.951613,1.06452
+eps = 0.01,harness: remove the store,45,43,47,0.725806,0.693548,0.758065
+eps = 0.01,harness: window x2,68,64,71,1.09677,1.03226,1.14516
+eps = 0.01,harness: trigger 0.8 -> 0.4,49,47,51,0.790323,0.758065,0.822581
+eps = 0.01,harness: reload and summary x2,61,58,64,0.983871,0.935484,1.03226
+eps = 0.01,harness: rebuild from the log,61,58,64,0.983871,0.935484,1.03226
+eps = 0.01,"harness: 3 attempts, no checks",62,59,65,1,0.951613,1.04839
+eps = 0.01,"harness: 3 attempts, 90% checks",580,551,611,9.35484,8.8871,9.85484
+eps = 0.01,model: loss 1-r halved,63,61,67,1.01613,0.983871,1.08065
+eps = 0.01,model: corrupt share halved,64,61,67,1.03226,0.983871,1.08065
+eps = 0.01,model: wrong keys halved,64,61,68,1.03226,0.983871,1.09677
+eps = 0.01,model: baseline error halved,103,98,107,1.66129,1.58065,1.72581
