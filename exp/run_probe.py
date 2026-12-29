@@ -32,7 +32,13 @@ async def chain(llm, model, seed, words, arms, kmax, n_batch, n_tool, effort):
             except Refused:               # the chain ends here; later checkpoints do not exist
                 print(f"refused: {model} seed {seed} {kind} compaction {j + 1}")
                 return hist + [None] * (kmax - j)
-            s = words.cut(H.tag(r["text"], "summary"))
+            raw = H.tag(r["text"], "summary")
+            for i in range(3 if words.over == "ask" else 0):      # return it to the model instead of cutting it
+                if len(raw) <= words.size:
+                    break
+                r = await llm(model, H.SYS_COMPACT, H.p_shorten(raw, words), effort, tag=f"{seed}-{i}")
+                raw = H.tag(r["text"], "summary")
+            s = words.cut(raw)
             hist.append(s)
         return hist
 
@@ -104,6 +110,7 @@ async def main():
     ap.add_argument("--seeds", default="0-1")
     ap.add_argument("--budget", type=int, default=1500)
     ap.add_argument("--unit", default="chars", choices=["chars", "words"])
+    ap.add_argument("--over", default="cut", choices=["cut", "ask"])
     ap.add_argument("--arms", default="FULL,SUM,IDX,GREP,BIDX,REBUILD")
     ap.add_argument("--kmax", type=int, default=32)
     ap.add_argument("--n-batch", type=int, default=40)
@@ -116,8 +123,8 @@ async def main():
     lo, _, hi = a.seeds.partition("-")
     seeds = range(int(lo), int(hi or lo) + 1)
     llm = LLM(a.concurrency, a.max_usd)
-    res = await asyncio.gather(*[chain(llm, a.model, s, H.Budget(a.budget, a.unit), a.arms.split(","), a.kmax, a.n_batch, a.n_tool, a.effort) for s in seeds])
-    stem = f"{a.model}_{H.Budget(a.budget, a.unit).name}{a.suffix}"
+    res = await asyncio.gather(*[chain(llm, a.model, s, H.Budget(a.budget, a.unit, a.over), a.arms.split(","), a.kmax, a.n_batch, a.n_tool, a.effort) for s in seeds])
+    stem = f"{a.model}_{H.Budget(a.budget, a.unit, a.over).name}{a.suffix}"
     rows = [r for x in res for r in x[0]]
     rows.sort(key=lambda r: (r["seed"], r["K"], r["arm"], r["svc"], r["attr"]))
     st = sorted((r for x in res for r in x[1]), key=lambda r: (r["seed"], r["K"], "rebuild" in r))

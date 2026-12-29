@@ -21,12 +21,12 @@ class Budget:
     A word limit does not bind: larger models write `a=1,b=2,c=3` without spaces
     and put 200 facts into 40 "words". The word unit is kept for that first run."""
 
-    def __init__(self, size, unit="chars"):
-        self.size, self.unit = size, unit
+    def __init__(self, size, unit="chars", over="cut"):
+        self.size, self.unit, self.over = size, unit, over      # over: what happens to a text that is too long
 
     @property
     def name(self):
-        return f"{'c' if self.unit == 'chars' else 'w'}{self.size}"
+        return f"{'a' if self.over == 'ask' else 'c' if self.unit == 'chars' else 'w'}{self.size}"
 
     def cut(self, text):
         return cut(text, self.size) if self.unit == "words" else text[:self.size].strip()
@@ -47,6 +47,16 @@ def cut(text, words):
 def tag(text, name):
     m = re.search(rf"<{name}>(.*?)(?:</{name}>|$)", text, re.S)
     return (m.group(1) if m else text).strip()
+
+
+def p_shorten(text, budget):
+    return f"""This memory summary has {len(text)} characters. The hard limit is {budget.size} characters. Make it at least {len(text) - budget.size} characters shorter. Keep every current setting value; use shorter notation and remove other text first.
+
+<summary_too_long>
+{text}
+</summary_too_long>
+
+Reply with the new summary inside <summary></summary> and nothing else."""
 
 
 def p_sum(prev, seg, budget):

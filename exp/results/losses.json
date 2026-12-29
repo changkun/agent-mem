@@ -1,0 +1,38 @@
+{
+ "claude-haiku-5-5 c1500": {
+  "old_risk": 19264,
+  "new_risk": 2536,
+  "cut": 313,
+  "dropped": 440,
+  "new_cut": 298,
+  "new_dropped": 23,
+  "compactions": 317,
+  "over": 152,
+  "share_of_losses_in_worst_tenth": 0.5409683426443203,
+  "share_lossless": 0.5678233438485805
+ },
+ "claude-sonnet-5-6 c1500": {
+  "old_risk": 7125,
+  "new_risk": 712,
+  "cut": 15,
+  "dropped": 42,
+  "new_cut": 29,
+  "new_dropped": 8,
+  "compactions": 89,
+  "over": 36,
+  "share_of_losses_in_worst_tenth": 0.9148936170212766,
+  "share_lossless": 0.8651685393258427
+ },
+ "claude-opus-5-6 c1500": {
+  "old_risk": 6066,
+  "new_risk": 512,
+  "cut": 1,
+  "dropped": 0,
+  "new_cut": 0,
+  "new_dropped": 0,
+  "compactions": 64,
+  "over": 4,
+  "share_of_losses_in_worst_tenth": 1.0,
+  "share_lossless": 0.984375
+ }
+}

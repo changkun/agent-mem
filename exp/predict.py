@@ -4,9 +4,11 @@ python predict.py MODEL ARMS SEEDS [BUDGET]  ->  exp/pred/<model>[_c<budget>].js
 
 Theory predictor for one needed fact with age k at step t:
   present  = P(fact intact in the summary)                 retention model chosen on probe data
-  access   = present + (1 - present) * q_arm(t)     lookups only in arms with a store
-  step     = calc * access(fact 1) * access(fact 2), and a needed release code must itself be right
-             calc = success of a two-value question when both values are in the summary (run_extra.py base)
+  access   = present * read + (1 - present) * q_arm(t)     lookups only in arms with a store
+             read = success when the value is in the summary (arms with a store, probe data)
+  step     = both(t) * access(fact 1) * access(fact 2), and a needed release code must itself be right
+             both(t) = success of a two-value question when both values are in the summary, as a function of t
+             (run_extra.py base). It replaces read in the arm without a store.
 For another summary budget the capacity is scaled in proportion; nothing is refitted.
 Baselines fitted on the same probe data:
   const    every access has the pooled success rate of the arm
@@ -48,7 +50,7 @@ def present_curve(model_name, theta, seed, steps):
     return {(r["k"], r["K"]): float(v) for r, v in zip(rows, p)}
 
 
-def survival(access, plans, calc=1.0, mc=2000, seed=0):
+def survival(access, plans, both=lambda t: 1.0, mc=2000, seed=0):
     """Monte Carlo over runs. A code is right only if the step that produced it was right."""
     rng = np.random.default_rng(seed)
     out_step, first = {}, []
@@ -56,7 +58,7 @@ def survival(access, plans, calc=1.0, mc=2000, seed=0):
         ok = np.ones((mc, len(st) + 1), bool)
         for x in st:
             t = x["t"]
-            o = rng.random(mc) < calc
+            o = rng.random(mc) < both(t)
             for it, k in zip(x["items"], x["k"]):
                 o &= rng.random(mc) < access(s, k, t)
                 if it[0] == "code":
@@ -67,7 +69,7 @@ def survival(access, plans, calc=1.0, mc=2000, seed=0):
     return out_step, np.mean(first, 0).tolist()
 
 
-def components(model, tag=TAG, base="M7 M6 + age preference", budget=1500):
+def components(model, tag=TAG, base="M8 M7 + density grows", budget=1500):
     probe = F.load(f"probe_{model}_{tag}*.jsonl")
     summ = [dict(r, grade="ok" if r["in_state"] else "miss") for r in F.summary_rows(model, tag)]
     single = [r for r in probe if r["arm"] in ("IDX", "GREP") and r["in_state"]]
@@ -77,17 +79,17 @@ def components(model, tag=TAG, base="M7 M6 + age preference", budget=1500):
     fr = {K: np.mean([r["grade"] == "ok" for r in full if r["K"] == K]) for K in sorted({r["K"] for r in full})}
     pooled = {a: float(np.mean([r["grade"] == "ok" for r in probe if r["arm"] == a])) for a in ("SUM", "IDX", "GREP", "FULL")}
     ar = F.load(f"base_{model}.jsonl")
-    calc = (sum(r["ok"] for r in ar) + 1) / (len(ar) + 2)
+    both = lookup_curve([dict(r, in_state=False, grade="ok" if r["ok"] else "miss") for r in ar])[0]
     theta = F.fit(base, summ)
     theta[1] += math.log(budget / 1500)          # capacity proportional to the budget
-    return dict(theta=theta.tolist(), name=base, budget=budget, geom=F.fit("M0 geometric r^k", summ).tolist(), read=read, calc=calc,
+    return dict(theta=theta.tolist(), name=base, budget=budget, geom=F.fit("M0 geometric r^k", summ).tolist(), read=read, both=both,
                 n_read=len(single), q={a: v[0] for a, v in q.items()}, n_q={a: v[1] for a, v in q.items()}, full={int(k): float(v) for k, v in fr.items()}, pooled=pooled)
 
 
 def main():
     model, arms, seeds = sys.argv[1], sys.argv[2].split(","), sys.argv[3]
     budget = int(sys.argv[4]) if len(sys.argv) > 4 else 1500
-    base = "M7 M6 + age preference"
+    base = "M8 M7 + density grows"
     name = model if budget == 1500 else f"{model}_c{budget}"
     lo, hi = map(int, seeds.split("-"))
     steps = 24
@@ -97,6 +99,7 @@ def main():
     pres = {s: present_curve(c["name"], theta, s, steps) for s in plans}
     Ks = sorted(c["full"])
     res = dict(model=model, seeds=[lo, hi], steps=steps, components=c, arms={})
+    both = lambda t: float(F.sig(c["both"][0] + c["both"][1] * math.log(t)))
     for arm in arms:
         q = c["q"].get(arm)
         look = (lambda t: float(F.sig(q[0] + q[1] * math.log(t)))) if q else (lambda t: 0.0)
@@ -104,10 +107,11 @@ def main():
             theory = lambda s, k, t: float(np.interp(math.log(t), np.log(Ks), [c["full"][K] for K in Ks]))
             geo = theory
         else:
-            theory = lambda s, k, t: pres[s][k, t] + (1 - pres[s][k, t]) * look(t)
-            geo = lambda s, k, t: (lambda p: p + (1 - p) * look(t))(float(F.sig(geom[0])) ** k)
+            rd = c["read"] if q else 1.0
+            theory = lambda s, k, t: pres[s][k, t] * rd + (1 - pres[s][k, t]) * look(t)
+            geo = lambda s, k, t: (lambda p: p * rd + (1 - p) * look(t))(float(F.sig(geom[0])) ** k)
         const = lambda s, k, t: c["pooled"][arm]
-        res["arms"][arm] = {n: dict(zip(("step", "survival"), survival(f, plans, 1.0 if arm == "FULL" else c["calc"]))) for n, f in (("theory", theory), ("geom", geo), ("const", const))}
+        res["arms"][arm] = {n: dict(zip(("step", "survival"), survival(f, plans, both if arm == "SUM" and n != "const" else lambda t: 1.0))) for n, f in (("theory", theory), ("geom", geo), ("const", const))}
         res["arms"][arm]["lookup_at"] = {str(t): look(t) for t in (1, 8, 24)}
     (HERE / "pred").mkdir(exist_ok=True)
     (HERE / "pred" / f"{name}.json").write_text(json.dumps(res))
