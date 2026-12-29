@@ -1,0 +1,42 @@
+{
+ "name_low": {
+  "n": 90,
+  "median_tokens": 8,
+  "n_long": 4,
+  "right_long": 4,
+  "n_short": 86,
+  "right_short": 1
+ },
+ "name_high": {
+  "n": 90,
+  "median_tokens": 8,
+  "n_long": 11,
+  "right_long": 10,
+  "n_short": 79,
+  "right_short": 2
+ },
+ "name_xhigh": {
+  "n": 90,
+  "median_tokens": 553,
+  "n_long": 83,
+  "right_long": 57,
+  "n_short": 7,
+  "right_short": 0
+ },
+ "quote_low": {
+  "n": 90,
+  "median_tokens": 535,
+  "n_long": 90,
+  "right_long": 59,
+  "n_short": 0,
+  "right_short": 0
+ },
+ "quote_high": {
+  "n": 90,
+  "median_tokens": 797,
+  "n_long": 90,
+  "right_long": 60,
+  "n_short": 0,
+  "right_short": 0
+ }
+}
