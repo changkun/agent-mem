@@ -3,6 +3,10 @@
   "4": {
    "runs": 6,
    "compactions": 168,
+   "large_by": [
+    0,
+    1
+   ],
    "deleted": 9,
    "left_out": 15,
    "large": 1,
@@ -38,6 +42,10 @@
   "8": {
    "runs": 10,
    "compactions": 280,
+   "large_by": [
+    1,
+    6
+   ],
    "deleted": 28,
    "left_out": 117,
    "large": 7,
@@ -89,6 +97,10 @@
   "16": {
    "runs": 10,
    "compactions": 280,
+   "large_by": [
+    8,
+    5
+   ],
    "deleted": 120,
    "left_out": 163,
    "large": 13,
@@ -140,6 +152,10 @@
   "32": {
    "runs": 10,
    "compactions": 280,
+   "large_by": [
+    8,
+    6
+   ],
    "deleted": 149,
    "left_out": 290,
    "large": 14,
@@ -191,6 +207,10 @@
   "all": {
    "runs": 36,
    "compactions": 1008,
+   "large_by": [
+    17,
+    18
+   ],
    "deleted": 306,
    "left_out": 585,
    "large": 35,
@@ -201,6 +221,10 @@
  "fixed": {
   "runs": 10,
   "compactions": 310,
+  "large_by": [
+   7,
+   2
+  ],
   "deleted": 267,
   "left_out": 245,
   "large": 9,
@@ -285,7 +309,8 @@
    0.34,
    0.98,
    0.99
-  ]
+  ],
+  "characters_per_fact_8": 111
  },
  "growing": {
   "held": {
@@ -341,6 +366,7 @@
   "with_setup_text": {
    "503": 10
   },
+  "characters_per_fact_8": 57,
   "wrong_minus_GREP": [
    {
     "mean": -0.008,

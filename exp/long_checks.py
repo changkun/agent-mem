@@ -3,6 +3,7 @@
 quiet     cause of each lost fact in compactions without new facts: deleted at the length limit, or left out by the model.
 fixed     the same for summaries with a fixed limit of 7800 characters (32 compactions with new facts).
 growing   share of all current facts in the summary of SUMX, whose limit grows by 200 characters per step.
+          Also characters per held fact after 8 compactions, for both limits.
 setup     the comparison at equal context without the runs whose summaries contain setup text of the `claude` client.
 needed    number of runs that a repetition of the test in prediction 7 needs.
 No model calls, needs the call cache. Writes results/long_checks.json."""
@@ -57,7 +58,8 @@ def summarise(C):
     """C: run -> array of (at risk, deleted, left out) per compaction. A large loss: at least 5 facts and 15% of the facts in one compaction."""
     al = np.concatenate(list(C.values())); lost = al[:, 1] + al[:, 2]
     big = (lost >= 5) & (lost >= 0.15 * al[:, 0])
-    return dict(runs=len(C), compactions=len(al), deleted=int(al[:, 1].sum()), left_out=int(al[:, 2].sum()), large=int(big.sum()), large_share=round(float(lost[big].sum() / max(1, lost.sum())), 3),
+    by = [int((big & (al[:, i] * 2 > lost)).sum()) for i in (1, 2)]        # large losses mostly by deletion, mostly by the model
+    return dict(runs=len(C), compactions=len(al), large_by=by, deleted=int(al[:, 1].sum()), left_out=int(al[:, 2].sum()), large=int(big.sum()), large_share=round(float(lost[big].sum() / max(1, lost.sum())), 3),
                 no_loss=int((lost == 0).sum()), per_run={int(s): c[:, 1:].sum(0).tolist() for s, c in C.items()})
 
 
@@ -92,6 +94,9 @@ if __name__ == "__main__":
     g = {s: asyncio.run(states("SUMX", s, 72)) for s in range(500, 510)}
     out["growing"] = dict(held={t: L.ci([share(g[s][t - 1], World(s, 72), t) for s in g]) for t in (8, 16, 24, 32, 48, 68)}, per_run_32=[round(share(g[s][31], World(s, 72), 32), 2) for s in g],
                           with_setup_text={s: n for s in g if (n := sum(bool(PAT.search(x)) for x in g[s]))})
+    per = lambda text, w: len(text) / sum(H.holds(text, f["value"]) for f in w.truth(8).values())
+    out["fixed"]["characters_per_fact_8"] = round(float(np.mean([per(st[s][8], World(s, 32)) for s in st])))
+    out["growing"]["characters_per_fact_8"] = round(float(np.mean([per(g[s][7], World(s, 72)) for s in g])))
     hit = {s: n for s in sorted(st) if (n := sum(bool(PAT.search(x)) for x in st[s].values()))}
     a, b = L.answers(f"probe_{M}_c1500*.jsonl", "IDX", 32), L.answers(f"probe_{M}_c7800.jsonl", "SUM", 32)
     use = lambda bad: L.paired({k: v for k, v in a.items() if k[0] not in bad}, {k: v for k, v in b.items() if k[0] not in bad})

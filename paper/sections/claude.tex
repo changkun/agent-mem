@@ -348,3 +348,121 @@ First, we had measured the reading success on only 5 runs, and runs differ widel
 Second, recent values are read more reliably than old ones (\readYoung{} up to age 3 and \readOld{} from age 9), and complete runs ask for recent values more often than the earlier experiment did.
 
 For Sonnet with \harness{Sum}, the summary held almost every value that was needed (\dgSonnetSUMHeldObsA{}, \dgSonnetSUMHeldObsB{} and \dgSonnetSUMHeldObsC{} in the three periods). Of its 22 wrong steps, 11 followed a refusal, 9 concerned a value that the summary held (in 7 of them Sonnet answered ``unknown''), and 2 concerned a value that was missing. The loss of facts was therefore the smallest cause. The largest cause, refusals, is not part of our theory.
+
+\subsection{Longer runs, equal context size, and full summaries}\label{sec:long}
+\begin{figure}[tbp]\centering
+\includegraphics[width=\textwidth]{figures/claude_long}
+\caption{Three further experiments with Haiku 5.5. (a) Share of wrong steps in complete runs, in blocks of 12 steps (the last block has 8). Solid: observed. Dotted: prediction of the theory. The vertical line marks the end of the earlier runs. (b) Single questions after 32 compactions. All harnesses answer the same 8 questions per run, one question per call. For \harness{Idx} the index is counted as memory. (c) Share of the facts in a summary that remain when 28 segments without facts follow. The label gives the number of segments with facts before them. Bands and bars are 95\% bootstrap intervals over runs; in (c) only for the start after 32 segments.}\label{fig:long}
+\end{figure}
+The experiments so far left three questions open:
+\begin{itemize}
+\item Does the failure rate stop rising in longer runs?
+\item Is a store still better if a summary may use the same amount of context?
+\item Does compaction alone cause forgetting when the summary is full?
+\end{itemize}
+We tested them with Haiku 5.5 at low effort. We committed the predictions and the decision rules before the runs started. \Cref{tab:predlong} lists the predictions with the outcomes.
+
+We had planned runs of 72 steps. The spending limit stopped the runs with \harness{Idx} and \harness{Grep} between steps 61 and 72. We therefore compare all harnesses up to step 68, the last step that all these runs could reach within the limit. We chose this step before we read any result of \harness{Idx} or \harness{Grep}.
+
+\begin{table}[tbp]\centering\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lccccccr@{}}
+\toprule
+ & \multicolumn{2}{c}{steps 1--24} & \multicolumn{2}{c}{steps 25--48} & \multicolumn{2}{c}{steps 49--68} & memory at \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+harness (runs) & observed & theory & observed & theory & observed & theory & step 68 \\
+\midrule
+\lgRows
+\bottomrule
+\end{tabular}
+\caption{Share of wrong steps in longer runs of Haiku 5.5, with 95\% intervals over runs. \harness{Sumx} is \harness{Sum} with a length limit that grows by 200 characters per step. The last column gives the characters of the summary plus index.}\label{tab:long}
+\end{table}
+
+\paragraph{With a store, the failure rate rises much more slowly after step 24, but the test does not show that it stops.} \Cref{tab:long} shows the share of wrong steps in three periods.
+For the mean of \harness{Idx} and \harness{Grep} it rose by \lgFirst{} from the first period to the second (interval \lgFirstCi{}) and by \lgChange{} from the second to the third (\lgChangeCi{}).
+A rise as fast as the first one is therefore excluded.
+Our rule was that the rate \emph{levels off} if the upper end of the interval is below $0.10$, and that it \emph{keeps rising} if the lower end is above 0. The upper end is \lgChangeHi{}, so the runs do not decide the question. A new test would need about \lgNeeded{} runs per harness for a power of 80\%.
+
+For \harness{Sum} and \harness{Idx} the theory was close after step 24. For \harness{Grep} its prediction for the last period was too low (\lgpGrepC{} against \lgGrepC{}). The earlier experiments had suggested that the lookup success of \harness{Grep} rises with the store. If we keep it constant instead, the prediction is \lgFlatGrepC{}.
+
+\paragraph{In complete runs, a summary whose limit grows with the run was at least as good as a store.} In \harness{Sumx} the summary may have $1500+200\,t$ characters at step $t$. This is the size of the summary plus the index in \harness{Idx}.
+In the last period \harness{Sumx} made fewer errors than \harness{Idx}: \lgSumxC{} against \lgIdxC{} (difference \lgXIdx{}, interval \lgXIdxCi{}). In the two earlier periods there was no clear difference. The difference from \harness{Grep} is not reliable (\lgXGrep{}, \lgXGrepCi{}), but \harness{Grep} needs only a tenth of the memory.
+The summary of \harness{Sumx} still held \lgXHeld{} of all current facts at step 68. With a constant limit of 1500 characters, the share of wrong steps was \lgSumC{}.
+
+The theory failed here. It predicted \lgpSumxC{} wrong steps, because it scales the capacity at 1500 characters in proportion to the limit. A limit that grows by 200 characters per step leaves room for the 8 new facts of each step.
+
+\begin{table}[tbp]\centering\small
+\begin{tabular}{@{}lllccc@{}}
+\toprule
+ & length limit & questions & \multicolumn{3}{c}{correct answers} \\
+\cmidrule(l){4-6}
+harness & (characters) & per call & $K=8$ & $K=16$ & $K=32$ \\
+\midrule
+\lgEqualRows
+\bottomrule
+\end{tabular}
+\caption{Single questions to Haiku 5.5 with different length limits, with 95\% intervals over 10 runs. Rows with one question per call use the same 8 questions per run. Rows with 40 questions per call contain these 8.}\label{tab:equal}
+\end{table}
+
+\paragraph{With a constant limit of 7800 characters, the summary was not better than with 3000.} \Cref{tab:equal} shows the experiment with single questions. We had expected at least 0.90 correct answers from a summary of 7800 characters after 32 compactions. On the questions that the harnesses with a store also answered, it reached \leIdxSumB{}, compared with \leIdxSumA{} for \harness{Idx} (difference \leIdxSum{}, interval \leIdxSumCi{}) and \leGrepSumA{} for \harness{Grep} with the same limit (difference \leGrepSum{}, \leGrepSumCi{}).
+The advantage of \harness{Idx} is not reliable. One summary contained setup text of the command-line client until the end (\cref{sec:limits}). Without this run the difference is \leClean{} (\leCleanCi{}).
+
+The cause is a sudden loss of facts. After 16 compactions the summaries of 7800 characters still held \leHeldFixedMid{} of the facts, and after 32 compactions \leHeldFixed{}. In \leLow{} of 10 runs less than half remained. With 3000 characters \leHeldThree{} remained.
+Only \leLarge{} compactions caused \leLargeShare{} of all losses with 7800 characters. In \leLargeCut{} of them the text was too long and the harness deleted most of the lost facts. In the other \leLargeModel{}, Haiku wrote a much shorter summary without most of the older facts.
+A possible reason is the notation. After 8 compactions the summaries used \lgFixPer{} characters per fact with the constant limit of 7800, and \lgXPer{} with the growing limit. We did not test whether this difference causes the losses.
+
+\paragraph{The question format does not explain the advantage of a store.} In the earlier comparison \harness{Sum} answered up to 40 questions per call and the harnesses with a store one. With one question per call \harness{Sum} was not better on the same questions: the difference was \leOneA{} at 1500 characters, \leOneB{} at 3000 and \leOneC{} at 7800, and no difference is reliable.
+
+\begin{table}[tbp]\centering\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+segments & & facts held & share kept after & \multicolumn{2}{c}{runs that kept} & \multicolumn{2}{c}{correct answers} \\
+\cmidrule(lr){5-6}\cmidrule(l){7-8}
+with facts & runs & at the start & 28 compactions & all & under half & at the start & at the end \\
+\midrule
+\lqRows
+\bottomrule
+\end{tabular}
+\caption{Compactions without new facts (Haiku 5.5, 1500 characters). ``Facts held'' gives the mean number of facts in the summary and the mean number of current facts. Intervals are 95\% over runs. The correct answers refer to all current facts.}\label{tab:quiet}
+\end{table}
+
+\paragraph{A full summary loses facts even if no new facts arrive.} We continued the summaries after 8, 16 and 32 segments with 28 segments that contain no fact (\cref{tab:quiet}). After 32 segments the summary cannot hold all facts. Of the facts that it held, \lqThirtytwo{} remained after 28 further compactions (interval \lqThirtytwoCi{}), and the share of correct answers fell from \lqAnsA{} to \lqAnsB{}. By our rule, this shows that compaction alone causes forgetting: the interval ends below 0.95.
+After 4 segments, when the summary was far from full, \lqFour{} had remained.
+
+The losses are sudden and differ between runs. Of all \lqComp{} compactions in \cref{tab:quiet}, \lqNoLoss{} lost no fact, and \lqLarge{} caused \lqLargeShare{} of all losses. Of the 10 runs that started after 32 segments, \lqKeepAll{} kept every fact and \lqLoseMost{} lost more than 70\%. A constant and independent loss per compaction, as in assumption A1, does not describe this.
+Haiku itself left out \lqModel{} of the \lqLost{} lost facts. The other \lqCut{} were in text that the harness deleted at the limit. The segments without facts still contain log lines, and Haiku writes some of them into the summary. The experiment therefore tests rewriting with new text, not rewriting of an unchanged text.
+
+\paragraph{New facts clearly increase the loss only if the summary still had room.} From the same summaries after 16 segments, 16 compactions without new facts left \lqWithout{} of the facts and 16 compactions with new facts left \lqWith{}. The difference of \lqDiff{} is not reliable (\lqDiffCi{}).
+The summaries after 4 segments still had room. From them, 28 compactions without new facts left \lqFourWithout{} and 28 with new facts left \lqFourWith{} (difference \lqFourDiff{}, \lqFourDiffCi{}). We added this second comparison after the first results.
+The theory with a capacity limit alone expects no loss without new facts, so it is wrong for Haiku. Rewriting a full summary is a cause of forgetting of its own.
+
+\begin{table}[tbp]\centering\small
+\begin{tabularx}{\textwidth}{@{}Y Y l@{}}
+\toprule
+prediction & observation & outcome \\
+\midrule
+\multicolumn{3}{@{}l}{\emph{Longer runs}} \\
+Share of wrong steps in the last period: \lgpSumC{} for \harness{Sum}, \lgpIdxC{} for \harness{Idx}, \lgpGrepC{} for \harness{Grep}. &
+\lgSumC{}, \lgIdxC{} and \lgGrepC{}. & \makecell[tl]{close for \harness{Sum}, \harness{Idx};\\too low for \harness{Grep}} \\
+\addlinespace
+The failure rate with a store levels off (theory). &
+It rose by \lgChange{} (\lgChangeCi{}). & not decided \\
+\addlinespace
+\multicolumn{3}{@{}l}{\emph{Equal context size}} \\
+Theory: \harness{Sumx} has \lgpSumxC{} wrong steps in the last period, much more than \harness{Idx}. Own expectation: at most 0.10 more than \harness{Idx}. &
+\lgSumxC{}, which is \lgXIdx{} less than \harness{Idx}. & \makecell[tl]{theory wrong;\\expectation right} \\
+\addlinespace
+A summary of 7800 characters gives at least 0.90 correct answers after 32 compactions. \harness{Idx} is at most 0.05 better, and \harness{Grep} with 7800 characters less than 0.05. &
+\leIdxSumB{}. \harness{Idx} was \leIdxSum{} better and \harness{Grep} \leGrepSum{}. & \makecell[tl]{wrong; not reliable\\for \harness{Idx}} \\
+\addlinespace
+One question per call changes the result of \harness{Sum} by less than 0.05. &
+\leOneA{}, \leOneB{} and \leOneC{} at 1500, 3000 and 7800 characters. & \makecell[tl]{not confirmed at\\1500 and 3000} \\
+\addlinespace
+\multicolumn{3}{@{}l}{\emph{No new facts}} \\
+Share of facts kept over 28 compactions: 1.00 for a capacity limit alone, 0.38 for the fitted model M8. Own expectation: between the two, and lower for a start after 32 segments than after 4. &
+\lqThirtytwo{} after 32 segments, \lqFour{} after 4. & \makecell[tl]{1.00 wrong;\\expectation right} \\
+\bottomrule
+\end{tabularx}
+\caption{Predictions for the three further experiments. They were committed before the runs started.}\label{tab:predlong}
+\end{table}

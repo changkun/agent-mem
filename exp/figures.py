@@ -234,7 +234,32 @@ def e2e_fig():
     fig.tight_layout(); fig.savefig(FIG / "claude_e2e.pdf"); plt.close(fig)
 
 
+def long_fig():
+    R = json.loads((HERE / "results" / "long.json").read_text()); P = json.loads((HERE / "pred" / "long_claude-haiku-5-5.json").read_text())["arms"]
+    fig, axs = plt.subplots(1, 3, figsize=(6.5, 2.6), gridspec_kw=dict(width_ratios=[1.35, 1, 1]))
+    col = dict(S.HARNESS_COLOR, SUMX=S.VIOLET); mark = dict(S.HARNESS_MARK, SUMX="P")
+    band = lambda ax, x, c, color, m, label: (ax.plot(x, [v["mean"] for v in c], color=color, marker=m, mec="white", mew=0.7, label=label), ax.fill_between(x, [v["lo"] for v in c], [v["hi"] for v in c], color=color, alpha=0.13, lw=0))
+    ax = axs[0]; B = [(a, min(a + 11, 68)) for a in range(1, 68, 12)]; mid = [(a + b) / 2 for a, b in B]
+    for a, n in (("SUM", "Sum"), ("SUMX", "Sum, limit grows"), ("IDX", "Idx"), ("GREP", "Grep")):
+        band(ax, mid, R["longer"][a]["blocks"], col[a], mark[a], n)
+        ax.plot(mid, [1 - np.mean(P[a]["step"][x - 1:y]) for x, y in B], color=col[a], ls=":", lw=1.1)
+    ax.axvline(24.5, color=S.INK2, lw=0.6, ls="--"); ax.set_ylim(0, 1.03); ax.set_xticks([1, 24, 48, 68]); ax.set_xlabel("step"); ax.set_ylabel("share of wrong steps"); ax.set_title("(a) Complete runs")
+    ax = axs[1]; Q = R["equal_context"]["accuracy"]
+    for a, bs in (("SUM1", (1500, 3000, 7800)), ("GREP", (1500, 3000, 7800)), ("IDX", (1500,))):
+        c, h = [Q[f"{a} {b}"]["32"] for b in bs], a.strip("1"); x = [8900] if a == "IDX" else [b * 0.94 for b in bs] if a == "GREP" else bs
+        ax.errorbar(x, [v["mean"] for v in c], yerr=[[v["mean"] - v["lo"] for v in c], [v["hi"] - v["mean"] for v in c]], color=col[h], marker=mark[h], mec="white", mew=0.7, elinewidth=0.9)
+    ax.set_xscale("log"); ax.set_xticks([1500, 3000, 7800], ["1500", "3000", "7800"]); ax.minorticks_off(); ax.set_xlim(1200, 10500); ax.set_ylim(0, 1.03)
+    ax.set_xlabel("characters of memory"); ax.set_ylabel("share of answers correct"); ax.set_title("(b) Single questions, $K=32$")
+    ax = axs[2]
+    for f0, c, ls in (("4", "#b5b5b0", "-"), ("8", "#8c8c87", "--"), ("16", "#5f5f5b", "-."), ("32", S.INK, "-")):
+        cv = R["quiet"][f0]["curve"]; ax.plot(range(29), [v["mean"] for v in cv], color=c, ls=ls, lw=1.6, label=f"start after {f0}")
+    ax.fill_between(range(29), [v["lo"] for v in cv], [v["hi"] for v in cv], color=S.INK, alpha=0.10, lw=0)
+    ax.set_ylim(0, 1.03); ax.set_xticks([0, 7, 14, 21, 28]); ax.set_xlabel("further compactions"); ax.set_ylabel("share of facts kept"); ax.set_title("(c) No new facts"); ax.legend(loc="lower left", fontsize=6)
+    h, l = axs[0].get_legend_handles_labels(); fig.legend(h, l, ncol=4, loc="upper center", bbox_to_anchor=(0.5, 1.07))
+    fig.tight_layout(); fig.savefig(FIG / "claude_long.pdf"); plt.close(fig)
+
+
 if __name__ == "__main__":
-    for f in (probe_fig, isolation_fig, routing_fig, ladder_fig, scaling_fig, mechanism_fig, effort_fig, e2e_fig):
+    for f in (probe_fig, isolation_fig, routing_fig, ladder_fig, scaling_fig, mechanism_fig, effort_fig, e2e_fig, long_fig):
         if len(sys.argv) < 2 or f.__name__[:-4] in sys.argv[1:]:
             f(); print("wrote", f.__name__)

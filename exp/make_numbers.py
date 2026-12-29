@@ -349,6 +349,49 @@ for m in (H, SO, OP):
         name = {"SUM": "Sum", "IDX": "Idx", "GREP": "Grep", "FULL": "Full"}[a]
         ee.append(f"{ {H: 'Haiku 5.5', SO: 'Sonnet 5.6', OP: 'Opus 5.6'}[m] } & \\harness{{{name}}} ({x['n_runs']}) & {pct(x['steps_ok'])} & {pct(t['mean_pred'])} & {x['median_first']:g} & {t['median_first']} & {f2(t['logloss'])} & {f2(simple)} \\\\")
 out["eeRows"] = "\n".join(ee)
+# longer runs, equal context, compactions without new facts (predictions 7 to 9)
+lg, lc, lp = R("long.json"), R("long_checks.json"), json.loads((HERE / "pred" / f"long_{H}.json").read_text())["arms"]
+rng = lambda v: f"${v['lo']:.2f}$ to ${v['hi']:.2f}$"
+sg = lambda x: f"${x:+.2f}$"
+full = lambda v: f"{v['mean']:.2f} ({v['lo']:.2f}--{v['hi']:.2f})"
+WIN3 = ((1, 24), (25, 48), (49, 68)); rows = []
+for a, n in (("SUM", "Sum"), ("SUMX", "Sumx"), ("IDX", "Idx"), ("GREP", "Grep")):
+    v = lg["longer"][a]
+    for i, w in enumerate("ABC"):
+        out[f"lg{n}{w}"], out[f"lgp{n}{w}"] = f2(v["wrong"][i]["mean"]), f2(v["predicted"][i])
+        out[f"lgHeld{n}{w}"] = f2(v["held"][i]["mean"])
+        if a in ("IDX", "GREP"):
+            out[f"lgFlat{n}{w}"] = f2(1 - np.mean(lp[f"{a} constant q"]["step"][WIN3[i][0] - 1:WIN3[i][1]])); out[f"lgFill{n}{w}"] = f2(v["right_if_not_held"][i]["mean"])
+    ctx = f"{round(v['context'][2], -2):,}".replace(",", "\\,"); out[f"lgCtx{n}"] = ctx
+    rows.append(f"\\harness{{{n}}} ({v['runs']}) & " + " & ".join(f"{full(x)} & {p:.2f}" for x, p in zip(v["wrong"], v["predicted"])) + f" & {ctx} \\\\")
+out["lgRows"] = "\n".join(rows)
+b = lg["longer"]["IDX and GREP"]
+out.update(lgChange=f2(b["change"]["mean"]), lgChangeCi=rng(b["change"]), lgChangeHi=f"{b['change']['hi']:.3f}", lgFirst=f2(b["change_first"]["mean"]), lgFirstCi=rng(b["change_first"]), lgNeeded=str(lc["needed"]["runs_80"]))
+x = lg["longer"]["SUMX minus IDX"][2]; y = lc["growing"]["wrong_minus_GREP"][2]
+out.update(lgXIdx=f2(-x["mean"]), lgXIdxCi=f"${-x['hi']:.2f}$ to ${-x['lo']:.2f}$", lgXGrep=f2(-y["mean"]), lgXGrepCi=f"${-y['hi']:.2f}$ to ${-y['lo']:.2f}$",
+           lgXHeld=f2(lc["growing"]["held"]["68"]["mean"]), lgXHeldMid=f2(lc["growing"]["held"]["32"]["mean"]), lgXPer=str(lc["growing"]["characters_per_fact_8"]), lgFixPer=str(lc["fixed"]["characters_per_fact_8"]))
+A, SZ = lg["equal_context"]["accuracy"], lg["equal_context"]["summary"]; rows = []
+for key, n, lim, note in (("SUM 1500", "Sum", "1500", "40"), ("SUM 3000", "Sum", "3000", "40"), ("SUM 7800", "Sum", "7800", "40"), ("SUM1 1500", "Sum", "1500", "1"), ("SUM1 3000", "Sum", "3000", "1"), ("SUM1 7800", "Sum", "7800", "1"),
+                          ("GREP 1500", "Grep", "1500", "1"), ("GREP 3000", "Grep", "3000", "1"), ("GREP 7800", "Grep", "7800", "1"), ("IDX 1500", "Idx", "1500, index 6300", "1")):
+    rows.append(f"\\harness{{{n}}} & {lim} & {note} & " + " & ".join(full(A[key][K]) for K in ("8", "16", "32")) + r" \\" + (r" \addlinespace" if key in ("SUM 7800", "SUM1 7800") else ""))
+out["lgEqualRows"] = "\n".join(rows)
+for key, n in (("IDX 1500 - SUM 7800", "IdxSum"), ("GREP 7800 - SUM 7800", "GrepSum"), ("GREP 3000 - SUM 3000", "GrepSumThree"), ("SUM1 - SUM 1500", "OneA"), ("SUM1 - SUM 3000", "OneB"), ("SUM1 - SUM 7800", "OneC")):
+    v = lg["equal_context"]["paired"][key]
+    out[f"le{n}"], out[f"le{n}Ci"], out[f"le{n}A"], out[f"le{n}B"] = f2(abs(v["mean"])) if n[:3] != "One" else sg(v["mean"]), rng(v), f2(v["a"]), f2(v["b"])
+z = lc["setup"]["without_affected_at_32"]; fx = lc["fixed"]
+out.update(leClean=f2(z["mean"]), leCleanCi=rng(z), leSetupRuns=str(len(lc["setup"]["summaries_with_setup_text"])), leSetupSums=str(sum(lc["setup"]["summaries_with_setup_text"].values())), leHeldThree=f2(SZ["c3000"]["held"]["mean"]), leHeldFixed=f2(SZ["c7800"]["held"]["mean"]),
+           leHeldFixedMid=f2(fx["held"]["16"]["mean"]), leLow=str(sum(x < 0.5 for x in fx["per_run_32"])), leLarge=str(fx["large"]), leLargeShare=pct(fx["large_share"]), leLargeCut=str(fx["large_by"][0]), leLargeModel=str(fx["large_by"][1]))
+q, qc = lg["quiet"], lc["quiet"]; rows = []
+for f0, w in (("4", "Four"), ("8", "Eight"), ("16", "Sixteen"), ("32", "Thirtytwo")):
+    v = q[f0]; pr = v["per_run"]
+    out[f"lq{w}"], out[f"lq{w}Ci"] = f2(v["survival"]["mean"]), rng(v["survival"])
+    rows.append(f"{f0} & {len(pr)} & {np.mean([a for a, _ in v['start']]):.0f} of {np.mean([b for _, b in v['start']]):.0f} & {full(v['survival'])} & {sum(x == 1 for x in pr)} & {sum(x < 0.5 for x in pr)} & {full(v['answers']['0'])} & {full(v['answers']['28'])} \\\\")
+out["lqRows"] = "\n".join(rows)
+v = q["4"]["with_new_facts"]; out.update(lqFourWithout=f2(v["without"]["mean"]), lqFourWith=f2(v["with_new"]["mean"]), lqFourDiff=f2(v["difference"]["mean"]), lqFourDiffCi=rng(v["difference"]))
+v = q["16"]["with_new_facts"]; z = qc["all"]
+out.update(lqWithout=f2(v["without"]["mean"]), lqWith=f2(v["with_new"]["mean"]), lqDiff=f2(v["difference"]["mean"]), lqDiffCi=rng(v["difference"]), lqAnsA=f2(q["32"]["answers"]["0"]["mean"]), lqAnsB=f2(q["32"]["answers"]["28"]["mean"]),
+           lqComp=str(z["compactions"]), lqNoLoss=str(z["no_loss"]), lqLarge=str(z["large"]), lqLargeShare=pct(z["large_share"]), lqLost=str(z["left_out"] + z["deleted"]), lqModel=str(z["left_out"]), lqCut=str(z["deleted"]),
+           lqKeepAll=str(sum(x == 1 for x in q["32"]["per_run"])), lqLoseMost=str(sum(x < 0.3 for x in q["32"]["per_run"])))
 if (HERE / "results" / "spend.json").exists():
     s = R("spend.json"); out["usd"] = f"{s['usd']:.0f}"; out["calls"] = f"{s['calls']:,}".replace(",", "\\,")
 

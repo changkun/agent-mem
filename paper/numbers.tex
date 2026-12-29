@@ -1027,5 +1027,152 @@ Sonnet 5.6 & \harness{Sum} (5) & 82\% & 78\% & 14 & 5 & 0.46 & 0.42 \\
 Sonnet 5.6 & \harness{Grep} (5) & 94\% & 98\% & 25 & 25 & 0.26 & 0.26 \\
 Opus 5.6 & \harness{Sum} (4) & 93\% & 99\% & 24 & 25 & 0.34 & 0.34 \\
 Opus 5.6 & \harness{Grep} (4) & 99\% & 98\% & 25 & 25 & 0.06 & 0.06 \\}
+\newcommand{\lgSumA}{0.42}
+\newcommand{\lgpSumA}{0.56}
+\newcommand{\lgHeldSumA}{0.79}
+\newcommand{\lgSumB}{0.82}
+\newcommand{\lgpSumB}{0.88}
+\newcommand{\lgHeldSumB}{0.49}
+\newcommand{\lgSumC}{0.91}
+\newcommand{\lgpSumC}{0.92}
+\newcommand{\lgHeldSumC}{0.35}
+\newcommand{\lgCtxSum}{1\,400}
+\newcommand{\lgSumxA}{0.16}
+\newcommand{\lgpSumxA}{0.46}
+\newcommand{\lgHeldSumxA}{0.95}
+\newcommand{\lgSumxB}{0.34}
+\newcommand{\lgpSumxB}{0.80}
+\newcommand{\lgHeldSumxB}{0.90}
+\newcommand{\lgSumxC}{0.24}
+\newcommand{\lgpSumxC}{0.89}
+\newcommand{\lgHeldSumxC}{0.91}
+\newcommand{\lgCtxSumx}{14\,800}
+\newcommand{\lgIdxA}{0.17}
+\newcommand{\lgpIdxA}{0.28}
+\newcommand{\lgHeldIdxA}{0.76}
+\newcommand{\lgFlatIdxA}{0.28}
+\newcommand{\lgFillIdxA}{0.66}
+\newcommand{\lgIdxB}{0.37}
+\newcommand{\lgpIdxB}{0.35}
+\newcommand{\lgHeldIdxB}{0.50}
+\newcommand{\lgFlatIdxB}{0.37}
+\newcommand{\lgFillIdxB}{0.51}
+\newcommand{\lgIdxC}{0.39}
+\newcommand{\lgpIdxC}{0.35}
+\newcommand{\lgHeldIdxC}{0.38}
+\newcommand{\lgFlatIdxC}{0.38}
+\newcommand{\lgFillIdxC}{0.53}
+\newcommand{\lgCtxIdx}{14\,700}
+\newcommand{\lgGrepA}{0.19}
+\newcommand{\lgpGrepA}{0.29}
+\newcommand{\lgHeldGrepA}{0.75}
+\newcommand{\lgFlatGrepA}{0.29}
+\newcommand{\lgFillGrepA}{0.73}
+\newcommand{\lgGrepB}{0.34}
+\newcommand{\lgpGrepB}{0.31}
+\newcommand{\lgHeldGrepB}{0.50}
+\newcommand{\lgFlatGrepB}{0.34}
+\newcommand{\lgFillGrepB}{0.63}
+\newcommand{\lgGrepC}{0.38}
+\newcommand{\lgpGrepC}{0.28}
+\newcommand{\lgHeldGrepC}{0.40}
+\newcommand{\lgFlatGrepC}{0.36}
+\newcommand{\lgFillGrepC}{0.61}
+\newcommand{\lgCtxGrep}{1\,500}
+\newcommand{\lgRows}{\harness{Sum} (10) & 0.42 (0.35--0.50) & 0.56 & 0.82 (0.78--0.88) & 0.88 & 0.91 (0.87--0.95) & 0.92 & 1\,400 \\
+\harness{Sumx} (10) & 0.16 (0.07--0.24) & 0.46 & 0.34 (0.21--0.47) & 0.80 & 0.24 (0.14--0.35) & 0.89 & 14\,800 \\
+\harness{Idx} (16) & 0.17 (0.12--0.22) & 0.28 & 0.37 (0.32--0.42) & 0.35 & 0.39 (0.35--0.44) & 0.35 & 14\,700 \\
+\harness{Grep} (16) & 0.19 (0.15--0.23) & 0.29 & 0.34 (0.27--0.40) & 0.31 & 0.38 (0.32--0.45) & 0.28 & 1\,500 \\}
+\newcommand{\lgChange}{0.04}
+\newcommand{\lgChangeCi}{$-0.03$ to $0.10$}
+\newcommand{\lgChangeHi}{0.105}
+\newcommand{\lgFirst}{0.18}
+\newcommand{\lgFirstCi}{$0.13$ to $0.22$}
+\newcommand{\lgNeeded}{37}
+\newcommand{\lgXIdx}{0.14}
+\newcommand{\lgXIdxCi}{$0.02$ to $0.25$}
+\newcommand{\lgXGrep}{0.12}
+\newcommand{\lgXGrepCi}{$-0.04$ to $0.24$}
+\newcommand{\lgXHeld}{0.92}
+\newcommand{\lgXHeldMid}{0.94}
+\newcommand{\lgXPer}{57}
+\newcommand{\lgFixPer}{111}
+\newcommand{\lgEqualRows}{\harness{Sum} & 1500 & 40 & 0.72 (0.54--0.88) & 0.56 (0.40--0.72) & 0.46 (0.35--0.55) \\
+\harness{Sum} & 3000 & 40 & 0.99 (0.98--1.00) & 0.91 (0.82--0.98) & 0.86 (0.81--0.92) \\
+\harness{Sum} & 7800 & 40 & 0.98 (0.97--0.99) & 0.92 (0.86--0.96) & 0.74 (0.59--0.89) \\ \addlinespace
+\harness{Sum} & 1500 & 1 & 0.49 (0.34--0.64) & 0.40 (0.24--0.55) & 0.34 (0.23--0.45) \\
+\harness{Sum} & 3000 & 1 & 0.75 (0.68--0.81) & 0.66 (0.54--0.79) & 0.74 (0.62--0.84) \\
+\harness{Sum} & 7800 & 1 & 0.69 (0.56--0.80) & 0.61 (0.50--0.71) & 0.70 (0.55--0.84) \\ \addlinespace
+\harness{Grep} & 1500 & 1 & 0.88 (0.78--0.96) & 0.84 (0.75--0.93) & 0.79 (0.72--0.85) \\
+\harness{Grep} & 3000 & 1 & 0.99 (0.96--1.00) & 0.94 (0.85--1.00) & 0.95 (0.89--1.00) \\
+\harness{Grep} & 7800 & 1 & 0.95 (0.89--1.00) & 0.86 (0.75--0.96) & 0.95 (0.91--0.99) \\
+\harness{Idx} & 1500, index 6300 & 1 & 0.89 (0.79--0.96) & 0.86 (0.78--0.94) & 0.89 (0.80--0.96) \\}
+\newcommand{\leIdxSum}{0.17}
+\newcommand{\leIdxSumCi}{$0.00$ to $0.36$}
+\newcommand{\leIdxSumA}{0.89}
+\newcommand{\leIdxSumB}{0.71}
+\newcommand{\leGrepSum}{0.24}
+\newcommand{\leGrepSumCi}{$0.09$ to $0.40$}
+\newcommand{\leGrepSumA}{0.95}
+\newcommand{\leGrepSumB}{0.71}
+\newcommand{\leGrepSumThree}{0.14}
+\newcommand{\leGrepSumThreeCi}{$0.04$ to $0.25$}
+\newcommand{\leGrepSumThreeA}{0.95}
+\newcommand{\leGrepSumThreeB}{0.81}
+\newcommand{\leOneA}{$-0.10$}
+\newcommand{\leOneACi}{$-0.23$ to $0.03$}
+\newcommand{\leOneAA}{0.34}
+\newcommand{\leOneAB}{0.44}
+\newcommand{\leOneB}{$-0.07$}
+\newcommand{\leOneBCi}{$-0.15$ to $0.01$}
+\newcommand{\leOneBA}{0.74}
+\newcommand{\leOneBB}{0.81}
+\newcommand{\leOneC}{$-0.01$}
+\newcommand{\leOneCCi}{$-0.10$ to $0.07$}
+\newcommand{\leOneCA}{0.70}
+\newcommand{\leOneCB}{0.71}
+\newcommand{\leClean}{0.11}
+\newcommand{\leCleanCi}{$-0.03$ to $0.26$}
+\newcommand{\leSetupRuns}{5}
+\newcommand{\leSetupSums}{62}
+\newcommand{\leHeldThree}{0.94}
+\newcommand{\leHeldFixed}{0.74}
+\newcommand{\leHeldFixedMid}{0.97}
+\newcommand{\leLow}{4}
+\newcommand{\leLarge}{9}
+\newcommand{\leLargeShare}{83\%}
+\newcommand{\leLargeCut}{7}
+\newcommand{\leLargeModel}{2}
+\newcommand{\lqFour}{0.86}
+\newcommand{\lqFourCi}{$0.73$ to $0.97$}
+\newcommand{\lqEight}{0.62}
+\newcommand{\lqEightCi}{$0.38$ to $0.84$}
+\newcommand{\lqSixteen}{0.53}
+\newcommand{\lqSixteenCi}{$0.25$ to $0.80$}
+\newcommand{\lqThirtytwo}{0.59}
+\newcommand{\lqThirtytwoCi}{$0.32$ to $0.85$}
+\newcommand{\lqRows}{4 & 6 & 28 of 28 & 0.86 (0.73--0.97) & 2 & 0 & 0.96 (0.94--0.98) & 0.83 (0.70--0.95) \\
+8 & 10 & 42 of 51 & 0.62 (0.38--0.84) & 4 & 3 & 0.72 (0.54--0.88) & 0.36 (0.12--0.62) \\
+16 & 10 & 70 of 101 & 0.53 (0.25--0.80) & 3 & 5 & 0.56 (0.40--0.72) & 0.39 (0.16--0.62) \\
+32 & 10 & 105 of 197 & 0.59 (0.32--0.85) & 3 & 4 & 0.46 (0.34--0.55) & 0.29 (0.15--0.42) \\}
+\newcommand{\lqFourWithout}{0.83}
+\newcommand{\lqFourWith}{0.33}
+\newcommand{\lqFourDiff}{0.50}
+\newcommand{\lqFourDiffCi}{$0.14$ to $0.84$}
+\newcommand{\lqWithout}{0.62}
+\newcommand{\lqWith}{0.57}
+\newcommand{\lqDiff}{0.06}
+\newcommand{\lqDiffCi}{$-0.23$ to $0.30$}
+\newcommand{\lqAnsA}{0.46}
+\newcommand{\lqAnsB}{0.29}
+\newcommand{\lqComp}{1008}
+\newcommand{\lqNoLoss}{930}
+\newcommand{\lqLarge}{35}
+\newcommand{\lqLargeShare}{79\%}
+\newcommand{\lqLost}{891}
+\newcommand{\lqModel}{585}
+\newcommand{\lqCut}{306}
+\newcommand{\lqKeepAll}{3}
+\newcommand{\lqLoseMost}{4}
 \newcommand{\usd}{148}
 \newcommand{\calls}{42\,095}
