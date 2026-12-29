@@ -226,6 +226,14 @@ for x, n in (("IDX", "Idx"), ("GREP", "Grep")):
 for x, n in (("SUM", "Sum"), ("IDX", "Idx"), ("GREP", "Grep"), ("FULL", "Full")):
     v = a["steps"][f"Haiku {x}"]; out[f"asProd{n}"], out[f"asSurv{n}"] = pct(v["product_8"]), pct(v["observed_8"])
 out["fullPredFixed"] = f2(R("full_corrected.json")["corrected"][2])
+ls = R("loss_stages.json"); z, zs, cm = ls["claude-haiku-5-5 a1500"], ls["claude-sonnet-5-6 c1500"], ls["compare"]
+lost = z["draft"] + z["shorten"] + z["declined"] + z["cut"]
+out.update(lsCalls=str(z["short_calls"]), lsCallsOk=str(z["short_calls_without_loss"]), lsDeclined=str(len(z["declined_runs"])), lsLost=str(lost), lsDraft=pct(z["draft"] / lost), lsDeclinedLost=str(z["declined"]),
+           lsSonnetLost=str(zs["draft"] + zs["cut"]), lsSonnetCut=str(zs["cut"]), lsSonnetEvent=str(zs["events"][0][0]), lsSonnetEventSize=str(zs["events"][0][1]))
+for K, w in (("24", "TwentyFour"), ("32", "ThirtyTwo")):
+    out[f"lsAsk{w}"], out[f"lsCut{w}"] = f2(cm[K]["all"]["shorten"]), f2(cm[K]["all"]["delete"])
+for n, w in (("no_declined", "NoDecl"), ("no_client", "NoClient")):
+    out[f"lsAsk{w}"], out[f"lsCut{w}"] = f2(cm["32"][n]["shorten"]), f2(cm["32"][n]["delete"])
 et = R("env_text.json"); z = et["claude-haiku-5-5_a1500"]
 out.update(envAsk=str(z["with_setup_text"]), envAskAll=str(z["summaries"]), envAskRuns=str(len(z["runs_affected"])), envAskHeld=f2(z["unaffected_runs"]["held_32"]),
            envAskLoss=f"{100 * z['unaffected_runs']['loss_per_compaction']:.1f}\\%", envOther=str(sum(v["with_setup_text"] for k, v in et.items() if k != "claude-haiku-5-5_a1500")),

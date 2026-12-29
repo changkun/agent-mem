@@ -110,15 +110,18 @@ Haiku wrote a summary above the length limit in \rHaikuOver{} of its compactions
 We therefore tested a second rule for over-long summaries: the harness sends the text back and asks the model to shorten it, up to three times, before it deletes anything.
 
 For Haiku we had predicted that this rule would halve the loss of older facts and that clearly more facts would remain after 32 compactions. Both predictions were wrong.
-Haiku lost \rAskLossRate{} of its older facts per compaction when it shortened the text itself, and \rHaikuLossRate{} when the harness deleted the end.
-The two rules lose facts at different times (\cref{fig:mechanism}b). After 12 compactions the summary held \rAskTwelve{} of the facts if the model shortened it and \rCutTwelve{} if the harness deleted the end. After 32 compactions the order was reversed: \rAskThirtytwo{} against \rCutThirtytwo{}.
-When Haiku has to shorten a summary that is already dense, it sometimes removes a large part of it at once. With this rule, the worst tenth of the compactions caused \rAskBurst{} of its losses.
-In \envAskRuns{} of the 10 runs with this rule, some summaries also contained text of the command-line client (\cref{sec:limits}). Without these runs, Haiku lost \envAskLoss{} of the older facts per compaction and held \envAskHeld{} of the facts after 32 compactions, which is still worse than with deletion.
+Haiku lost \rAskLossRate{} of its older facts per compaction with this rule, and \rHaikuLossRate{} when the harness deleted the end.
+After 12 compactions the summary held \rAskTwelve{} of the facts with the new rule and \rCutTwelve{} with deletion. After 24 compactions both rules held \lsCutTwentyFour{}, and after 32 compactions the new rule was worse, with \rAskThirtytwo{} against \rCutThirtytwo{} (\cref{fig:mechanism}b).
 
-After this result we predicted that the rule would not help Sonnet either. This was also wrong. Sonnet lost no fact in 93 compactions when it shortened the text itself, compared with \sCutLossRate{} of the older facts per compaction when the harness deleted the end (\cref{fig:mechanism}c).
-Two of its three runs reached 32 compactions with all facts, and the third was refused by the provider at compaction 30.
+The shortening itself was not the cause. In \lsCallsOk{} of the \lsCalls{} calls that asked Haiku to shorten a summary, no fact was lost. In the other \lsDeclined{} calls Haiku declined to write a summary. Our harness stored this reply as the summary, which erased the memory of two runs shortly before compaction 32. Of the \lsLost{} lost facts, \lsDraft{} were already missing in the first draft, before any request to shorten.
 
-Both results agree with the capacity model. All of the about 190 facts fit into 1500 characters for Sonnet, so facts are lost only if the harness deletes them. They do not fit for Haiku, so the rule decides when facts are lost but not whether.
+The difference after 32 compactions is therefore not reliable. Without the two runs with a declined reply, the shares are \lsAskNoDecl{} with the new rule and \lsCutNoDecl{} with deletion on the same logs. In \envAskRuns{} runs with the new rule, some summaries also contained text of the command-line client (\cref{sec:limits}). Without these runs the shares are \lsAskNoClient{} and \lsCutNoClient{}.
+
+After this result we predicted that the rule would not help Sonnet either. This was also wrong. Sonnet lost no fact in 93 compactions with this rule, compared with \sCutLossRate{} of the older facts per compaction with deletion (\cref{fig:mechanism}c). This comparison rests on three runs per rule.
+Two of the three runs with the new rule reached 32 compactions with all facts, and the provider refused the third at compaction 30. In one of the two, the provider also refused the questions about the final summary.
+
+\paragraph{A limited capacity explains only a part of the losses.} All of the about 190 facts can fit into 1500 characters for Sonnet. With deletion, Sonnet still lost \lsSonnetLost{} facts, and the harness deleted only \lsSonnetCut{} of them. The model left out the other \lsSonnetEvent{} in a single compaction, although the new summary had only \lsSonnetEventSize{} characters. The largest losses of Haiku also happened in summaries below the limit.
+A model can thus lose many facts at once for reasons that the capacity model does not describe.
 
 \subsection{The number of compactions matters less than the amount of information}\label{sec:cadence}
 \begin{figure}[t]\centering
