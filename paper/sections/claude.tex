@@ -31,12 +31,14 @@ and they interact: for Opus the harness hardly matters at this scale, because it
 \caption{Share of live facts in the summary for three length limits. Lines show $\min(1,c_\sigma/N)$. Solid lines are fitted at 1500 characters. Dashed lines are predictions for other limits, scaled in proportion and committed before those runs.}\label{fig:scaling}
 \end{figure}
 Models do not start with a dense summary. They write readable text first and switch to a tighter notation each time the limit binds.
-Opus 5.6 held \peakOpus{} facts on average at the end, in 1500 characters, and lost almost nothing. Loss begins only when the notation cannot get tighter.
+Opus 5.6 held \peakOpus{} facts on average at the end, in 1500 characters, and lost almost nothing.
+Haiku 5.5 already loses facts at about 40 live facts, although it holds up to \peakHaiku{} later in the run.
 So the capacity $c_\sigma$ is a limit that the model approaches, not a constant from the start.
 
 \paragraph{Prediction 1: capacity is proportional to the limit.} From the 1500-character runs we predicted the capacity at 600 characters and committed the numbers first.
 Sonnet: predicted \cPredSonnetSix{}, observed \cObsSonnetSix{}. Opus: predicted at least \cPredOpusSix{}, observed \cObsOpusSix{}. Haiku: predicted \cPredHaikuSix{} and \cPredHaikuThree{} (3000 characters), observed \cObsHaikuSix{} and \cObsHaikuThree{}.
-\HAIKUSCALE
+The prediction is close for Sonnet and Opus and about 30\% too low for Haiku at both limits. For Haiku the ratio between 3000 and 600 characters agrees with proportionality (a factor of 5.1 for 5 times the length), so the value fitted at 1500 characters is the one that does not fit. Some of these runs lost many facts early, before the summary was dense.
+The facts held at 3000 characters were still rising with $N$ at $K=32$, so \cObsHaikuThree{} is a lower bound.
 
 \paragraph{Dense text is harder to use.} A value in the summary is useless if the reader cannot assign it. We found three forms.
 (i) \emph{Lost names.} To save space, models shorten service names. Haiku dropped parts of some names, for example \texttt{fraud-worker-ap} became \texttt{worker-ap}. Of \nHaikuUnnamed{} questions about facts without a full name it answered \nHaikuUnnamedOk{}. Sonnet and Opus shortened names with a legend and with region headings, and answered \nSonnetUnnamedOk{} of \nSonnetUnnamed{} and \nOpusUnnamedOk{} of \nOpusUnnamed{}.
@@ -117,4 +119,32 @@ The limit on precision is now the difference between runs, not the shape of the 
 \end{figure}
 The last test uses new runs. A run has 24 steps. In each step a new segment arrives, the memory is compacted, and the agent must report two earlier values. The harness adds them and writes the sum into the next segment, where a later step may need it. A wrong step can thus spoil later steps.
 We predicted the share of runs without a failure after each step from the calibration data alone (retention model M8, read rate, lookup curves), and compared with two simpler predictors: $r^k$ instead of the capacity model, and a constant success rate per access.
-\EETEXT
+
+\begin{table}[t]\centering\small
+\begin{tabular}{@{}llcccccc@{}}
+\toprule
+ & & \multicolumn{2}{c}{steps correct} & \multicolumn{2}{c}{median first failure} & \multicolumn{2}{c}{log loss} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}
+model & harness (runs) & observed & predicted & observed & predicted & theory & best simple \\
+\midrule
+\eeRows
+\bottomrule
+\end{tabular}
+\caption{Whole runs against predictions. ``Best simple'' is the better one of the geometric and the constant predictor, chosen after the fact. A first failure at step 25 means that the run had no failure.}\label{tab:e2e}
+\end{table}
+\Cref{tab:e2e,fig:e2e} show the result.
+
+\paragraph{Prediction 3a: effect of the harness. It held for Sonnet.} The theory predicted that \paliveSonnetSUM{} of the runs with \harness{Sum} and \paliveSonnetGREP{} of the runs with \harness{Grep} finish 24 steps without a failure. Observed were \aliveSonnetSUM{} of 5 and \aliveSonnetGREP{} of 5. Two of the \harness{Sum} runs and one \harness{Grep} run were ended by a refusal, which we count as a failure of all remaining steps.
+\HAIKUARMS
+
+\paragraph{Prediction 3b: time of the first failure. It failed.} \FIRSTFAIL
+
+\paragraph{Where the error came from.} After the fact we checked for each needed value whether it was in the summary.
+For Haiku with \harness{Sum}, the share was \dgHaikuSUMHeldObsA{}, \dgHaikuSUMHeldObsB{} and \dgHaikuSUMHeldObsC{} in steps 1--8, 9--16 and 17--24. The retention model had predicted \dgHaikuSUMHeldPredA{}, \dgHaikuSUMHeldPredB{} and \dgHaikuSUMHeldPredC{}. So the retention part carried over to new runs.
+The reading part did not. If both values were in the summary, the step was correct in \dgHaikuSUMBothObsA{}, \dgHaikuSUMBothObsB{} and \dgHaikuSUMBothObsC{} of the cases, against \dgHaikuSUMBothPredA{}, \dgHaikuSUMBothPredB{} and \dgHaikuSUMBothPredC{} from calibration.
+Two causes are visible. We had measured reading on 5 runs, and runs differ widely: at $K\ge16$ Haiku reads between \readLowRun{} and \readHighRun{} of the values that its own summary holds. With 5 more runs, measured later, the two-value rate at $K=24$ is \rBaseAll{} instead of \rBaseLate{}.
+Recent values are also read better (\readYoung{} up to age 3, \readOld{} from age 9), and whole runs ask for recent values more often. These two causes do not explain the whole difference.
+
+For Sonnet with \harness{Sum} almost no needed value was missing (held: \dgSonnetSUMHeldObsA{}, \dgSonnetSUMHeldObsB{}, \dgSonnetSUMHeldObsC{}). Its failures were reading errors on dense summaries, and refusals.
+In the terms of \cref{eq:budget}, the limiting term was $\rho_{\mathrm{ctx}}$ and not $p_k$. A count of the facts in a summary would not have shown this.
+

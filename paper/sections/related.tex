@@ -10,7 +10,7 @@
 \Citet{lam2026governing} separate drift under repeated rewriting from drift against a fixed log.
 \Citet{mason2026paging} treat the context as a page cache; the working-set idea goes back to \citet{denning1968working}.
 \Citet{wang2026dependable} write run survival as a product with a recovery rate.
-We did not find the floor formula of \cref{thm:floor} for a summary with a store, the separation of compaction count from information volume (\cref{thm:conserve,thm:cadence}), the index bound of \cref{thm:address}(a), or machine-checked proofs of such results. This is the outcome of about 25 searches and not a proof of absence.
+\Cref{thm:conserve} is close to Proposition~24 of \citet{guo2026filtering}, who show for a store with random eviction that retention is set by capacity and insertions. We did not find the version for batches, by which the number of compactions does not change mean recall, nor \cref{thm:cadence}, the floor formula of \cref{thm:floor}, the index bound of \cref{thm:address}(a), or machine-checked proofs of such results. This is the outcome of about 25 searches and not a proof of absence.
 
 \paragraph{Evidence for the conjecture.}
 \Citet{zerhoudi2026cliff} and \citet{zahn2026facts} report that rules and constraints vanish from summaries within a few compactions.
@@ -22,8 +22,8 @@ Accuracy falls with context length \citep{liu2024lost,hsieh2024ruler,hong2025con
 \Citet{belcak2026long} find that frequent compaction costs little accuracy on long tasks.
 \Citet{salle2026friendly} find no effect of the compaction threshold on the score of two of three models, although rules do vanish from the summaries.
 \Citet{yu2026memagent} train a memory of fixed size that is overwritten at each segment and still works at 3.5 million tokens; there the question is known in advance, which breaks A4.
-\Citet{meyerson2025million} complete over a million dependent steps without an error through small steps and voting, which is \cref{thm:log} in practice.
-\Citet{ord2025halflife} finds that a constant hazard fits time-horizon data, which supports a finite horizon but not an accelerating failure rate.
+\Citet{meyerson2025million} complete over a million dependent steps without an error through small steps and voting. This reaches the logarithmic cost of \cref{thm:log} by another route: errors are outvoted and need not be detected.
+\Citet{ord2025halflife} found that a constant hazard fits time-horizon data. He later revised this: the hazard falls as a task goes on \citep{ord2026hazard}. Both results speak against an accelerating failure rate. Neither shows how the hazard changes within one task, because a mixture of tasks with different constant hazards gives the same falling curve \citep{zhao2026hazards}.
 
 \paragraph{Harness studies.}
 \Citet{zhang2026harness} cross three models with three harnesses and attribute 7.8 times more variance to the harness than to the model.

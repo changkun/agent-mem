@@ -1,0 +1,89 @@
+{
+ "claude-haiku-5-5 SUM": {
+  "1-8": {
+   "held_obs": 0.940625,
+   "held_pred": 0.9295205514498077,
+   "both_obs": 0.9788732394366197,
+   "both_pred": 0.913020047624193,
+   "n_both": 142,
+   "right_if_not_held": 0.0,
+   "n_not_held": 19
+  },
+  "9-16": {
+   "held_obs": 0.8125,
+   "held_pred": 0.72790577644222,
+   "both_obs": 0.9107142857142857,
+   "both_pred": 0.7601070106364478,
+   "n_both": 112,
+   "right_if_not_held": 0.0,
+   "n_not_held": 60
+  },
+  "17-24": {
+   "held_obs": 0.65,
+   "held_pred": 0.6173416606464504,
+   "both_obs": 0.8153846153846154,
+   "both_pred": 0.6309208520200672,
+   "n_both": 65,
+   "right_if_not_held": 0.0,
+   "n_not_held": 112
+  }
+ },
+ "claude-sonnet-5-6 SUM": {
+  "1-8": {
+   "held_obs": 1.0,
+   "held_pred": 0.9249055914961953,
+   "both_obs": 1.0,
+   "both_pred": 0.9900525494905332,
+   "n_both": 40,
+   "right_if_not_held": null,
+   "n_not_held": 0
+  },
+  "9-16": {
+   "held_obs": 1.0,
+   "held_pred": 0.9237037852289497,
+   "both_obs": 0.85,
+   "both_pred": 0.9851118730014179,
+   "n_both": 40,
+   "right_if_not_held": null,
+   "n_not_held": 0
+  },
+  "17-24": {
+   "held_obs": 0.9655172413793104,
+   "held_pred": 0.9151011020833298,
+   "both_obs": 0.8888888888888888,
+   "both_pred": 0.9823703901685715,
+   "n_both": 27,
+   "right_if_not_held": 0.0,
+   "n_not_held": 2
+  }
+ },
+ "claude-sonnet-5-6 GREP": {
+  "1-8": {
+   "held_obs": 0.9875,
+   "held_pred": 0.9249055914961953,
+   "both_obs": 1.0,
+   "both_pred": 0.991951742976066,
+   "n_both": 39,
+   "right_if_not_held": 1.0,
+   "n_not_held": 1
+  },
+  "9-16": {
+   "held_obs": 0.9125,
+   "held_pred": 0.9237037852289497,
+   "both_obs": 0.9696969696969697,
+   "both_pred": 0.9919517429760666,
+   "n_both": 33,
+   "right_if_not_held": 1.0,
+   "n_not_held": 7
+  },
+  "17-24": {
+   "held_obs": 0.9264705882352942,
+   "held_pred": 0.9154584954455914,
+   "both_obs": 1.0,
+   "both_pred": 0.9919517429760666,
+   "n_both": 29,
+   "right_if_not_held": 1.0,
+   "n_not_held": 5
+  }
+ }
+}

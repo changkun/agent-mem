@@ -3,11 +3,12 @@
 The conjecture is about agents, but almost every term in the theory is set by the harness.
 For one needed fact of age $k$ in a store of $n$ files, the failure probability is approximately
 \begin{equation}\label{eq:budget}
-h_{\mathrm{fact}}\;\approx\;\underbrace{(1-p_k)}_{\text{not in summary}}\Bigl[\underbrace{b}_{\text{gap not noticed}}+(1-b)\underbrace{(1-q_m(n))}_{\text{lookup fails}}\Bigr]
+h_{\mathrm{fact}}\;\approx\;\underbrace{(1-p_k-x_k)}_{\text{dropped}}\Bigl[\underbrace{b}_{\text{gap not noticed}}+(1-b)\underbrace{(1-q_m(n))}_{\text{lookup fails}}\Bigr]
 \;+\;\underbrace{x_k}_{\text{wrong in summary}}\;+\;\underbrace{\rho_{\mathrm{ctx}}}_{\text{misread in context}} ,
 \end{equation}
-where $p_k$ is the probability that the fact is intact in the summary, $b$ the probability that the agent does not notice the gap, and $q_m(n)$ the lookup success within $m$ tries.
-A design change is useful only if it reduces the largest term.
+where $p_k$ is the probability that the fact is intact in the summary, $x_k$ the probability that the summary holds a wrong value, $b$ the probability that the agent does not notice a gap, and $q_m(n)$ the lookup success within $m$ tries.
+For $b=\rho_{\mathrm{ctx}}=0$ this is $1-S(k)$ of \cref{thm:floor}. The gain from a design change is at most the size of the term that it reduces, so start with the largest term.
+Verification acts on the whole step: with $d$ facts per step, baseline rate $\varepsilon$ and catch rate $v$, the failure rate is about $(1-v)(\varepsilon+d\,h_{\mathrm{fact}})$ if the rates are small and retries are independent.
 
 \subsection{Who controls what}
 \Cref{tab:control} assigns each term to the harness, the model or the task.
@@ -24,25 +25,26 @@ $\rho_{\mathrm{ctx}}$ & trigger $\theta$, tokens per lookup & context rot & toke
 $v$ & tests, checks against the source & self-check & whether results can be checked \\
 \bottomrule
 \end{tabularx}
-\caption{Which side controls each term of \cref{eq:budget}.}\label{tab:control}
+\caption{Which side controls each term of \cref{eq:budget}, the catch rate $v$ included.}\label{tab:control}
 \end{table}
 
 \subsection{Decisions in order}
+The order follows from the size of the terms in our models and data. Points 8 to 10 follow from the theory or the simulation and were not tested on Claude models.
 \begin{enumerate}
 \item \textbf{Compare $N$ with $c_\sigma$.} $N$ is the number of facts that are still valid and may be needed; $c_\sigma$ is the number the summary holds.
-If $N<c_\sigma$, the number of compactions hardly matters and a store adds little. If $N>c_\sigma$, no compaction prompt can keep everything (\cref{thm:fano}), and the store decides the result.
-\item \textbf{With $N>c_\sigma$, work on the lookup, not on the summary.} The long-run access success is the floor $\tilde q$, which does not contain $r$ (\cref{thm:floor}).
+If $N<c_\sigma$, one compaction costs little (\rIdleRate{} of the facts for Haiku 5.5), but over hundreds of compactions this adds up and a store is still needed. If $N>c_\sigma$, no compaction prompt can keep everything (\cref{thm:fano}), and the store decides the result.
+\item \textbf{With $N>c_\sigma$, work first on the lookup and on wrong values in the summary.} For old facts the access success is the floor $\tilde q=q\,a/(a+x)$ (\cref{thm:floor}). It does not depend on how fast the summary drops facts, but on the lookup and on how often a loss leaves a wrong value behind. If most needed facts are recent, the retention $r$ still matters (\cref{thm:lag}).
 \item \textbf{Choose the index by the names in the data.} If facts have distinct names that the agent knows, use text search; it does not decay with $n$. If names vary or repeat, a one-line annotation per file works, but its use must be made reliable (see point 6). Beyond the size where a flat index fails, use an index by \emph{topic}. An index by time adds no information per level.
 \item \textbf{Do not push the summary to its densest form.} Near the limit the models shorten names and invent codes. Then values survive but cannot be assigned, and a provider may refuse the request (\cref{sec:capacity}). Set the limit so that $N/c_\sigma$ stays clearly below 1, or move facts to files before the notation gets dense.
-\item \textbf{Never cut text at a limit without a record.} A hard cut removes whatever the model wrote last, in our runs mostly the newest facts. In our runs, returning the text to the model delayed the loss but ended in rare, large losses (\cref{sec:claude}). What does not fit must go to the store with a pointer.
-\item \textbf{Make the agent quote before it chooses.} On Haiku 5.5, a reply that contains only the file name fell to \rHaikuNameLast{} correct at 128 files. Copying the matching index line first gave \rHaikuQuoteLast{} with the same index (\cref{sec:routing}).
-\item \textbf{Write names into annotations.} The annotation is the search key of the file. A list of the entities and settings in the file is better than a description of the activity.
+\item \textbf{Never cut text at a limit without a record.} A hard cut removes whatever the model wrote last. With Haiku 5.5 it removed \nCutNew{} facts of the current segment and \nCutOld{} older ones. Per compaction this is \rCutNew{} of the new facts and \rCutOld{} of the old ones. In our runs, returning the text to the model delayed the loss but ended in rare, large losses (\cref{sec:claude}). What does not fit should go to the store, with a pointer kept outside the summary budget. We did not test this rule. Pointers inside the budget did badly (\harness{Bidx}).
+\item \textbf{Make the agent quote before it chooses.} On Haiku 5.5, a reply that contains only the file name fell to \rHaikuNameLast{} correct at 128 files. Copying the matching index line first gave \rHaikuQuoteLast{} with the same index (\cref{sec:routing}). On Sonnet 5.6 the quote changed nothing.
+\item \textbf{Write names into annotations.} The annotation is the search key of the file. A list of the entities and settings in the file should work better than a description of the activity. We did not compare the two.
 \item \textbf{Keep current values apart from history.} Text search over a transcript also finds outdated values. A state file that is overwritten, next to a log that is only appended to, removes stale matches ($s\to0$), and \cref{thm:silent} shows that $s$ sets the ceiling for any number of retries.
 \item \textbf{Say what was dropped.} The summary should list the topics that it does not cover. An unnoticed gap costs more than a failed lookup, because no retry follows.
 \item \textbf{Let the harness compute.} In a pilot with 100 two-value questions, Haiku 5.5 reported both values but wrote ``unknown'' for their sum in 5 cases. In the final design the harness adds. This removes a source of $\varepsilon$ at no cost.
 \item \textbf{Verify where results are written back.} If a result uses $d$ stored results, the check must catch more than $1-1/d$ of the errors (\cref{thm:contam}). For $d=2$ this is one half.
 \item \textbf{Make retries different.} A second try with the same query is not independent. Change the key, then the tool, then read the file in full.
-\item \textbf{Set the trigger last.} Estimate $\beta$ (rise of the failure rate per step as the context fills) and $\ell$ (extra failures caused by one compaction). If the summary is dense, $\ell$ is small and early compaction is better. If each compaction loses facts that are needed soon, compact late.
+\item \textbf{Set the trigger last.} Estimate $\beta$ (rise of the failure rate per step as the context fills) and $\ell$ (extra failures caused by one compaction). If $\ell$ is small, because the live facts fit in the summary or the lookup recovers what is dropped, set the cycle near $L^*=\sqrt{2\ell/\beta}$ (\cref{thm:sqrt}). If a compaction loses many facts, $\ell$ is not constant and the law gives a cycle that is too long (\cref{sec:sim}); compare a few triggers by test. This optimum is for the failure rate. The optimum for token cost can differ \citep{chaves2026window}.
 \end{enumerate}
 
 \subsection{Diagnosis from logs}
@@ -54,7 +56,8 @@ observation & likely cause & change \\
 \midrule
 failure rate is constant from the first step & $\varepsilon$, not memory & model, prompt, step size \\
 failures start after a certain amount of information, not after a certain number of compactions & $N$ passed $c_\sigma$ & larger $\sigma$, or add a store \\
-needed value is in the store but was never looked up & gap not noticed, $b$ & list what was dropped; instruct to check \\
+needed value is in the store, no lookup, agent gave a value & gap not noticed, $b$ & list what was dropped; instruct to check \\
+needed value is in the store, no lookup, agent answered ``unknown'' & gap noticed, tool not used & let the harness start the lookup \\
 value is in the summary but the agent answers ``unknown'' & lost or shortened name & larger $\sigma$, fixed key format \\
 lookup opened a wrong file & index confusion, $q(n)$ & quote first, names in annotations, topic levels \\
 lookup found an older value & stale match, $s$ & separate state file, mark replaced values \\

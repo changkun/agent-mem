@@ -116,6 +116,7 @@ async def _job(llm, a, seed, rows):
         said_code[t] = C if C is not None else "UNKNOWN"
         rows.append(dict(model=a.model, arm=a.arm, seed=seed, t=t, items=[list(x) for x in items], k=st["k"], truth=tv, got=[A, B], code=C, ok=[A, B] == tv,
                          detected=C is None, inherited=any(x[0] == "code" and said_code[x[1]] != true_code[x[1]] for x in items),
+                         held=[H.holds(s, v) for v in tv] if a.arm != "FULL" else None,      # is the value in the summary at this step
                          styles=st["styles"], n_lookups=len(tr), trace=tr))
 
 

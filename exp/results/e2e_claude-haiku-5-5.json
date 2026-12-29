@@ -1,4 +1,104 @@
 {
+ "SUM": {
+  "n_runs": 20,
+  "steps_ok": 0.6125,
+  "first_failure": [
+   1,
+   2,
+   3,
+   4,
+   4,
+   5,
+   5,
+   6,
+   8,
+   8,
+   9,
+   9,
+   10,
+   11,
+   11,
+   12,
+   13,
+   14,
+   14,
+   17
+  ],
+  "survival": [
+   0.95,
+   0.9,
+   0.85,
+   0.75,
+   0.65,
+   0.6,
+   0.6,
+   0.5,
+   0.4,
+   0.35,
+   0.25,
+   0.2,
+   0.15,
+   0.05,
+   0.05,
+   0.05,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "models": {
+   "theory": {
+    "logloss": 0.584912766036845,
+    "mean_pred": 0.4468625,
+    "max_gap": 0.38004999999999994,
+    "inside_band": false,
+    "median_first": 5,
+    "ok_by_third": [
+     0.766653125,
+     0.37218125,
+     0.20175312500000003
+    ]
+   },
+   "geom": {
+    "logloss": 0.6026628451365377,
+    "mean_pred": 0.457603125,
+    "max_gap": 0.488825,
+    "inside_band": false,
+    "median_first": 4,
+    "ok_by_third": [
+     0.6862999999999999,
+     0.42253749999999995,
+     0.263971875
+    ]
+   },
+   "const": {
+    "logloss": 0.69519881869839,
+    "mean_pred": 0.4037479166666666,
+    "max_gap": 0.737275,
+    "inside_band": false,
+    "median_first": 1,
+    "ok_by_third": [
+     0.421109375,
+     0.40722812499999994,
+     0.38290625
+    ]
+   }
+  },
+  "ok_by_third": [
+   0.86875,
+   0.6375,
+   0.33125
+  ],
+  "entropy_floor_constant_fit": 0.6676166603431286,
+  "band": 0.30410524493997143,
+  "median_first": 8.5,
+  "share_failed_steps_inherited": 0.10215053763440861,
+  "share_failed_steps_detected": 0.989247311827957
+ },
  "FULL": {
   "n_runs": 20,
   "steps_ok": 0.76875,
@@ -56,23 +156,43 @@
     "mean_pred": 0.734965625,
     "max_gap": 0.3542250000000001,
     "inside_band": false,
-    "median_first": 5
+    "median_first": 5,
+    "ok_by_third": [
+     0.818571875,
+     0.77435625,
+     0.6119687500000001
+    ]
    },
    "geom": {
     "logloss": 0.5229338328424972,
     "mean_pred": 0.734965625,
     "max_gap": 0.3542250000000001,
     "inside_band": false,
-    "median_first": 5
+    "median_first": 5,
+    "ok_by_third": [
+     0.818571875,
+     0.77435625,
+     0.6119687500000001
+    ]
    },
    "const": {
     "logloss": 0.5905931559668531,
     "mean_pred": 0.66258125,
     "max_gap": 0.59225,
     "inside_band": false,
-    "median_first": 3
+    "median_first": 3,
+    "ok_by_third": [
+     0.678653125,
+     0.664890625,
+     0.6442
+    ]
    }
   },
+  "ok_by_third": [
+   0.91875,
+   0.775,
+   0.6125
+  ],
   "entropy_floor_constant_fit": 0.540782324742304,
   "band": 0.30410524493997143,
   "median_first": 9.0,

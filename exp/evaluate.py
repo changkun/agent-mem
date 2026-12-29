@@ -36,6 +36,10 @@ def main():
             # paired bootstrap over runs for the difference to the theory
             out["models"][name] = dict(logloss=ll, mean_pred=float(q.mean()), max_gap=float(np.abs(s - obs).max()), inside_band=bool(np.abs(s - obs).max() <= band),
                                        median_first=int(np.argmax(s < 0.5) + 1) if (s < 0.5).any() else steps + 1, pred=q.tolist())
+        thirds = lambda v: [float(np.mean([v[i] for i, r in enumerate(rows) if a < r["t"] <= a + steps // 3])) for a in (0, steps // 3, 2 * steps // 3)]
+        out["ok_by_third"] = thirds(y)
+        for name in out["models"]:
+            out["models"][name]["ok_by_third"] = thirds(out["models"][name]["pred"])
         base = y.mean()
         out["entropy_floor_constant_fit"] = -float(base * np.log(max(base, 1e-9)) + (1 - base) * np.log(max(1 - base, 1e-9))) if 0 < base < 1 else 0.0
         out["band"] = band
@@ -45,7 +49,7 @@ def main():
         res[arm] = out
         print(f"{model} {arm:5s} runs {n} steps ok {y.mean():.3f} median first failure {np.median(first):.0f}  band {band:.2f}")
         for name, m in out["models"].items():
-            print(f"    {name:7s} mean pred {m['mean_pred']:.3f}  log loss {m['logloss']:.3f}  max survival gap {m['max_gap']:.3f} {'inside' if m['inside_band'] else 'OUTSIDE'}  predicted median {m['median_first']}")
+            print(f"    {name:7s} mean pred {m['mean_pred']:.3f}  log loss {m['logloss']:.3f}  max survival gap {m['max_gap']:.3f} {'inside' if m['inside_band'] else 'OUTSIDE'}  predicted median {m['median_first']}  by third {np.round(m['ok_by_third'], 2)} observed {np.round(out['ok_by_third'], 2)}")
     (HERE / "results").mkdir(exist_ok=True)
     for a in res.values():
         for m in a["models"].values():

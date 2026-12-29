@@ -1,24 +1,25 @@
 \section{Simulation}\label{sec:sim}
 
 The simulator does not evaluate the formulas. It moves tokens into a context, compacts at the trigger, tracks the state of every fact,
-and finds a file by picking the best match among all files. Each formula of \cref{sec:theory} is then compared with the simulated outcome.
-All parameter values are assumptions, not fits. Of 115 comparisons 77 held within the pass marks that we set; many of the others break an assumption on purpose. The simulator tests whether the theory follows from the mechanism, and what happens when an assumption is broken.
+and looks files up. Index harnesses pick the best match among all files; for text search the key is right with a fixed probability $q$. Each formula of \cref{sec:theory} is then compared with the simulated outcome.
+For the floor, the equal mean recall and the exact key, the simulator draws from the same law that the formula sums, so agreement there checks the code and the algebra, not the claim.
+All parameter values are assumptions, not fits. Of \simChecks{} comparisons \simHeld{} held within the pass marks that we set. Of the \simFailed{} others, \simFailedUse{} use a formula outside its conditions on purpose; the rest failed under the stated conditions or after a correction. The simulator tests whether the theory follows from the mechanism, and what happens when an assumption is broken.
 It cannot show that real agents behave this way. That is the job of \cref{sec:claude}.
 
 \subsection{Claims that held}
 \begin{itemize}
-\item \textbf{Floor} (\cref{thm:floor}): largest error 0.009 over ages 0 to 40 for three harnesses (\cref{fig:simfloor}, left).
-\item \textbf{Levelling off} (\cref{thm:lag}): the failure rate per step reaches the predicted plateau for geometric, uniform and power-law lags (\cref{fig:simfloor}, right).
+\item \textbf{Floor} (\cref{thm:floor}): largest error 0.009 over ages 0 to 40, without a store and with text search at $q=0.97$ and $q=0.6$ (\cref{fig:simfloor}, left).
+\item \textbf{Levelling off} (\cref{thm:lag}): the failure rate per step follows the predicted curve for geometric, uniform and power-law lags. It reaches the plateau within the run only for geometric lags. For the other two it is still rising after 80 compactions (0.176 and 0.046 without a store, against a limit of 0.190) (\cref{fig:simfloor}, right).
 \item \textbf{Retention from capacity} (\cref{thm:conserve}): a summary with 60 slots and 20 new facts per compaction gives $r=0.75$, as predicted, with error 0.003. Recursive and rebuilt summaries have the same mean recall (0.100) if all facts are equally likely to be needed.
-\item \textbf{Cadence} (\cref{thm:cadence}): for a fixed amount of information, mean recall is 0.294 for 1 as well as for 240 compactions, and the recall of the oldest facts falls from 0.293 to 0.093, above the bound $e^{-y/c_\sigma}=0.091$.
-\item \textbf{Addressing} (\cref{thm:address}): at $n=4096$ files the success of one lookup is 1.00 with an exact key, 0.88 with a topic tree, 0.43 with flat vector search, and 0.02 with a bounded index (\cref{fig:simindex}, left).
-\item \textbf{Horizon}: the formula for $h_t$ predicts the 50\% horizon of 343 combinations of harness and parameters with a median error of 3.6\% and a worst error of 20\%.
+\item \textbf{Cadence} (\cref{thm:cadence}): for a fixed amount of information, mean recall is 0.294 for 1 as well as for 240 compactions, and the recall of the oldest facts falls from 0.293 to 0.093, above the bound $e^{-Y/c_\sigma}=0.091$.
+\item \textbf{Addressing} (\cref{thm:address}): at $n=4096$ files the success of one lookup is 1.00 with an exact key, 0.88 with a topic tree, 0.43 with flat vector search, and 0.004 with a bounded index of 16 labels and one opened file (\cref{fig:simindex}, left).
+\item \textbf{Horizon}: the formula for $h_t$ predicts the 50\% horizon of 343 combinations of harness and parameters with a median error of 3.6\% and a worst error of 20\%. Sampling noise alone gives about 3.6\%.
 \item \textbf{No limit under verification} (\cref{thm:log}): with full error detection and a logarithmic number of independent retries, 1.000 of the runs survive 20\,000 steps. The mean cost per step stays constant.
 \end{itemize}
 
 \begin{figure}[t]\centering
 \includegraphics[width=.95\textwidth]{figures/sim_e1_floor}
-\caption{Left: success of one access against age. Lines are \cref{thm:floor}, points are simulated. Right: failure rate per step against the number of compactions so far. It rises and then levels off.}\label{fig:simfloor}
+\caption{Left: success of one access against age. Lines are \cref{thm:floor}, points are simulated. Right: failure rate per step against the number of compactions so far. It levels off for geometric lags. For uniform and power-law lags it is still rising towards the limit at the end of the runs.}\label{fig:simfloor}
 \end{figure}
 \begin{figure}[t]\centering
 \includegraphics[width=.95\textwidth]{figures/sim_e3_index}
@@ -29,15 +30,15 @@ It cannot show that real agents behave this way. That is the job of \cref{sec:cl
 These changed the theory or its stated conditions.
 \begin{itemize}
 \item \textbf{Early loss rates do not extrapolate}, and the error can have either sign (\cref{fig:simextra}). If facts differ in retention, a geometric fit to the first 5 compactions is 51 times too low at compaction 40. If a summary first fills up, there is no loss at all in the first compactions; recall is 1.00 at 5, 0.83 at 12 and 0.15 at 30. A benchmark with few compactions can miss the effect completely.
-\item \textbf{A small loss per rewrite restores the effect of the count.} \Cref{thm:conserve} assumes that a fact leaves only when the summary is full. If each rewrite also loses 2\% of the facts, mean recall falls from 0.294 to 0.146 at 240 compactions.
+\item \textbf{A small loss per rewrite restores the effect of the count.} \Cref{thm:conserve} assumes that a fact leaves only when the summary is full. If each rewrite also loses 2\% of the facts, mean recall is unchanged up to 48 compactions, because new facts refill the free slots. It falls to 0.146 at 240 compactions, where a compaction brings fewer new facts than a rewrite loses. Without new facts it falls at once, to 0.131 after 40 compactions.
 \item \textbf{Facts that are read again.} The product formula for $P(T)$ with $h_t$ from \cref{thm:floor} assumes that every access is to a fresh fact. If facts are read twice on average, runs that have succeeded so far hold mostly intact facts, and the formula is too pessimistic by up to 0.16 in $P(T)$.
-\item \textbf{An almost exact key is not an exact key.} If 1\% of the files match a query by accident, search success at 4096 files falls from 1.00 to 0.03. It follows $\frac{1-(1-\kappa)^n}{n\kappa}$ for collision rate $\kappa$.
+\item \textbf{An almost exact key is not an exact key.} If 1\% of the files match a query by accident, search success at 4096 files falls from 1.00 to 0.02. It follows $\frac{1-(1-\chi)^n}{n\chi}$ for collision rate $\chi$.
 \item \textbf{A tree over time is worse than no tree.} The $n^{-\gamma}$ law needs a constant success per hop. If a parent label is only an average of unrelated children, as in a chronological tree, success at 4096 files is 0.015.
-\item \textbf{Retries that repeat the same mistake.} If 1\% of the lookups fail for a reason that all retries share, survival at 20\,000 steps falls from 1.000 to 0.223.
-\item \textbf{False belief.} If the agent does not notice in 5\% of the cases that its summary lacks a fact, a \emph{perfect} store no longer helps: the 50\% horizon falls from more than 5000 steps to 611. At 20\% it is 190.
-\item \textbf{The square-root law needs small losses.} For $r=0.95$ the best cycle length follows $\sqrt{2\ell/\beta}$ within 25\%. When each compaction loses many facts ($r=0.6$), $\ell$ is not constant and the best cycle is much shorter than the law says.
-\item \textbf{Growth without bound is possible if errors are inherited.} If results feed later steps, the share of wrong steps is 7 times that of independent steps at 0.9 earlier results per step and about 40 times at 1.2 (\cref{fig:simstress}, right). This is the one mechanism we found in which the failure rate keeps growing at a fixed lookup quality.
-\item \textbf{A second way to stall.} A step that needs more facts at once than fit into one cycle after losses, $d\,c\,(1-r)>B'$ for $c$ tokens per fact, does not finish in practice.
+\item \textbf{Retries that repeat the same mistake.} If in 1\% of the lookups every retry repeats the first query, which is wrong in 30\% of the cases, survival at 20\,000 steps falls from 1.000 to 0.223.
+\item \textbf{False belief.} If the agent does not notice in 5\% of the cases that its summary lacks a fact, even a \emph{perfect} store no longer removes the limit: the 50\% horizon falls from more than 5000 steps to 611. At 20\% it is 190. Without a store it is about 70.
+\item \textbf{The square-root law needs small losses.} For $r=0.95$ and a mean lag of 30 steps, $\sqrt{2\ell/\beta}$ is at most 28\% longer than the best cycle, which costs about 1\% in failure rate. For $r=0.6$ and a mean lag of 100 steps, $\ell$ is not constant: the best cycles are 93, 49, 21 and 2 steps, and the law says 126, 89, 63 and 45. The law fails when the cycle is not long compared with $(1-r)/r$ times the mean lag.
+\item \textbf{Inherited errors can make most steps wrong.} If results feed later steps, the share of wrong steps is 7 times that of independent steps at 0.9 earlier results per step, and it levels off after about 300 steps. At 1.2 it is about 40 times as high and still rising after 1500 steps, where it is 0.53. At 1.8 almost every step is wrong. Above about one unchecked result per step, the failure rate keeps rising towards a high limit although the lookup does not get worse (\cref{fig:simstress}, right).
+\item \textbf{A second way to stall.} A step that needs more facts at once than fit into one cycle after losses, $d\,c\,(1-r)>B'$ for $c$ tokens per fact, needs a number of compactions that grows very fast: 8 to 196 on average at 1.1 times the limit, and about 400 to more than 2000 at 1.4 times.
 \end{itemize}
 
 \begin{figure}[t]\centering
@@ -46,14 +47,15 @@ These changed the theory or its stated conditions.
 \end{figure}
 \begin{figure}[t]\centering
 \includegraphics[width=\textwidth]{figures/sim_e8_stress}
-\caption{Left: simulated over predicted 50\% horizon when one assumption is broken. Unnoticed gaps (``false belief'') hurt most, foresight of the compactor helps most, and verification removes most of the difference. Right: share of wrong steps when steps read earlier results.}\label{fig:simstress}
+\caption{Left: simulated over predicted 50\% horizon when one assumption is broken. At the strengths chosen here, unnoticed gaps (``false belief'') hurt most, foresight of the compactor helps most, and verification removes most of the difference. Right: share of wrong steps when steps read earlier results.}\label{fig:simstress}
 \end{figure}
 
 \subsection{Harness against model}
 We compared adding a store to the harness with halving both the loss per compaction and the baseline error of the model.
 The harness change gives the larger gain in 56\% of the parameter combinations, and in all combinations with a baseline error of at most 0.002 per step (\cref{fig:simmap}).
-If the model fails often for reasons unrelated to memory, a better model helps more. The harness becomes the limit as models get more reliable.
-The strongest single harness change was verification with 90\% detection and three tries (about 9 times the horizon). In the simulator a check costs nothing and never raises a false alarm, so this is an upper estimate.
+If the model fails often for reasons unrelated to memory, a better model helps more. As the baseline error falls, memory failures become the limit. At a baseline error of at most 0.002, the choice among five harness classes without verification explains \simVarHarness{} of the variance of the log horizon and the loss per compaction explains \simVarLoss{}, so both matter.
+
+The strongest single harness change was verification with 90\% detection and three tries: \simGainFree{} times the horizon if a check is free, \simGainOne{} times if it costs as many tokens as one step, and \simGainFour{} times if it costs as many as four. Simulated checks never raise a false alarm, so these are upper estimates.
 
 \begin{figure}[t]\centering
 \includegraphics[width=\textwidth]{figures/sim_e9_map}

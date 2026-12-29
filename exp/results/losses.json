@@ -1,16 +1,16 @@
 {
  "claude-haiku-5-5 c600": {
-  "old_risk": 4043,
-  "new_risk": 1216,
-  "cut": 47,
-  "dropped": 541,
-  "new_cut": 24,
-  "new_dropped": 24,
-  "compactions": 152,
-  "over": 23,
+  "old_risk": 9882,
+  "new_risk": 2560,
+  "cut": 100,
+  "dropped": 1717,
+  "new_cut": 94,
+  "new_dropped": 39,
+  "compactions": 320,
+  "over": 58,
   "returned": 0,
-  "share_of_losses_in_worst_tenth": 0.49842767295597484,
-  "share_lossless": 0.5197368421052632
+  "share_of_losses_in_worst_tenth": 0.43846153846153846,
+  "share_lossless": 0.4
  },
  "claude-haiku-5-5 c1500": {
   "old_risk": 19505,
@@ -26,17 +26,17 @@
   "share_lossless": 0.5625
  },
  "claude-haiku-5-5 c3000": {
-  "old_risk": 12333,
-  "new_risk": 1656,
-  "cut": 5,
-  "dropped": 7,
-  "new_cut": 11,
-  "new_dropped": 1,
-  "compactions": 207,
-  "over": 98,
+  "old_risk": 29579,
+  "new_risk": 2560,
+  "cut": 50,
+  "dropped": 46,
+  "new_cut": 39,
+  "new_dropped": 2,
+  "compactions": 320,
+  "over": 169,
   "returned": 0,
   "share_of_losses_in_worst_tenth": 1.0,
-  "share_lossless": 0.961352657004831
+  "share_lossless": 0.921875
  },
  "claude-haiku-5-5 a1500": {
   "old_risk": 20380,

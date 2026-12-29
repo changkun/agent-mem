@@ -18,15 +18,15 @@ text & tag & Lean theorem \\
 \cref{thm:lag} & R7 & \lean{geomLag\_survival\_hasSum}, \lean{cutMean\_strictAnti}, \lean{uniformLag\_success\_tendsto} \\
 \cref{thm:address} & K2 & \lean{flat\_horizon\_full\_le} \\
  & K3 & \lean{reachable\_prob\_le}, \lean{recent\_index\_reach} \\
- & K4 & \lean{tree\_success\_eq}, \lean{tree\_success\_clog}, \lean{tree\_run\_success} \\
+ & K4 & \lean{tree\_success\_eq}, \lean{tree\_success\_clog}, \lean{tree\_run\_success}, \lean{tree\_run\_faster\_than\_geometric} \\
  & K5 & \lean{matchSet\_eq\_singleton}, \lean{key\_space\_ge} \\
-\cref{thm:dichotomy} & H1, H2 & \lean{survival\_le\_exp\_neg\_sum}, \lean{survival\_pos\_limit\_iff\_summable}, \lean{finite\_horizon\_iff\_not\_summable} \\
+\cref{thm:dichotomy} & H1, H2 & \lean{one\_sub\_sum\_le\_survival}, \lean{survival\_le\_exp\_neg\_sum}, \lean{survival\_pos\_limit\_iff\_summable}, \lean{finite\_horizon\_iff\_not\_summable} \\
  & H3--H5 & \lean{horizon\_le\_of\_hazard\_ge}, \lean{survival\_le\_of\_linear\_hazard}, \lean{half\_le\_survival\_inv\_sq} \\
 \cref{thm:silent} & H6 & \lean{retrySuccess\_eq}, \lean{retrySuccess\_le}, \lean{horizon\_le\_of\_silent\_error} \\
 \cref{thm:log} & H7 & \lean{exists\_log\_retries}, \lean{horizon\_le\_of\_bounded\_retries}, \lean{horizon\_le\_of\_shared\_fault} \\
 \cref{thm:sqrt} & P1, P2 & \lean{meanHazard\_ge}, \lean{meanHazard\_eq\_iff}, \lean{meanHazard\_lt\_iff} \\
 \cref{thm:contam} & P3, P4 & \lean{contamination\_le\_max}, \lean{exists\_pos\_fixed\_iff}, \lean{corruption\_persists} \\
-feedback & P5 & \lean{existsUnique\_compactRate}, \lean{compactRate\_bounds}, \lean{compactRate\_lt\_one\_iff} \\
+feedback & P5 & \lean{existsUnique\_compactRate}, \lean{compactRate\_bounds}, \lean{compactRate\_lt\_one\_iff}, \lean{compactRate\_amplification} \\
 \bottomrule
 \end{tabularx}
 \caption{Where each statement is proved.}\label{tab:lean}
@@ -36,9 +36,9 @@ feedback & P5 & \lean{existsUnique\_compactRate}, \lean{compactRate\_bounds}, \l
 Writing the proofs changed several of our first statements.
 A failure rate that grows linearly for all $t$ is impossible, because it is a probability; the bound \Lid{H4} is now for steps up to $T$.
 The overflow bound for a flat index had ignored that the first cycle has no summary.
-A harness with a tree index was first listed with a slowly decaying run success; the correct rate for one lookup per step is $(T!)^{-\gamma}$.
-The rule ``the shorter cycle is better iff $L^*$ is below both lengths'' was wrong; the condition is $L^{*2}<L_1L_2$.
-The logarithmic retry theorem needs the absence of silent errors, which we had not stated.
+A harness with a tree index was first listed with a slowly decaying run success; the correct rate for one lookup and one new file per step is $(T!)^{-\gamma}$.
+The rule ``above $L^*$, compacting more often lowers the failure rate'' was wrong, because a much shorter cycle can be worse; the condition is $L^{*2}<L_1L_2$.
+The logarithmic retry theorem needs independent tries without a cap; we had not stated that a cap or a shared fault restores the limit.
 
 \section{Further simulation results}\label{app:sim}
 \begin{figure}[ht]\centering
@@ -47,7 +47,7 @@ The logarithmic retry theorem needs the absence of silent errors, which we had n
 \end{figure}
 \begin{figure}[ht]\centering
 \includegraphics[width=.95\textwidth]{figures/sim_e5_sqrt_law}
-\caption{Left: failure rate per step against cycle length; black ticks mark the predicted optimum. Right: best cycle length against the slope of context rot. The square-root law breaks when one compaction loses many facts.}
+\caption{Left: failure rate per step against cycle length; lines are \cref{thm:sqrt}, and black ticks mark the best length estimated from the simulated points. Right: best cycle length against the slope of context rot. The square-root law breaks when one compaction loses many facts.}
 \end{figure}
 \begin{figure}[ht]\centering
 \includegraphics[width=.95\textwidth]{figures/sim_e6_contamination}
@@ -55,5 +55,5 @@ The logarithmic retry theorem needs the absence of silent errors, which we had n
 \end{figure}
 \begin{figure}[ht]\centering
 \includegraphics[width=.95\textwidth]{figures/sim_e7_feedback}
-\caption{Left: lookups raise the compaction rate, but below the bound. Right: a step that needs too many facts at once takes hundreds of compactions.}
+\caption{Left: lookups raise the compaction rate, but below the bound. Right: the compactions needed by one step rise steeply once the step needs more facts than the limit allows.}
 \end{figure}

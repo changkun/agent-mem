@@ -62,6 +62,12 @@ for m in (H, SO):
     out[f"r{SHORT[m]}StaleLast"] = f2(np.mean([x["grep_stale"] for x in r if x["n"] == 128]))
 
 L = R("losses.json")
+t = L[f"{H} c1500"]
+out.update(nCutNew=str(t["new_cut"]), nCutOld=str(t["cut"]), rCutNew=pct(t["new_cut"] / t["new_risk"]), rCutOld=pct(t["cut"] / t["old_risk"]))
+gaps = [r for r in F.load(f"probe_{H}_c1500*.jsonl") if r["arm"] in ("IDX", "GREP") and not r["in_state"]]
+none = [r for r in gaps if not r["trace"]]
+assert all(r["answer"] == "UNKNOWN" for r in none)
+out.update(nGaps=str(len(gaps)), nNoTool=str(len(none)))
 for m in (H, SO, OP):
     t = L[f"{m} c1500"]
     cut, drop = t["cut"] + t["new_cut"], t["dropped"] + t["new_dropped"]
@@ -100,6 +106,16 @@ for m in (H, SO, OP):
 b = F.load(f"base_{H}.jsonl")
 out["rBaseEarly"] = pct(np.mean([r["ok"] for r in b if r["K"] <= 12])); out["rBaseLate"] = pct(np.mean([r["ok"] for r in b if r["K"] == 24]))
 
+b2 = b + F.load(f"base_{H}_post.jsonl")
+out["rBaseAll"] = pct(np.mean([r["ok"] for r in b2 if r["K"] == 24]))
+p = [r for r in F.load(f"probe_{H}_c1500*.jsonl") if r["arm"] == "SUM" and r["in_state"] and r["K"] in (16, 32)]
+out["readYoung"], out["readOld"] = pct(np.mean([ok(r) for r in p if r["k"] <= 3])), pct(np.mean([ok(r) for r in p if r["k"] >= 9]))
+g = collections.defaultdict(list)
+for r in p:
+    g[r["seed"]].append(ok(r))
+g = sorted(np.mean(v) for v in g.values())
+out["readLowRun"], out["readHighRun"] = pct(g[0]), pct(g[-1])
+
 Z, P = R("scaling.json"), json.loads((HERE / "pred" / "scaling.json").read_text())
 for m in (H, SO, OP):
     out[f"c{SHORT[m]}"] = f"{P[m]['c1500']['least_squares']:.0f}"
@@ -108,6 +124,7 @@ for m in (H, SO, OP):
         if f"{m} c{b}" in Z:
             z = Z[f"{m} c{b}"]
             out[f"cPred{SHORT[m]}{w}"] = f"{z['C_pred']:.0f}"; out[f"cObs{SHORT[m]}{w}"] = f"{z['C_obs']['least_squares']:.0f}"
+            out[f"maxScale{SHORT[m]}{w}"] = f2(max(abs(v["obs"] - v["pred"]) for v in z["recall"].values()))
             out[f"errScale{SHORT[m]}{w}"] = f2(np.mean([abs(v["obs"] - v["pred"]) for v in z["recall"].values()]))
 
 ref = tot = 0
@@ -142,6 +159,51 @@ for m in (H, SO):
             for n, w in (("theory", "T"), ("geom", "G"), ("const", "C")):
                 y = x["models"][n]
                 out[f"ee{k}{w}ll"], out[f"ee{k}{w}gap"], out[f"ee{k}{w}med"], out[f"ee{k}{w}ok"] = f2(y["logloss"]), f2(y["max_gap"]), str(y["median_first"]), pct(y["mean_pred"])
+if (HERE / "results" / "diagnose.json").exists():
+    for k, t in R("diagnose.json").items():
+        m, arm = k.split()
+        for (_, v), w in zip(t.items(), ("A", "B", "C")):
+            for a in ("held_obs", "held_pred", "both_obs", "both_pred", "right_if_not_held"):
+                if v[a] is not None:
+                    out[f"dg{SHORT[m]}{arm}{a.title().replace('_', '')}{w}"] = f2(v[a])
+for m, arm in ((H, "SUM"), (H, "IDX"), (H, "GREP"), (H, "FULL"), (SO, "SUM"), (SO, "GREP")):
+    r = F.load(f"e2e_{m}_{arm}.jsonl")
+    if r:
+        seeds = sorted({x["seed"] for x in r})
+        out[f"alive{SHORT[m]}{arm}"] = str(sum(all(x["ok"] for x in r if x["seed"] == s) for s in seeds))
+        out[f"refus{SHORT[m]}{arm}"] = str(len({x["seed"] for x in r if x.get("refused")}))
+
+# simulation
+import csv
+SIM = HERE.parent / "sim" / "results"
+sim = json.loads((SIM / "summary.json").read_text())
+ck = [c for e in sim.values() for c in e["checks"] if c["held"] is not None]
+bad = [c for c in ck if not c["held"]]
+v = sim["E9"]["variance_share"]["eps <= 0.002"]
+out.update(simChecks=str(len(ck)), simHeld=str(len(ck) - len(bad)), simFailed=str(len(bad)), simFailedUse=str(sum(c["source"] == "use" for c in bad)),
+           simVarHarness=pct(v["harness"]), simVarLoss=pct(v["loss"]))
+kn = list(csv.DictReader(open(SIM / "e9_knobs.csv")))
+for w, c in (("Free", "harness: 3 attempts, 90% checks"), ("One", "same, a check costs 1 step of tokens"), ("Four", "same, a check costs 4 steps of tokens")):
+    x = sorted(float(r["factor"]) for r in kn if r["change"] == c)
+    out[f"simGain{w}"] = f"{x[0]:.1f} to {x[-1]:.1f}"
+for m in (H, SO):
+    P3 = json.loads((HERE / "pred" / f"{m}.json").read_text())["arms"]
+    for a, x in P3.items():
+        out[f"palive{SHORT[m]}{a}"] = pct(x["theory"]["survival"][-1])
+f = HERE / "results" / f"e2e_{H}.json"
+if f.exists():
+    x = json.loads(f.read_text())["FULL"]
+    for w, i in (("A", 0), ("B", 1), ("C", 2)):
+        out[f"fullObs{w}"], out[f"fullPred{w}"] = f2(x["ok_by_third"][i]), f2(x["models"]["theory"]["ok_by_third"][i])
+ee = []
+for m in (H, SO):
+    f = HERE / "results" / f"e2e_{m}.json"
+    for a, x in (json.loads(f.read_text()).items() if f.exists() else ()):
+        t = x["models"]["theory"]
+        simple = min(x["models"][n]["logloss"] for n in (("const",) if a == "FULL" else ("geom", "const")))
+        name = {"SUM": "Sum", "IDX": "Idx", "GREP": "Grep", "FULL": "Full"}[a]
+        ee.append(f"{'Haiku 5.5' if m == H else 'Sonnet 5.6'} & \\harness{{{name}}} ({x['n_runs']}) & {pct(x['steps_ok'])} & {pct(t['mean_pred'])} & {x['median_first']:.0f} & {t['median_first']} & {f2(t['logloss'])} & {f2(simple)} \\\\")
+out["eeRows"] = "\n".join(ee)
 if (HERE / "results" / "spend.json").exists():
     s = R("spend.json"); out["usd"] = f"{s['usd']:.0f}"; out["calls"] = f"{s['calls']:,}".replace(",", "\\,")
 

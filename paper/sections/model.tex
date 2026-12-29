@@ -61,7 +61,7 @@ The conjecture speaks of ``more compactions'' and does not say which of the thre
 \subsection{Facts}
 A task needs facts: a value, a decision, a path. At each compaction a fact that is intact in the summary stays intact with
 probability $r$, is dropped with probability $a$, or is kept with a wrong or outdated value with probability $x$, where $r+a+x=1$.
-Dropped and wrong are absorbing states of the summary.
+With a recursive compactor, dropped and wrong are absorbing states of the summary. A rebuild from the raw log can restore a lost fact.
 If a fact is dropped, the agent looks it up. A lookup returns the right value with probability $q$,
 a wrong value that is accepted with probability $s$ (a \emph{silent error}), and nothing with probability $1-q-s$ (a \emph{detected miss}).
 If a fact is wrong in the summary, the agent uses it without a lookup.
@@ -84,4 +84,4 @@ The \emph{horizon} at target $\tau$ is the largest $T$ with $P(T)\ge\tau$. A hor
 \item A step that uses a wrong value fails, and the failure is permanent unless verification catches it.
 \item Each step also fails with a base probability $\varepsilon$ that has nothing to do with memory.
 \end{enumerate}
-These are idealisations. \Cref{sec:sim} breaks them one at a time in simulation, and \cref{sec:claude} measures which of them hold for real models.
+These are idealisations. \Cref{sec:sim} breaks A1, A3, A4 and A6 one at a time in simulation, and \cref{sec:claude} reports which of them real models violate.

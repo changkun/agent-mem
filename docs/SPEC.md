@@ -177,3 +177,17 @@ incomplete. The paper uses the corrected forms.
 | P2 | L > L*: compact more often helps | for L1 < L2 the shorter cycle is better iff L*^2 < L1*L2 |
 | P5 | collapse needs sigma+I+R >= B | lookups alone can stall a harness; no stall iff g + M*l/(delta+l) < B' |
 | table | horizon ln(1/tau)/h_inf | approximation for small h; exact for constant h is ln(1/tau)/(-ln(1-h)) |
+
+## 7. Outcomes of the predictions in section 5
+
+Numbers and conditions are in the section "Tests on Claude models" of the paper.
+
+| id | outcome |
+|---|---|
+| T1 | weak support: for Haiku 5.5 a mixture fits held-out runs slightly better than r^k, a capacity that grows with demand fits best; for Sonnet 5.6 no model beats a constant |
+| T2 | supported for Haiku 5.5: with an index 0.8 to 0.9 from 8 to 32 compactions, while the summary alone falls to 0.46 |
+| T3 | supported in direction; the decay by index depends on the reply format, and text search declines a little because of outdated matches |
+| T4 | not supported in general: both effects are of similar size here and they interact |
+| T5 | holds from 2 compactions on; fails for a single large compaction, which was worst |
+| T6 | small but not zero: about 0.6% per compaction for Haiku 5.5 |
+| T7 | the retention part carried over to new runs; the time of the first failure was predicted too early |

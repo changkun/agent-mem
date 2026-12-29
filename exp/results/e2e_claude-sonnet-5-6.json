@@ -41,23 +41,43 @@
     "mean_pred": 0.784425,
     "max_gap": 0.8146,
     "inside_band": false,
-    "median_first": 5
+    "median_first": 5,
+    "ok_by_third": [
+     0.8188124999999999,
+     0.8023,
+     0.7321625
+    ]
    },
    "geom": {
     "logloss": 0.42129373739761483,
     "mean_pred": 0.8508958333333333,
     "max_gap": 0.5254,
     "inside_band": true,
-    "median_first": 10
+    "median_first": 10,
+    "ok_by_third": [
+     0.9264749999999999,
+     0.8558749999999999,
+     0.7703374999999999
+    ]
    },
    "const": {
     "logloss": 0.47150784181219746,
     "mean_pred": 0.8527833333333333,
     "max_gap": 0.6830999999999999,
     "inside_band": false,
-    "median_first": 7
+    "median_first": 7,
+    "ok_by_third": [
+     0.8707625,
+     0.8636375000000001,
+     0.82395
+    ]
    }
   },
+  "ok_by_third": [
+   1.0,
+   0.85,
+   0.6
+  ],
   "entropy_floor_constant_fit": 0.4764105187520543,
   "band": 0.6082104898799429,
   "median_first": 14.0,
@@ -106,23 +126,43 @@
     "mean_pred": 0.9833125,
     "max_gap": 0.14739999999999998,
     "inside_band": true,
-    "median_first": 25
+    "median_first": 25,
+    "ok_by_third": [
+     0.9844999999999999,
+     0.9851749999999999,
+     0.9802625
+    ]
    },
    "geom": {
     "logloss": 0.2601842791378244,
     "mean_pred": 0.9854666666666667,
     "max_gap": 0.12249999999999994,
     "inside_band": true,
-    "median_first": 25
+    "median_first": 25,
+    "ok_by_third": [
+     0.9880875,
+     0.9868,
+     0.9815125
+    ]
    },
    "const": {
     "logloss": 0.3137886565991395,
     "mean_pred": 0.9949999999999997,
     "max_gap": 0.19999999999999996,
     "inside_band": true,
-    "median_first": 25
+    "median_first": 25,
+    "ok_by_third": [
+     0.9949999999999999,
+     0.9949999999999999,
+     0.9949999999999999
+    ]
    }
   },
+  "ok_by_third": [
+   1.0,
+   0.975,
+   0.85
+  ],
   "entropy_floor_constant_fit": 0.22235678813303203,
   "band": 0.6082104898799429,
   "median_first": 25.0,

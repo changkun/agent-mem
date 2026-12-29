@@ -103,6 +103,12 @@
 \newcommand{\rSonnetQuoteMid}{0.96}
 \newcommand{\rSonnetQuoteLast}{0.79}
 \newcommand{\rSonnetStaleLast}{0.08}
+\newcommand{\nCutNew}{304}
+\newcommand{\nCutOld}{325}
+\newcommand{\rCutNew}{12\%}
+\newcommand{\rCutOld}{2\%}
+\newcommand{\nGaps}{146}
+\newcommand{\nNoTool}{11}
 \newcommand{\rHaikuCutShare}{58\%}
 \newcommand{\nHaikuLost}{1092}
 \newcommand{\rHaikuOver}{48\%}
@@ -150,23 +156,40 @@
 \newcommand{\readOpusLast}{100\%}
 \newcommand{\nOpusUnnamed}{79}
 \newcommand{\nOpusUnnamedOk}{79}
+\newcommand{\tightHaikuHeld}{38\%}
+\newcommand{\tightHaikuOk}{24\%}
 \newcommand{\tightSonnetHeld}{42\%}
 \newcommand{\tightSonnetOk}{25\%}
 \newcommand{\tightOpusHeld}{78\%}
 \newcommand{\tightOpusOk}{8\%}
 \newcommand{\rBaseEarly}{92\%}
 \newcommand{\rBaseLate}{48\%}
+\newcommand{\rBaseAll}{58\%}
+\newcommand{\readYoung}{90\%}
+\newcommand{\readOld}{76\%}
+\newcommand{\readLowRun}{48\%}
+\newcommand{\readHighRun}{100\%}
 \newcommand{\cHaiku}{70}
 \newcommand{\peakHaiku}{108}
+\newcommand{\cPredHaikuSix}{28}
+\newcommand{\cObsHaikuSix}{36}
+\newcommand{\maxScaleHaikuSix}{0.25}
+\newcommand{\errScaleHaikuSix}{0.07}
+\newcommand{\cPredHaikuThree}{139}
+\newcommand{\cObsHaikuThree}{184}
+\newcommand{\maxScaleHaikuThree}{0.23}
+\newcommand{\errScaleHaikuThree}{0.04}
 \newcommand{\cSonnet}{152}
 \newcommand{\peakSonnet}{147}
 \newcommand{\cPredSonnetSix}{61}
 \newcommand{\cObsSonnetSix}{65}
+\newcommand{\maxScaleSonnetSix}{0.12}
 \newcommand{\errScaleSonnetSix}{0.04}
 \newcommand{\cOpus}{201}
 \newcommand{\peakOpus}{198}
 \newcommand{\cPredOpusSix}{80}
 \newcommand{\cObsOpusSix}{80}
+\newcommand{\maxScaleOpusSix}{0.07}
 \newcommand{\errScaleOpusSix}{0.02}
 \newcommand{\refusedChains}{7}
 \newcommand{\refusedTotal}{10}
@@ -188,6 +211,21 @@ M7 & M6 + age preference & 0.602 & 0.712 & 0.019 \\
 M8 & M7 + density grows & 0.591 & 0.711 & 0.017 \\
 \midrule constant & no predictor & 0.638 & 0.305 & 0.013 \\
 reference & share held is known per run & 0.483 & 0.206 & 0.011 \\}
+\newcommand{\eeHaikuSUMOk}{61\%}
+\newcommand{\eeHaikuSUMMed}{8}
+\newcommand{\eeHaikuSUMN}{20}
+\newcommand{\eeHaikuSUMTll}{0.58}
+\newcommand{\eeHaikuSUMTgap}{0.38}
+\newcommand{\eeHaikuSUMTmed}{5}
+\newcommand{\eeHaikuSUMTok}{45\%}
+\newcommand{\eeHaikuSUMGll}{0.60}
+\newcommand{\eeHaikuSUMGgap}{0.49}
+\newcommand{\eeHaikuSUMGmed}{4}
+\newcommand{\eeHaikuSUMGok}{46\%}
+\newcommand{\eeHaikuSUMCll}{0.70}
+\newcommand{\eeHaikuSUMCgap}{0.74}
+\newcommand{\eeHaikuSUMCmed}{1}
+\newcommand{\eeHaikuSUMCok}{40\%}
 \newcommand{\eeHaikuFULLOk}{77\%}
 \newcommand{\eeHaikuFULLMed}{9}
 \newcommand{\eeHaikuFULLN}{20}
@@ -233,12 +271,67 @@ reference & share held is known per run & 0.483 & 0.206 & 0.011 \\}
 \newcommand{\eeSonnetGREPCgap}{0.20}
 \newcommand{\eeSonnetGREPCmed}{25}
 \newcommand{\eeSonnetGREPCok}{99\%}
-\newcommand{\EETEXT}{[TODO EETEXT]}
-\newcommand{\HAIKUSCALE}{[TODO HAIKUSCALE]}
-\newcommand{\SCALEMODELS}{[TODO SCALEMODELS]}
-\newcommand{\cObsHaikuSix}{[TODO cObsHaikuSix]}
-\newcommand{\cObsHaikuThree}{[TODO cObsHaikuThree]}
-\newcommand{\cPredHaikuSix}{[TODO cPredHaikuSix]}
-\newcommand{\cPredHaikuThree}{[TODO cPredHaikuThree]}
-\newcommand{\calls}{[TODO calls]}
-\newcommand{\usd}{[TODO usd]}
+\newcommand{\dgHaikuSUMHeldObsA}{0.94}
+\newcommand{\dgHaikuSUMHeldPredA}{0.93}
+\newcommand{\dgHaikuSUMBothObsA}{0.98}
+\newcommand{\dgHaikuSUMBothPredA}{0.91}
+\newcommand{\dgHaikuSUMRightIfNotHeldA}{0.00}
+\newcommand{\dgHaikuSUMHeldObsB}{0.81}
+\newcommand{\dgHaikuSUMHeldPredB}{0.73}
+\newcommand{\dgHaikuSUMBothObsB}{0.91}
+\newcommand{\dgHaikuSUMBothPredB}{0.76}
+\newcommand{\dgHaikuSUMRightIfNotHeldB}{0.00}
+\newcommand{\dgHaikuSUMHeldObsC}{0.65}
+\newcommand{\dgHaikuSUMHeldPredC}{0.62}
+\newcommand{\dgHaikuSUMBothObsC}{0.82}
+\newcommand{\dgHaikuSUMBothPredC}{0.63}
+\newcommand{\dgHaikuSUMRightIfNotHeldC}{0.00}
+\newcommand{\dgSonnetSUMHeldObsA}{1.00}
+\newcommand{\dgSonnetSUMHeldPredA}{0.92}
+\newcommand{\dgSonnetSUMBothObsA}{1.00}
+\newcommand{\dgSonnetSUMBothPredA}{0.99}
+\newcommand{\dgSonnetSUMHeldObsB}{1.00}
+\newcommand{\dgSonnetSUMHeldPredB}{0.92}
+\newcommand{\dgSonnetSUMBothObsB}{0.85}
+\newcommand{\dgSonnetSUMBothPredB}{0.99}
+\newcommand{\dgSonnetSUMHeldObsC}{0.97}
+\newcommand{\dgSonnetSUMHeldPredC}{0.92}
+\newcommand{\dgSonnetSUMBothObsC}{0.89}
+\newcommand{\dgSonnetSUMBothPredC}{0.98}
+\newcommand{\dgSonnetSUMRightIfNotHeldC}{0.00}
+\newcommand{\dgSonnetGREPHeldObsA}{0.99}
+\newcommand{\dgSonnetGREPHeldPredA}{0.92}
+\newcommand{\dgSonnetGREPBothObsA}{1.00}
+\newcommand{\dgSonnetGREPBothPredA}{0.99}
+\newcommand{\dgSonnetGREPRightIfNotHeldA}{1.00}
+\newcommand{\dgSonnetGREPHeldObsB}{0.91}
+\newcommand{\dgSonnetGREPHeldPredB}{0.92}
+\newcommand{\dgSonnetGREPBothObsB}{0.97}
+\newcommand{\dgSonnetGREPBothPredB}{0.99}
+\newcommand{\dgSonnetGREPRightIfNotHeldB}{1.00}
+\newcommand{\dgSonnetGREPHeldObsC}{0.93}
+\newcommand{\dgSonnetGREPHeldPredC}{0.92}
+\newcommand{\dgSonnetGREPBothObsC}{1.00}
+\newcommand{\dgSonnetGREPBothPredC}{0.99}
+\newcommand{\dgSonnetGREPRightIfNotHeldC}{1.00}
+\newcommand{\aliveHaikuSUM}{0}
+\newcommand{\refusHaikuSUM}{0}
+\newcommand{\aliveHaikuFULL}{0}
+\newcommand{\refusHaikuFULL}{0}
+\newcommand{\aliveSonnetSUM}{0}
+\newcommand{\refusSonnetSUM}{2}
+\newcommand{\aliveSonnetGREP}{4}
+\newcommand{\refusSonnetGREP}{1}
+\newcommand{\simChecks}{115}
+\newcommand{\simHeld}{76}
+\newcommand{\simFailed}{39}
+\newcommand{\simFailedUse}{24}
+\newcommand{\simVarHarness}{39\%}
+\newcommand{\simVarLoss}{47\%}
+\newcommand{\simGainFree}{9.0 to 10.0}
+\newcommand{\simGainOne}{5.7 to 7.7}
+\newcommand{\simGainFour}{3.5 to 6.1}
+\newcommand{\eeRows}{Haiku 5.5 & \harness{Sum} (20) & 61\% & 45\% & 8 & 5 & 0.58 & 0.60 \\
+Haiku 5.5 & \harness{Full} (20) & 77\% & 73\% & 9 & 5 & 0.52 & 0.59 \\
+Sonnet 5.6 & \harness{Sum} (5) & 82\% & 78\% & 14 & 5 & 0.46 & 0.42 \\
+Sonnet 5.6 & \harness{Grep} (5) & 94\% & 98\% & 25 & 25 & 0.26 & 0.26 \\}

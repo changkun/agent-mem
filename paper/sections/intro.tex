@@ -13,22 +13,22 @@ The conjecture combines four claims:
 \begin{enumerate}[label=\textbf{C\arabic*},leftmargin=2.4em]
 \item \emph{Forgetting.} Access to an old fact gets less reliable with the number of compactions.
 \item \emph{Lookup decay.} The success rate of a lookup falls as the external store grows.
-\item \emph{Acceleration.} Because of C1 and C2 the failure rate per step grows during a run.
+\item \emph{Acceleration.} Because of C1 and C2 the failure rate per step keeps growing during a run and does not level off.
 \item \emph{Finite limit.} For a given setup there is a horizon beyond which success is unlikely.
 \end{enumerate}
 
-We test them with four methods: proofs in Lean~4, a simulator that does not use the formulas, experiments on Claude models, and predictions that were committed before the data existed.
+We test them with four methods: proofs in Lean~4, a simulator that does not use the formulas, experiments on Claude models, and predictions that were committed before we read any of the results.
 
 \paragraph{Main point.} None of the four claims is a statement about ``agents''. Each is true for some harnesses and false for others with the same model.
-The unit of analysis is the pair (model, harness).
+The unit of analysis is the triple (model, harness, workload). The workload sets the number of live facts, the age of the facts that are needed, and how distinct their names are.
 
 \paragraph{Results.}
 \begin{enumerate}
-\item \textbf{The number of compactions is the wrong variable.} What matters is the number $N$ of live facts against the number $c_\sigma$ that the summary can hold. Recall is close to $\min(1,c_\sigma/N)$. If no new facts arrive, 28 further compactions cost Haiku 5.5 \rIdleDrop{} points of recall in total. With the same information, \emph{more} compactions gave better recall, not worse (\cref{sec:theory,sec:claude}).
-\item \textbf{A store turns forgetting into a floor.} With a store, access success falls to a constant set by the lookup, not by the summary. At 32 compactions Haiku 5.5 answers \rHaikuSUM{} of the questions from a summary alone, and \rHaikuIDX{} with an index over the stored transcripts.
+\item \textbf{The number of compactions is not the main variable.} What matters most is the number $N$ of live facts against the number $c_\sigma$ that the summary can hold. Recall is close to $\min(1,c_\sigma/N)$. Rewriting alone also has a cost: 28 further compactions without new facts took \rIdleDrop{} points of recall from Haiku 5.5, about \rIdleRate{} per compaction, which adds up in long runs. With the same information, one large compaction gave the lowest recall, and between 2 and 32 compactions there was no clear trend (\cref{sec:theory,sec:claude}).
+\item \textbf{A store turns forgetting into a floor.} With a store, access success falls to a constant set by the lookup and by wrong values left in the summary, not by how fast the summary forgets. At 32 compactions Haiku 5.5 answers \rHaikuSUM{} of the questions from a summary alone, and \rHaikuIDX{} with an index over the stored transcripts.
 \item \textbf{Lookup decay belongs to the index and to the way it is used.} With the same index and model, asking for a quote before the choice changed success at 128 files from \rHaikuNameLast{} to \rHaikuQuoteLast{}.
-\item \textbf{A finite horizon is not evidence of forgetting.} Any constant failure rate gives one. It is removable in principle by verification with independent retries, at a cost of $O(\log t)$ tries per step, but only if no error stays undetected.
-\item \textbf{The rule at the length limit matters, but it does not create capacity.} \rHaikuCutShare{} of the facts that Haiku 5.5 lost had been written by the model and were then cut off by our limit. Returning the text for shortening delayed the loss (\rAskTwelve{} against \rCutTwelve{} of the facts held after 12 compactions) and then made it larger (\rAskThirtytwo{} against \rCutThirtytwo{} after 32). We had predicted a gain at both points.
+\item \textbf{A finite horizon is not evidence of forgetting.} Any constant failure rate gives one. It can be removed in principle by independent retries with full error detection, or by voting, at a cost of $O(\log t)$ tries per step, if the needed facts stay reachable.
+\item \textbf{The rule at the length limit matters, but it does not create capacity.} \rHaikuCutShare{} of the facts that Haiku 5.5 lost had been written by the model and were then cut off by our limit. Returning the text for shortening delayed the loss (\rAskTwelve{} against \rCutTwelve{} of the facts held after 12 compactions) and then made it larger (\rAskThirtytwo{} against \rCutThirtytwo{} after 32). We had predicted a clear gain after 32 compactions.
 \end{enumerate}
 
 \Cref{sec:verdict} gives the verdict on each claim, and \cref{sec:design} turns the theory into a procedure for harness design.
