@@ -2,7 +2,7 @@
 \begin{itemize}
 \item \textbf{The task is synthetic.} Facts are settings with unique numeric values in an operations log. Real facts depend on each other, can be derived again from the workspace, and are often not needed. Synthetic facts are the hard case for a summary and the easy case for text search.
 \item \textbf{Few independent runs.} Facts of one run share one summary, so the run is the unit of analysis. Opus 5.6 has \nOpusSeeds{} runs, Sonnet 5.6 \nSonnetSeeds{}, Haiku 5.5 \nHaikuSeeds{}. The data do not support a ranking of Sonnet and Opus.
-\item \textbf{Missing data after refusals.} Some Sonnet and Opus chains ended early because the provider refused the request. Late checkpoints then rest on fewer runs, and the missing runs are those with the densest summaries.
+\item \textbf{Missing data after refusals.} Some Sonnet and Opus runs ended early because the provider refused the request. Late checkpoints then rest on fewer runs, and the missing runs are not a random sample. For example, a Sonnet run that still held all facts after 30 compactions is missing at 32.
 \item \textbf{Low reasoning effort.} All calls used the lowest effort setting. More effort may improve compaction and routing.
 \item \textbf{Small budget by design.} The summary budget was set to 1500 characters so that the limit appears within 32 compactions. Real harnesses use budgets that are 10 to 50 times larger. The theory says how to rescale: the position of the limit moves with $c_\sigma$. We tested the rescaling only between 600 and 3000 characters.
 \item \textbf{Our harness, not a product.} We wrote the prompts and tools. Claude Code, server-side compaction and other products use different rules and may do better or worse.

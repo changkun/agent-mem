@@ -29,8 +29,8 @@ With 2 or 3 runs these intervals are only a rough guide. The experiments used \c
 \toprule
 prediction & observation & outcome \\
 \midrule
-The number of facts that a summary can hold is proportional to its length limit. At 600 characters: \cPredSonnetSix{} facts for Sonnet, \cPredOpusSix{} for Opus, \cPredHaikuSix{} for Haiku. At 3000 characters: \cPredHaikuThree{} for Haiku. &
-\cObsSonnetSix{}, \cObsOpusSix{} and \cObsHaikuSix{} facts at 600 characters, at least \cObsHaikuThree{} at 3000. (\Cref{sec:capacity}) & \makecell[tl]{close for Sonnet, Opus;\\30\% too low for Haiku} \\
+The number of facts that a summary can hold is proportional to its length limit. At 600 characters: \cPredSonnetSix{} facts for Sonnet, at least \cPredOpusSix{} for Opus, \cPredHaikuSix{} for Haiku. At 3000 characters: \cPredHaikuThree{} for Haiku. &
+\cObsSonnetSix{}, \cObsOpusSix{} and \cObsHaikuSix{} facts at 600 characters, at least \cObsHaikuThree{} at 3000. (\Cref{sec:capacity}) & \makecell[tl]{close for Sonnet, Opus;\\about 25\% too low for Haiku} \\
 \addlinespace
 Haiku forgets older facts half as fast if the model shortens an over-long summary itself, instead of the harness deleting the end of it. &
 The loss of older facts per compaction rose from \rHaikuLossRate{} to \rAskLossRate{}. (\Cref{sec:loss}) & wrong \\
@@ -78,7 +78,7 @@ For Haiku, \harness{Rebuild} is better than the recursive summary after 8 and 16
 \subsection{How many facts a summary holds}\label{sec:capacity}
 \begin{figure}[t]\centering
 \includegraphics[width=\textwidth]{figures/claude_scaling}
-\caption{Share of the $N$ current facts that the summary holds, for three length limits. Lines show $\min(1,c_\sigma/N)$. Solid lines are fitted to the data at 1500 characters. Dashed lines are predictions for the other limits, which assume that $c_\sigma$ is proportional to the limit. They were committed before those runs.}\label{fig:scaling}
+\caption{Share of the $N$ current facts that the summary holds, for three length limits (3000 characters only for Haiku). Lines show $\min(1,c_\sigma/N)$. Solid lines are fitted to the data at 1500 characters. Dashed lines are predictions for the other limits, which assume that $c_\sigma$ is proportional to the limit. They were committed before those runs.}\label{fig:scaling}
 \end{figure}
 \paragraph{The capacity is reached gradually.} The models begin with readable text and switch to a denser notation each time the length limit is reached.
 With 1500 characters, the final summaries of Opus 5.6 hold \peakOpus{} facts on average, and almost no fact is lost.
@@ -86,20 +86,19 @@ Haiku 5.5 starts to lose facts when there are about 40 of them, although its sum
 The capacity $c_\sigma$ in the theory is thus a limit that a model approaches during the run. It is not available from the start.
 
 \paragraph{The capacity is roughly proportional to the length limit.} We estimated $c_\sigma$ from the runs with 1500 characters and predicted the capacity for 600 and 3000 characters in proportion (first row of \cref{tab:predictions}).
-The predictions were within 10\% for Sonnet and Opus. For Haiku they were about 30\% too low at both limits.
-The two Haiku measurements are in proportion to each other: the capacity at 3000 characters is 5.1 times the capacity at 600 characters, for 5 times the length. The estimate at 1500 characters is therefore the one that is too low, probably because some of these runs lost many facts early, before the notation was dense.
-With 3000 characters the number of facts held was still rising after 32 compactions, so \cObsHaikuThree{} is a lower bound.
+The prediction was 6\% too low for Sonnet. For Opus we could only predict a lower bound of \cPredOpusSix{} facts, because its summaries never reached their capacity at 1500 characters, and we observed \cObsOpusSix{}. For Haiku the predictions were about 25\% too low at both limits. The provider refused all five runs of Sonnet and Opus with 600 characters before compaction 32, so these estimates rest on the first 11 to 28 compactions.
+With 3000 characters the number of facts held by Haiku was still rising after 32 compactions, so \cObsHaikuThree{} is a lower bound. The capacity at 3000 characters is thus at least 5.1 times the capacity at 600 characters, for 5 times the length. The estimate at 1500 characters lies below this line. A possible reason is that some of these runs lost many facts early.
 All these estimates include the facts that the harness deleted at the limit. Without deletion the capacity can be higher: \cref{sec:loss} shows that 1500 characters are enough for Sonnet to hold all of the about 190 facts, although the estimate from the runs with deletion is \cSonnet{}.
 
 \paragraph{Dense summaries are harder to read.} A value in the summary helps only if the agent can tell which setting it belongs to. We observed three problems.
 \begin{itemize}
-\item \emph{Names are lost.} To save space, the models shorten service names. Haiku dropped parts of some names, so that \texttt{fraud-worker-ap} became \texttt{worker-ap}. When the summary held a value but not the full name of its service, Haiku answered \nHaikuUnnamedOk{} of \nHaikuUnnamed{} questions correctly. Sonnet and Opus shortened names in a way that could be reversed, with a legend or with region headings, and answered \nSonnetUnnamedOk{} of \nSonnetUnnamed{} and \nOpusUnnamedOk{} of \nOpusUnnamed{} correctly.
-\item \emph{Values are misread.} When the summary held the value, Haiku answered \readHaikuFirst{} of the questions correctly after 1 compaction and \readHaikuLast{} after 32. When a question asked for two values at once, it was correct in \rBaseEarly{} of the cases up to 12 compactions and in \rBaseLate{} after 24.
-\item \emph{The notation cannot be decoded.} With 600 characters and 16 compactions, the summaries of Opus held \tightOpusHeld{} of the values asked for, but Opus answered only \tightOpusOk{} correctly. Opus could not decode the notation that it had written in an earlier call.
+\item \emph{Names are lost.} To save space, the models shorten service names. Haiku dropped parts of some names, so that \texttt{fraud-worker-ap} became \texttt{worker-ap}. When the summary held a value but not the full name of its service, Haiku answered \nHaikuUnnamedOk{} of \nHaikuUnnamed{} questions correctly (in four summaries). Sonnet and Opus shortened names in a way that could be reversed, with a legend or with region headings, and answered \nSonnetUnnamedOk{} of \nSonnetUnnamed{} and \nOpusUnnamedOk{} of \nOpusUnnamed{} correctly.
+\item \emph{Values are not recognised.} When the summary held the value, Haiku answered \readHaikuFirst{} of the questions correctly after 1 compaction and \readHaikuLast{} after 32. In \cfReadUnknown{} of its \cfReadFailed{} failures it answered ``unknown'', and only \cfReadWrong{} answers were wrong values. The main cause was shortened setting names, such as ``pool'' for \texttt{pool\_size}: Haiku was correct in \cfNameExact{} of the cases if the exact setting name stood before the value, and in \cfNameShort{} if the name was shortened.
+\item \emph{The notation cannot be decoded.} With 600 characters and 8 compactions, the summaries of Haiku held \cfSixHeld{} of the values asked for, but Haiku answered only \cfSixOk{} correctly, and four of ten runs had no correct answer. Opus shows the same in the one run that reached 16 compactions: its summary held \tightOpusHeld{} of the values, but it answered only \tightOpusOk{} correctly. It could not decode the notation that it had written in an earlier call.
 \end{itemize}
 The number of facts that an agent can use from a summary is therefore smaller than the number that the summary holds.
 
-\paragraph{The provider refused some dense summaries.} When the notation became very dense, the provider's safety classifier refused the compaction request and gave ``cryptanalysis'' as the reason. This ended \refusedChains{} of the \refusedTotal{} Sonnet and Opus runs with a length limit before 32 compactions. We did not change the prompt to avoid the refusals. An agent that meets such a refusal cannot continue, and our theory has no term for this cost. Later checkpoints of Sonnet and Opus have fewer runs for this reason.
+\paragraph{The provider refused some dense summaries.} When the notation became very dense, the provider's safety classifier refused the compaction request. This ended 8 of the 13 runs of Sonnet and Opus with a character limit at low effort before 32 compactions, and 5 of their 18 complete runs in \cref{sec:e2e}. We did not change the prompt to avoid the refusals. An agent that meets such a refusal cannot continue, and our theory has no term for this cost. Later checkpoints of Sonnet and Opus have fewer runs for this reason.
 
 \subsection{How facts are lost from a summary}\label{sec:loss}
 \begin{figure}[t]\centering
