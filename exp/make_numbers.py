@@ -389,6 +389,7 @@ for f0, w in (("4", "Four"), ("8", "Eight"), ("16", "Sixteen"), ("32", "Thirtytw
 out["lqRows"] = "\n".join(rows)
 v = q["4"]["with_new_facts"]; out.update(lqFourWithout=f2(v["without"]["mean"]), lqFourWith=f2(v["with_new"]["mean"]), lqFourDiff=f2(v["difference"]["mean"]), lqFourDiffCi=rng(v["difference"]))
 v = q["16"]["with_new_facts"]; z = qc["all"]
+out["lqThirtytwoPct"] = pct(q["32"]["survival"]["mean"])
 out.update(lqWithout=f2(v["without"]["mean"]), lqWith=f2(v["with_new"]["mean"]), lqDiff=f2(v["difference"]["mean"]), lqDiffCi=rng(v["difference"]), lqAnsA=f2(q["32"]["answers"]["0"]["mean"]), lqAnsB=f2(q["32"]["answers"]["28"]["mean"]),
            lqComp=str(z["compactions"]), lqNoLoss=str(z["no_loss"]), lqLarge=str(z["large"]), lqLargeShare=pct(z["large_share"]), lqLost=str(z["left_out"] + z["deleted"]), lqModel=str(z["left_out"]), lqCut=str(z["deleted"]),
            lqKeepAll=str(sum(x == 1 for x in q["32"]["per_run"])), lqLoseMost=str(sum(x < 0.3 for x in q["32"]["per_run"])))
