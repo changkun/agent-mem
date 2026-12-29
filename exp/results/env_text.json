@@ -63,6 +63,11 @@
    9
   ]
  },
+ "claude-haiku-5-5_xhigh_c1500": {
+  "summaries": 160,
+  "with_setup_text": 0,
+  "runs_affected": []
+ },
  "claude-opus-5-6_c1500": {
   "summaries": 64,
   "with_setup_text": 0,
