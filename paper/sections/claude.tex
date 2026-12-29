@@ -22,7 +22,7 @@ The harnesses with a store allow 4 lookups per question (6 per step in the compl
 Some experiments use fewer runs: compactions without new facts 6, 3 and 2 (Haiku, Sonnet, Opus), different numbers of compactions 6 and 3, full log 4, 4 and 3, choice of files 3, 1 and 1 logs, and complete runs 20, 5 and 4 per harness.
 With 2 or 3 runs these intervals are only a rough guide. The experiments used \calls{} model calls, which cost about \usd{} USD at list price.
 
-\paragraph{Predictions.} Before most of the follow-up experiments we committed numerical predictions to the repository. \Cref{tab:predictions} lists them with the outcomes. The following subsections give the details.
+\paragraph{Predictions.} We committed numerical predictions for most of the follow-up experiments to the repository. \Cref{tab:predictions} lists them with the outcomes. The following subsections give the details.
 
 \begin{table}[t]\centering\small
 \begin{tabularx}{\textwidth}{@{}Y Y l@{}}
@@ -50,11 +50,14 @@ It was right in all cases. (\Cref{sec:routing}) & right \\
 In runs of 24 steps, text search over the store raises the share of correct steps from \pokHaikuSUM{} to \pokHaikuGREP{} for Haiku and from \pokSonnetSUM{} to \pokSonnetGREP{} for Sonnet. &
 From \okHaikuSUM{} to \okHaikuGREP{} for Haiku and from \okSonnetSUM{} to \okSonnetGREP{} for Sonnet. (\Cref{sec:e2e}) & \makecell[tl]{direction right;\\gain too large} \\
 \addlinespace
+Opus with \harness{Sum} answers \pokOpusSUM{} of the steps correctly in runs of 24 steps. &
+\okOpusSUM{}. All its errors followed refusals. (\Cref{sec:e2e}) & too high \\
+\addlinespace
 The median run with \harness{Sum} makes its first error at step \pfirstHaikuSUM{} for Haiku and at step \pfirstSonnetSUM{} for Sonnet. &
 Step \firstHaikuSUM{} for Haiku and step \firstSonnetSUM{} for Sonnet. (\Cref{sec:e2e}) & too early \\
 \bottomrule
 \end{tabularx}
-\caption{Predictions that were committed before the experiments, and what we observed.}\label{tab:predictions}
+\caption{Predictions that were committed before we saw any result, and what we observed. In two cases the runs had already started when we committed the prediction: the Haiku runs that shorten the summary had begun a few minutes earlier, and the predictions for the complete Haiku runs were computed again during the runs, after we had corrected the test for values in the summary. We had not read any result in either case.}\label{tab:predictions}
 \end{table}
 
 \paragraph{A corrected measurement error.} Our first test for ``the summary holds this fact'' required a word boundary before the number. When space became short, the models changed their notation from \texttt{rate=78728} to \texttt{RL78728}, and the test wrongly reported that all facts were lost at $K=16$. The summaries themselves showed that the values were still there. All numbers below use a corrected test that looks only at the digits.
@@ -235,23 +238,24 @@ model & harness (runs) & observed & predicted & observed & predicted & theory & 
 \caption{Runs of 24 steps: observed results and predictions. ``Median first failure'' is the median over runs of the first wrong step; 25 means that the run had no wrong step. Log loss measures the error of the predicted success probability per step (lower is better). ``Best simple'' is the better of the two simpler predictors, chosen after we saw the results.}\label{tab:e2e}
 \end{table}
 
-\paragraph{The theory predicted which harness is better, but not how much better.} For Haiku and Sonnet it predicted a higher share of correct steps with \harness{Grep} than with \harness{Sum}, and this is what we observed.
-The predicted gain was too large, because the theory was too pessimistic about \harness{Sum} (\cref{tab:e2e}).
+\paragraph{The theory predicted which harness is better, but so did the simple predictors.} For Haiku and Sonnet it predicted a higher share of correct steps with \harness{Grep} than with \harness{Sum}, and this is what we observed.
+The two simple predictors predicted the same direction, so the direction is no evidence for our theory in particular. For Sonnet they also predicted the size of the gain better (13 and 14 percentage points, against 20 for the theory and 13 observed).
+The gain that the theory predicted was too large (\cref{tab:e2e}). For Haiku, the theory was too pessimistic about \harness{Sum}. For Sonnet, about half of the error comes from \harness{Grep}, where a refusal ended one run.
 The predicted order of the harnesses was only partly right. The theory gave almost the same share of correct steps for \harness{Idx}, \harness{Full} and \harness{Grep} with Haiku. We observed \okHaikuIDX{}, \okHaikuFULL{} and \okHaikuGREP{}.
 When the summary did not hold a needed value, Haiku still reported the right value in \idxRecovered{} (\harness{Idx}) and \grepRecovered{} (\harness{Grep}) of the cases, because it looked the value up.
 
-\paragraph{The theory is not clearly more accurate than the simple predictors.} Its log loss is lower for Haiku with \harness{Sum}, \harness{Grep} and \harness{Full}, higher for Haiku with \harness{Idx} and for Sonnet with \harness{Sum}, and the same in the other three cases (\cref{tab:e2e}). All these differences are small. In these short runs the theory explains which failures occur, but it does not give a better forecast than a single success rate that was measured for the same harness.
+\paragraph{The theory is not clearly more accurate than the simple predictors.} Its log loss is lower for Haiku with \harness{Sum}, \harness{Grep} and \harness{Full}, higher for Haiku with \harness{Idx} and for Sonnet with \harness{Sum}, and the same in the other three cases (\cref{tab:e2e}). All these differences are small. In these short runs the theory does not give a clearly better forecast than a single success rate that was measured for the same harness.
 
 \paragraph{Refusals ended some runs of Sonnet and Opus.} For Sonnet the theory predicted that \paliveSonnetSUM{} of the \harness{Sum} runs and \paliveSonnetGREP{} of the \harness{Grep} runs would finish without an error. We observed \aliveSonnetSUM{} of 5 and \aliveSonnetGREP{} of 5. Refusals ended two of these \harness{Sum} runs and one \harness{Grep} run. We count all steps after a refusal as errors.
 With \harness{Sum}, Opus answered every question correctly, and refusals ended 2 of its 4 runs, at steps 20 and 23.
-With \harness{Grep}, Opus finished 3 of 4 runs without an error. In the fourth run its search returned an outdated value, because the log recorded the newer value under an alias. This is a silent error in the sense of \cref{thm:silent}: the agent had no sign that the value was wrong.
+With \harness{Grep}, Opus finished 3 of 4 runs without an error. In the fourth run its search returned an outdated value, because the log recorded the newer value in other words. This is a silent error in the sense of \cref{thm:silent}. The summary held the right value in this step, but the agent preferred the result of its search. The only wrong step of Sonnet with \harness{Grep} before a refusal has the same cause. A store can therefore also add errors.
 
 \paragraph{The theory predicted the first error too early.} For Haiku, the predicted median of the first error was step \pfirstHaikuSUM{} with every harness. We observed step \firstHaikuSUM{} with \harness{Sum}, \firstHaikuFULL{} with \harness{Full}, \firstHaikuGREP{} with \harness{Grep} and \firstHaikuIDX{} with \harness{Idx}. For Sonnet with \harness{Sum} the prediction was step \pfirstSonnetSUM{} and the observation step \firstSonnetSUM{}.
-In all five cases the observed curve in \cref{fig:e2e} leaves the 95\% band around the prediction.
+In all five cases the predicted curve in \cref{fig:e2e} leaves the 95\% band around the observed curve.
 The time of the first error depends strongly on the failure rate in the first steps, and the theory overestimated this rate. For Haiku with \harness{Full}, it predicted a share of correct steps of \fullPredA{}, \fullPredB{} and \fullPredC{} in the first, second and last 8 steps, and we observed \fullObsA{}, \fullObsB{} and \fullObsC{}.
 The last of these predictions used a value that was too low, because our program misread one reply of Haiku with the full log after 32 segments (66\% correct answers instead of \rHaikuFULL{}). With the right value it would be \fullPredFixed{}.
 
-\paragraph{The retention part of the prediction was accurate; the reading part was not.} After we had the results, we checked for each value that a step needed whether the summary held it.
+\paragraph{For Haiku with a summary alone, the predicted retention was accurate and the predicted reading success was not.} After we had the results, we checked for each value that a step needed whether the summary held it.
 For Haiku with \harness{Sum}, the summary held \dgHaikuSUMHeldObsA{} of these values in steps 1--8, \dgHaikuSUMHeldObsB{} in steps 9--16 and \dgHaikuSUMHeldObsC{} in steps 17--24. The predictions were \dgHaikuSUMHeldPredA{}, \dgHaikuSUMHeldPredB{} and \dgHaikuSUMHeldPredC{}.
 When the summary held both values, the step was correct in \dgHaikuSUMBothObsA{}, \dgHaikuSUMBothObsB{} and \dgHaikuSUMBothObsC{} of the cases. Here the predictions were too low: \dgHaikuSUMBothPredA{}, \dgHaikuSUMBothPredB{} and \dgHaikuSUMBothPredC{}.
 
@@ -259,5 +263,4 @@ We found two causes, which together do not explain the whole difference.
 First, we had measured the reading success on only 5 runs, and runs differ widely. After 16 or more compactions, Haiku reads between \readLowRun{} and \readHighRun{} of the values correctly, depending on the run. We measured 5 more runs afterwards; the success for two values after 24 compactions is then \rBaseAll{} instead of \rBaseLate{}.
 Second, recent values are read more reliably than old ones (\readYoung{} up to age 3 and \readOld{} from age 9), and complete runs ask for recent values more often than the earlier experiment did.
 
-For Sonnet with \harness{Sum}, the summary held almost every value that was needed (\dgSonnetSUMHeldObsA{}, \dgSonnetSUMHeldObsB{} and \dgSonnetSUMHeldObsC{} in the three periods). Its errors were misread values in dense summaries, and refusals.
-In \cref{eq:budget} the largest term was therefore the reading error $\rho_{\mathrm{ctx}}$ and not the loss of facts. Counting the facts in a summary would not have revealed this.
+For Sonnet with \harness{Sum}, the summary held almost every value that was needed (\dgSonnetSUMHeldObsA{}, \dgSonnetSUMHeldObsB{} and \dgSonnetSUMHeldObsC{} in the three periods). Of its 22 wrong steps, 11 followed a refusal, 9 concerned a value that the summary held (in 7 of them Sonnet answered ``unknown''), and 2 concerned a value that was missing. The loss of facts was therefore the smallest cause. The largest cause, refusals, is not part of our theory.
