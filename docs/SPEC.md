@@ -198,6 +198,6 @@ Numbers and conditions are in the section "Tests on Claude models" of the paper.
 | T2 | supported for Haiku 5.5: with an index 0.8 to 0.9 from 8 to 32 compactions, while the summary alone falls to 0.46 |
 | T3 | supported in direction for Haiku 5.5, not for Opus 5.6 (Sonnet 5.6: too few questions); the decay by index depends on the reply format, and text search declines a little because the tool shows at most 20 lines |
 | T4 | not decided: a store and a stronger model both help clearly, and there are too few runs to compare the two |
-| T5 | holds from 2 compactions on; fails for a single large compaction, which was worst |
-| T6 | zero for Sonnet 5.6 and Opus 5.6; for Haiku 5.5 most compactions lose nothing and a few lose many facts (mean 14 points in 28 compactions) |
+| T5 | holds from 2 compactions on for the same text; fails for a single large compaction, which was worst |
+| T6 | zero for Sonnet 5.6 and Opus 5.6; for Haiku 5.5 most compactions lose nothing and a few lose many facts (mean 14 points in 28 compactions). A full summary of Haiku 5.5 loses 41 percent of its facts in 28 compactions without new facts |
 | T7 | the retention part carried over to new runs; the time of the first failure was predicted too early |
