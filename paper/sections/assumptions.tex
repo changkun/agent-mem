@@ -66,7 +66,7 @@ S\;\ge\;A+q(1-\beta)(1-A)\;\ge\;q(1-\beta).
 \end{equation}
 If the share is at least $\beta$ and lookups succeed with probability at most $q$, then $S\le A+q(1-\beta)(1-A)$.
 \end{theorem}
-\Cref{thm:floor} is the special case $A=r^k$ and $\beta=x/(a+x)$. The lower limit does not need a constant retention rate, independent facts, or a summary that is read correctly.
+\Cref{thm:floor} is the special case $A=r^k$ and $\beta=x/(a+x)$. The lower limit does not need a constant retention rate, independent facts, or a summary that is read correctly. It is only a bound: without these assumptions the success can move above it and does not have to settle at one level.
 
 \begin{theorem}[Any compactor \Lid{W2}]\label{thm:weakcap}
 Let $p_i$ be the probability, given everything that the compactor knows, that fact $i$ is needed next, and let the summary hold at most $C$ facts. For any compactor the needed fact is in the summary with probability at most the sum of the $C$ largest $p_i$. If $p_i\le c$ for all $i$, this is at most $C\,c$. If the demand spreads over more and more facts ($c\to0$), it tends to $0$.
@@ -100,6 +100,7 @@ If errors can be repaired, the horizon is the wrong measure. The expected share 
 The weaker version has two parameters, $q$ and $\beta$. We estimated both from the runs of Haiku with other logs, took $A$ from the harness \harness{Sum} on the same questions, and predicted the harnesses with a store.
 The predictions differ from the observed shares by at most \asErr{} percentage points over all checkpoints. After 32 compactions the prediction is \asPredIdx{} for \harness{Idx} (observed \asObsIdx{}) and \asPredGrep{} for \harness{Grep} (observed \asObsGrep{}). The estimates are $\beta=\asBeta{}$, $q=\asQIdx{}$ for \harness{Idx} and $q=\asQGrep{}$ for \harness{Grep}, from \asGaps{} gaps.
 Each value rests on 80 questions from 10 runs, and the analysis was done after we had seen the data.
+The formula describes the result and not the order of the steps. With a store, Haiku used a tool for \tuIdx{} (\harness{Idx}) and \tuGrep{} (\harness{Grep}) of the \tuAll{} questions after 32 compactions, also when the summary already held the value.
 
 \Cref{thm:weakrun} explains an error of the original theory. The product formula predicts that \asProdSum{}, \asProdFull{}, \asProdGrep{} and \asProdIdx{} of the complete Haiku runs have no error in the first 8 steps (\harness{Sum}, \harness{Full}, \harness{Grep}, \harness{Idx}), if it uses the observed success rate of every step. We observed \asSurvSum{}, \asSurvFull{}, \asSurvGrep{} and \asSurvIdx{}. Errors are concentrated in some runs, so more runs than predicted have no error.
 

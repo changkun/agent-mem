@@ -16,7 +16,7 @@ We say that a summary \emph{holds} a fact if the value appears in its text.
 \item \harness{Bidx} has a single note of at most 1500 characters. The model decides how much of it to use for facts and how much for pointers to files.
 \item \harness{Rebuild} writes one summary from the complete raw log when the question is asked.
 \end{itemize}
-The harnesses with a store allow 4 lookups per question (6 per step in the complete runs of \cref{sec:e2e}, where each step needs two values).
+The harnesses with a store allow 4 lookups per question (6 per step in the complete runs of \cref{sec:e2e}, where each step needs two values). They receive one question per call, and the harnesses without a store receive all questions of a checkpoint in one call. We did not test whether this affects the result.
 
 \paragraph{Models.} We ran Haiku 5.5 (\nHaikuSeeds{} independent runs), Sonnet 5.6 (\nSonnetSeeds{} runs) and Opus 5.6 (\nOpusSeeds{} runs). Unless stated otherwise, the reasoning effort is low. \Cref{sec:effort} repeats the main experiment at higher effort. Intervals are 95\% bootstrap intervals over runs.
 Some experiments use fewer runs: compactions without new facts 6, 3 and 2 (Haiku, Sonnet, Opus), different numbers of compactions 6 and 3, full log 4, 4 and 3, choice of files 3, 1 and 1 logs, and complete runs 20, 5 and 4 per harness.

@@ -48,7 +48,7 @@ Outcomes are in `exp/results/` and in the paper, misses included.
 
 1. **Capacity scales with the budget.** Sonnet, 600 characters: predicted 61, observed 65. Opus, 600: predicted at least 80, observed 80.
    Haiku, 600: predicted 28, observed 36. Haiku, 3000: predicted 139, observed at least 184.
-   Close for Sonnet and Opus, about 30% too low for Haiku at both limits.
+   Close for Sonnet and Opus, about 25% too low for Haiku at both limits.
 2. **The model shortens an over-long summary instead of the harness deleting its end** (called "return instead of cut" above).
    The prediction was wrong. Haiku lost 5.9% of its older facts per compaction when it shortened the text, and 3.9% when the harness deleted the end.
    After 12 compactions the summary held 0.98 (shortened) and 0.77 (deleted) of the facts, after 32 compactions 0.35 and 0.53.

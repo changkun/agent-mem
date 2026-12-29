@@ -294,6 +294,9 @@ out["budgetRows"] = "\n".join(tb)
 for k, t in (("IDX1500-SUM3000", "Idx"), ("GREP1500-SUM3000", "Grep"), ("GREP-FULL", "GrepFull"), ("IDX-FULL", "IdxFull"), ("w200 IDX-SUM", "WordsIdx"), ("w200 GREP-SUM", "WordsGrep")):
     v = rb["paired"][k]
     out[f"bp{t}A"], out[f"bp{t}B"], out[f"bp{t}Ci"] = f2(v["a"]), f2(v["b"]), f"${v['ci'][0]:.2f}$ to ${v['ci'][1]:.2f}$"
+for a in ("IDX", "GREP"):
+    t_ = [r for r in F.load(f"probe_{H}_c1500*.jsonl") if r["arm"] == a and r["K"] == 32]
+    out[f"tu{a.title()}"], out["tuAll"] = str(sum(len(r["trace"] or []) > 0 for r in t_)), str(len(t_))
 L = rb["length"]
 out["blIndex"], out["blHaikuWords"], out["blSonnetWords"], out["blOpusWords"] = (str(round(x, -2)) for x in (L["Haiku c1500"]["index"], L["Haiku w200"]["summary"], L["Sonnet w200"]["summary"], L["Opus w200"]["summary"]))
 for k, v in rb["hazard"].items():
