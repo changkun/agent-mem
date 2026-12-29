@@ -39,7 +39,7 @@ def accuracy():
     for name, m in M.items():
         for b in ("c600", "c1500*", "c3000", "w200"):
             R = F.load(f"probe_{m}_{b}.jsonl")
-            for arm in ("SUM",) if b == "c3000" else sorted({r["arm"] for r in R}):       # the other harnesses at 3000 characters: long.py
+            for arm in ("SUM",) if b == "c3000" and R else sorted({r["arm"] for r in R}):       # the other harnesses at 3000 characters: long.py
                 out[f"{name} {b.strip('*')} {arm}"] = {K: dict(mean=round(float(np.mean(v)), 3), runs=len(v), ci=ci(v)) for K in (8, 16, 32) if (v := per_run(R, arm, K))}
     return out
 
