@@ -24,6 +24,15 @@ Outcomes are in `exp/results/` and in the paper, misses included.
    - *Choice from an index of 128 files* (Opus): at least as good as Sonnet (0.79), with no gain from copying the index line first.
    - *Complete runs* (Opus, SUM and GREP): curves in `pred/claude-opus-5-6.json`, committed before those runs start.
 
+5. **Reasoning effort** (all earlier runs used `low`). Written before the runs were started. Same seeds as the low-effort runs.
+   - Haiku, summary alone, 1500 characters: with `high` effort the share of facts held after 32 compactions is at least 10 points higher
+     than with `low`, and values in the summary are read correctly in at least 90% of the cases after 32 compactions. `medium` lies between.
+   - Haiku: the order of the harnesses does not change. With `high` effort, IDX and GREP still answer more questions than SUM after 32 compactions.
+   - Haiku, choice from an index of 128 files, reply with the file name only: at least 0.50 with `high` effort (0.06 with `low`),
+     and copying the index line first then adds less than 0.10. The index is the same at both levels.
+   - Sonnet, summary alone: with `high` effort the share of facts held after 16 compactions is not lower than with `low`,
+     and refusals are not rarer, because the summaries are at least as dense.
+
 ## Change log
 
 - `pred/claude-haiku-5-5.json` was recomputed while the end-to-end runs were still in progress and before any of them

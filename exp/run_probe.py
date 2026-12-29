@@ -124,7 +124,7 @@ async def main():
     seeds = range(int(lo), int(hi or lo) + 1)
     llm = LLM(a.concurrency, a.max_usd)
     res = await asyncio.gather(*[chain(llm, a.model, s, H.Budget(a.budget, a.unit, a.over), a.arms.split(","), a.kmax, a.n_batch, a.n_tool, a.effort) for s in seeds])
-    stem = f"{a.model}_{H.Budget(a.budget, a.unit, a.over).name}{a.suffix}"
+    stem = f"{a.model}{'' if a.effort == 'low' else '_' + a.effort}_{H.Budget(a.budget, a.unit, a.over).name}{a.suffix}"
     rows = [r for x in res for r in x[0]]
     rows.sort(key=lambda r: (r["seed"], r["K"], r["arm"], r["svc"], r["attr"]))
     st = sorted((r for x in res for r in x[1]), key=lambda r: (r["seed"], r["K"], "rebuild" in r))

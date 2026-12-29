@@ -99,7 +99,7 @@ async def routing(llm, a, seed):
     N, sizes = a.nmax, [n for n in (4, 8, 16, 32, 64, 128) if n <= a.nmax]
     w = World(seed, N); w.seed = seed
     fn = [w.fname(j + 1) for j in range(N)]
-    rs = await asyncio.gather(*[llm(a.model, H.SYS_COMPACT, H.p_annot(w.segments[j], fn[j]), a.effort) for j in range(N)])
+    rs = await asyncio.gather(*[llm(a.model, H.SYS_COMPACT, H.p_annot(w.segments[j], fn[j]), "low") for j in range(N)])      # same index at every effort level
     ann = [H.cut(H.tag(r["text"], "annotation"), 30).replace("\n", " ") for r in rs]
     truth = w.truth(N)
     rng = random.Random(seed)
