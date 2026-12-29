@@ -40,4 +40,4 @@ cd paper && latexmk -pdf main.tex
 ```
 
 The raw answers of the models are in `exp/data/`. The analysis scripts work on these files without new calls,
-except `losses.py`, `loss_stages.py` and `regrade.py`, which need the local call cache (their results are stored in `exp/results/` and `exp/data/`).
+except `losses.py`, `loss_stages.py`, `effort.py` and `regrade.py`, which need the local call cache (their results are stored in `exp/results/` and `exp/data/`).

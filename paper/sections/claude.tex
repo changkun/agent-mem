@@ -188,7 +188,25 @@ model & effort & $K=16$ & $K=32$ & correctly & \harness{Sum} & \harness{Idx} & \
 \end{tabular}
 \caption{Results by reasoning effort. ``Facts held'' is the share of current facts whose value is in the summary. ``Read correctly'' is the share of correct answers among questions whose value is in the summary, at $K=32$. ``Right file of 128'' is the first choice from the index if the model replies with the file name only. A dash means that this combination was not run or has no data.}\label{tab:effort}
 \end{table}
-The runs at higher effort are still in progress. This section will be completed when they are finished.
+We repeated the main experiment with the same logs at higher reasoning effort (\cref{fig:effort,tab:effort}).
+
+\paragraph{With more effort Haiku holds more facts.} At high effort all five runs held every fact after 16 compactions. At low effort the share was \efHaikuLowHeldMid{}. After 32 compactions the shares were \efHaikuHighHeld{} (high), \efHaikuMediumHeld{} (medium) and \efHaikuLowHeld{} (low). In the terms of the theory, more effort raises the capacity $c_\sigma$. It does not remove the limit.
+The price is more output: Haiku writes \efHaikuLowTok{} thousand tokens per compaction at low, \efHaikuMediumTok{} at medium and \efHaikuHighTok{} at high effort.
+
+\paragraph{The cause of the losses changes.} At low effort, \efHaikuLowOver{} of Haiku's summaries were longer than the limit, and the harness deleted \efHaikuLowByHarness{} facts, while the model left out \efHaikuLowByModel{}. At high effort only \efHaikuHighOver{} were too long, the harness deleted \efHaikuHighByHarness{} facts, and the model left out \efHaikuHighByModel{}.
+Many of these losses happen in one compaction. The largest single loss was \efHaikuMediumWorst{} facts at medium and \efHaikuHighWorst{} at high effort. In the three large losses that we read, Haiku kept the settings of the current segment in readable form and dropped all or much of the dense older part. One summary says ``Earlier unlabeled service:code list omitted for length'', although it used only 622 of the 1500 characters.
+
+\paragraph{With a summary alone, more effort delays the decline but does not prevent it.} At high effort Haiku answered all questions correctly after 16 compactions. After 32 compactions it answered \efHaikuHighSum{} correctly, about as many as at low effort (\efHaikuLowSum{}), although the summary held more of the facts.
+The reason is the notation. To fit more values, Haiku replaces names by codes of one or two letters, and a later call often cannot decode them. If the value was in the summary, the answer was correct in \efHaikuHighRead{} of the cases at high and in \efHaikuLowRead{} at low effort.
+
+\paragraph{A store helps at every effort level.} After 32 compactions at high effort, Haiku answered \efHaikuHighIdx{} correctly with \harness{Idx} and \efHaikuHighGrep{} with \harness{Grep}, compared with \efHaikuHighSum{} from the summary alone. At this point the harness makes a larger difference than the effort level.
+
+\paragraph{File choice improves only when the model reasons before it answers.} With 128 files and the file name only, Haiku was right in \efHaikuLowRoute{} of the cases at low, \efHaikuMediumRoute{} at medium, \efHaikuHighRoute{} at high and \efHaikuXhighRoute{} at xhigh effort. Up to high effort it usually names a file at once. It reasoned first in \erLowLong{}, \erMediumLong{}, \erHighLong{} and \erXhighLong{} of \erAll{} questions. When it reasoned first at xhigh effort, it was right in \erXhighRight{} of \erXhighLong{} cases. When it answered at once, at most two answers were right at any level.
+Asking for a copy of the index line gives about the same success at low effort (\efHaikuLowRouteQuote{}) with about the same number of output tokens (median \erTokQuote{} against \erTokXhigh{}). A change of the reply format in the harness can thus replace a higher effort level.
+
+\paragraph{Sonnet loses almost nothing at higher effort, but the refusals remain.} Sonnet held all facts through 24 compactions at high and through 32 at xhigh effort. At compaction 32 the provider still refused two of three runs at high effort and one of three at xhigh. For a second run at xhigh it refused the questions. The one run that finished at high effort held \efSonnetHighHeld{} of the facts but answered only \efSonnetHighSum{} correctly.
+
+These results rest on 5 runs of Haiku and 3 of Sonnet. The compaction runs of Haiku at xhigh effort were not finished when this version was built. We did not run Opus at higher effort, because it already held nearly all facts at low effort.
 
 \subsection{Which retention model fits the data}\label{sec:ladder}
 \begin{figure}[tbp]\centering

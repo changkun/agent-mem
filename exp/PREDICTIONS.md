@@ -64,6 +64,14 @@ Outcomes are in `exp/results/` and in the paper, misses included.
    - Haiku, choice from an index of 128 files: both parts were wrong. With the file name only, 0.13 were right at `high` effort (0.06 at `low`).
      Copying the index line first raised this to 0.67 (0.66 at `low`). Haiku rarely reasons on this question, also at `high`
      (median output 8 tokens at both levels).
+   - Haiku, facts held after 32 compactions: right. 0.71 at `high`, 0.63 at `medium`, 0.51 at `low`.
+   - Haiku, values in the summary read correctly after 32 compactions: wrong. 0.54 at `high`, predicted at least 0.90.
+     The summaries hold more values, but in a notation that a later call often cannot decode.
+   - Haiku, order of the harnesses: right. After 32 compactions at `high`: IDX 0.95, GREP 0.95, SUM 0.36.
+   - Sonnet, facts held after 16 compactions: right. 1.00 at `high`, 0.90 at `low`. Refusals not rarer at `high`: right (2 of 3 runs at both levels).
+6. **Effort `xhigh`.**
+   - Sonnet after 16 compactions: right. 1.00 at `high` and `xhigh`. Haiku: runs not finished yet.
+   - Not predicted: with the file name only, Haiku was right in 0.63 of the cases at `xhigh` (0.13 at `high`), because it reasons before it answers.
 
 ## Errors found after the results were known
 

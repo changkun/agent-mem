@@ -271,6 +271,19 @@ for m, seeds in ((H, range(5)), (SO, range(3))):
         rq = F.load(f"routing_{m}_quote.jsonl" if e == "low" else f"routing_{m}_{e}_quote.jsonl")
         out[f"ef{z}RouteQuote"] = cell([r["idx_ok"] for r in rq if r["n"] == 128])
 out["effortRows"] = "\n".join(rows)
+for e in ("low", "medium", "high", "xhigh"):
+    rt = F.load(f"routing_{H}_name.jsonl" if e == "low" else f"routing_{H}_{e}_name.jsonl")
+    out[f"efHaiku{e.title()}Route"] = f2(np.mean([r["idx_ok"] for r in rt if r["n"] == 128]))
+eff = json.loads((HERE / "results" / "effort.json").read_text())
+for k, v in eff.items():
+    m, e = k.rsplit("_", 1); z = SHORT[m] + e.title()
+    out[f"ef{z}Over"], out[f"ef{z}Tok"] = f"{100 * v['over']:.0f}\\%", f"{v['out_mean'] / 1000:.1f}"
+    out[f"ef{z}ByModel"], out[f"ef{z}ByHarness"], out[f"ef{z}Worst"] = str(v["by_model"]), str(v["by_harness"]), str(v["worst"][0][0])
+rt = json.loads((HERE / "results" / "routing_tokens.json").read_text())
+for e in ("low", "medium", "high", "xhigh"):
+    v = rt[f"name_{e}"]
+    out[f"er{e.title()}Long"], out[f"er{e.title()}Right"], out[f"er{e.title()}ShortRight"], out[f"er{e.title()}Short"] = str(v["n_long"]), str(v["right_long"]), str(v["right_short"]), str(v["n_short"])
+out["erTokXhigh"], out["erTokQuote"], out["erAll"] = f"{rt['name_xhigh']['median_tokens']:.0f}", f"{rt['quote_low']['median_tokens']:.0f}", str(rt["name_low"]["n"])
 ee = []
 for m in (H, SO, OP):
     f = HERE / "results" / f"e2e_{m}.json"
