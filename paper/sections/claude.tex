@@ -4,7 +4,7 @@
 \paragraph{Task.} The agent works through a synthetic operations log. The log is divided into segments of about 1000 tokens, and the context is compacted after each segment.
 A segment assigns 8 new values to settings of 2 services, for example ``\texttt{fraud-worker-ap: ttl\_seconds is now 32066}'', and contains 16 unrelated lines.
 Service names are easy to confuse. A quarter of the values are recorded in other words: the line describes the setting instead of naming it (``pool size'' for \texttt{pool\_size}), or it replaces the service name by a pronoun. Later segments change some values.
-A fact is the current value of one setting. After $K$ compactions we ask the agent for facts of every age. After 32 compactions there are about 190 facts.
+A fact is the current value of one setting. We call these facts \emph{live}, and $N$ is their number; a value that was replaced later no longer counts. $K$ is the number of compactions so far. At fixed values of $K$, called \emph{checkpoints}, we ask the agent for facts of every age. After 32 compactions $N$ is about 190.
 We say that a summary \emph{holds} a fact if the value appears in its text.
 
 \paragraph{Harnesses.} We compare six harnesses.
@@ -35,7 +35,7 @@ The number of facts that a summary can hold is proportional to its length limit.
 Haiku forgets older facts half as fast if the model shortens an over-long summary itself, instead of the harness deleting the end of it. &
 The loss of older facts per compaction rose from \rHaikuLossRate{} to \rAskLossRate{}. (\Cref{sec:loss}) & wrong \\
 \addlinespace
-The same rule does not increase the share of facts that Sonnet holds after 32 compactions. &
+If Sonnet shortens an over-long summary itself, it does not hold more facts after 32 compactions than if the harness deletes the end. &
 Sonnet lost no fact with this rule, compared with \sCutLossRate{} per compaction. (\Cref{sec:loss}) & wrong \\
 \addlinespace
 Sonnet and Opus lose at most 5 percentage points in 28 compactions without new facts. &
@@ -163,7 +163,7 @@ This experiment measures the lookup without the summary (\cref{fig:routing}). It
 
 \paragraph{Choosing from an index got harder with more files for Haiku, probably for Sonnet, and not for Opus.} The index has one line per file, and the model names the file to open.
 If Haiku replies with the file name only, it is right in \rHaikuNameFirst{} of the cases with 4 files and in \rHaikuNameLast{} with 128 files. If it first copies the index line that matches the question, it is right in \rHaikuQuoteLast{} of the cases with 128 files.
-The index, the model and the reasoning effort are the same in both cases. For Sonnet the format makes no difference: it is right in \rSonnetNameFirst{} of the cases with 4 files and in \rSonnetNameLast{} with 128, with and without the copy. Opus chose the right file for all questions, with up to 128 files and in both formats.
+The index, the model and the reasoning effort are the same in both cases. For Sonnet it makes no difference whether it copies the line first: it is right in \rSonnetNameFirst{} of the cases with 4 files and in \rSonnetNameLast{} with 128, in both cases. Opus chose the right file for all questions, with up to 128 files and in both formats.
 
 \paragraph{Text search depends on the names and declines little with more files.} With 4 files, the first search succeeds in \rHaikuGrepFirst{} of the cases for Haiku, \rSonnetGrepFirst{} for Sonnet and \rOpusGrepFirst{} for Opus. With 128 files it succeeds in \rHaikuGrepLast{}, \rSonnetGrepLast{} and \rOpusGrepLast{}.
 Almost all failures with 4 files concern facts that the log records in other words. For facts recorded with the exact service name and the exact setting name, the first search of Haiku succeeds in \grepNamedFirst{} of the cases with 4 files and in \grepNamedLast{} with 128.
@@ -204,9 +204,11 @@ The runs at higher effort are still in progress. This section will be completed 
 \end{tabular}
 \caption{Prediction error (log loss, lower is better) of each retention model on a run that was not used for fitting. The models predict whether a live fact is in the 1500-character summary, at 14 checkpoints per run. M0 to M3 extend the geometric law, and M4 to M8 start from a limited capacity. The rows ``constant'' and ``reference'' are computed on all runs.}\label{tab:ladder}
 \end{table}
-We searched for a retention model by hill climbing. We started from the geometric law $r^k$, looked for its largest error, added one mechanism that could correct it, and repeated this (\cref{tab:ladder}). A second series starts from a limited capacity (M4).
+A retention model gives the probability that the summary still holds a fact. We improved it by hill climbing: we took a model, looked for its largest error, added one mechanism that could correct it, and repeated this (\cref{tab:ladder}).
+M0 is the geometric law $r^k$. M1 adds a write loss: a new fact can be missing from the first summary. M2 adds a protected class, a fixed share of facts that is never lost. In M3 the retention differs between facts and follows a Beta distribution.
+M4 starts again from a fixed capacity $C$ (the $c_\sigma$ of the theory): every fact is held with probability $\min(1,C/N)$, whatever its age. In M5, facts above the capacity are dropped at random at each compaction. M6 adds a carry loss: each rewrite also loses a fixed share of the facts. In M7, new and older facts are dropped with different probabilities. In M8 the capacity also grows with $N$, because the notation gets denser.
 
-For Haiku the best model is M8. In this model the summary has a limited capacity that grows as the notation gets denser, facts above the capacity are dropped at random, new facts more often than older ones, and every rewrite loses a small share of the facts. The preference against new facts agrees with the data: the harness deletes the end of an over-long text, and the model often writes new facts there.
+For Haiku the best model is M8. In the fitted model new facts are dropped more often than older ones. This agrees with the data: the harness deletes the end of an over-long text, and the model often writes new facts there.
 A limited capacity alone (M4, M5) predicts worse than the geometric law. It becomes competitive only when every rewrite also loses a small share of the facts (M6). The simple law $\min(1,c_\sigma/N)$ thus describes the trend of \cref{fig:scaling}, but for Haiku it is wrong by up to 19 percentage points.
 
 The improvement is modest. The log loss is \ladderHaikuNull{} if every fact gets the same probability, \ladderHaikuGeom{} for the geometric law and \ladderHaikuBest{} for M8.
@@ -218,7 +220,7 @@ The differences between runs now limit the precision of the theory more than the
 \subsection{Predicting complete runs}\label{sec:e2e}
 \begin{figure}[t]\centering
 \includegraphics[width=\textwidth]{figures/claude_e2e}
-\caption{Share of runs that have made no error so far. Black: observed, with a 95\% band. Coloured lines: predictions that were committed before the results and use only the earlier experiments.}\label{fig:e2e}
+\caption{Share of runs that have made no error so far. Black: observed, with a 95\% band. Blue: the theory with retention model M8 (``capacity theory''). Orange: the same prediction with the geometric law $r^k$. Green: one success probability for every access. \harness{Full} has no summary, so the orange line would equal the blue one. All predictions use only the earlier experiments.}\label{fig:e2e}
 \end{figure}
 The last experiment tests the theory on new runs of 24 steps. In each step a new segment arrives, the memory is compacted, and the agent must report two earlier values. The harness adds the two values and writes the sum into the next segment, where a later step may ask for it. An error can therefore cause later errors.
 
@@ -235,7 +237,7 @@ model & harness (runs) & observed & predicted & observed & predicted & theory & 
 \eeRows
 \bottomrule
 \end{tabular}
-\caption{Runs of 24 steps: observed results and predictions. ``Median first failure'' is the median over runs of the first wrong step; 25 means that the run had no wrong step. Log loss measures the error of the predicted success probability per step (lower is better). ``Best simple'' is the better of the two simpler predictors, chosen after we saw the results.}\label{tab:e2e}
+\caption{Runs of 24 steps: observed results and predictions. ``Median first failure'' is the median over runs of the first wrong step; 25 means that the run had no wrong step. Log loss measures the error of the predicted success probability per step (lower is better). ``Best simple'' is the better of the two simpler predictors, chosen after we saw the results. For \harness{Full} it is the constant probability.}\label{tab:e2e}
 \end{table}
 
 \paragraph{The theory predicted which harness is better, but so did the simple predictors.} For Haiku and Sonnet it predicted a higher share of correct steps with \harness{Grep} than with \harness{Sum}, and this is what we observed.

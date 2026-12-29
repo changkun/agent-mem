@@ -5,13 +5,13 @@
 \toprule
 claim & verdict & holds if & fails if \\
 \midrule
-C1 forgetting & conditional & there is no store and $N>c_\sigma$ & $N\le c_\sigma$, or a store with good lookup. The main driver is the amount of information, not the number of compactions. \\
+C1 forgetting & conditional & there is no store and $N>c_\sigma$ & $N\le c_\sigma$, or a store with good lookup. The loss depends mainly on the amount of information and less on the number of compactions. \\
 C2 lookup decay & conditional & the agent selects from a flat, bounded or hierarchical index or by vector similarity, or keys collide; slow for a tree over topics & search with a distinct key that the agent knows; Opus also made no error with a flat index of 128 files \\
 C3 acceleration & mostly false & lookup success falls with $n$, or steps reuse on average more than about one earlier result without checks (simulation, \cref{sec:sim}) & otherwise the failure rate rises at first and then levels off (\cref{thm:lag}); if facts from the whole history are needed, this can take longer than the run \\
 C4 finite limit & true, but for another reason & there is any constant failure rate, with or without memory loss & the harness has no hard stop, every fact stays reachable with a success per try that does not fall, and errors are all detected and retried without a cap, or are outvoted \\
 \bottomrule
 \end{tabularx}
-\caption{What remains of the conjecture.}\label{tab:verdict}
+\caption{Verdict on each claim, with the conditions under which it holds and fails.}\label{tab:verdict}
 \end{table}
 
 \paragraph{A corrected statement.}

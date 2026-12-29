@@ -18,7 +18,7 @@ Verification acts on the whole step: with $d$ facts per step, baseline rate $\va
 term & harness controls & model contributes & task sets \\
 \midrule
 $p_k$ & $\sigma$, format of the summary, what counts as worth keeping & density of the summary (facts per token) & live facts $N$, lag \\
-$\beta$ & prompt that says what the store holds; explicit list of what was dropped & calibration & cost of a gap \\
+$\beta$ & prompt that says what the store holds; explicit list of what was dropped & whether the model knows that it does not know a value & how easy it is to see that a value is missing \\
 $q_m(n)$ & index type, annotation content, tool, reply format, tries $m$ & query formulation, reading the index & how distinct names are \\
 $x_k$ & marking replaced values; rebuild from the log & copying errors, conflict handling & update rate \\
 $\rho_{\mathrm{ctx}}$ & trigger $\theta$, tokens per lookup & context rot & tokens per step \\
@@ -29,10 +29,10 @@ $v$ & tests, checks against the source & self-check & whether results can be che
 \end{table}
 
 \subsection{Order of decisions}
-The order follows from the size of the terms in our models and data. Points 8 to 10 follow from the theory or the simulation. We did not test them on Claude models.
+The list follows the path of a fact: summary, store, result. It is not sorted by measured effect. In the simulation, verification (point 11) had the largest effect of all single changes (\cref{sec:sim}), but it needs a check that the task allows. Points 7 to 9 and 11 to 13 follow from the theory or the simulation, and we did not test them on Claude models. Point 10 rests on a pilot with Haiku 5.5.
 \begin{enumerate}
 \item \textbf{Compare the number of needed facts with the capacity of the summary.} Let $N$ be the number of facts that are still valid and may be needed, and $c_\sigma$ the number of facts that the summary can hold.
-If $N<c_\sigma$, one compaction costs little (\rIdleRate{} of the facts for Haiku 5.5). Over hundreds of compactions this adds up, and a store is still needed. If $N>c_\sigma$, no compaction prompt can keep all facts (\cref{thm:fano}), and the result depends on the store.
+If $N<c_\sigma$, a compaction usually loses nothing. For Haiku 5.5, a single compaction sometimes removed many facts even then (\cref{sec:cadence}), so long runs still need a store. If $N>c_\sigma$, no compaction prompt can keep all facts (\cref{thm:fano}), and the result depends on the store.
 \item \textbf{If $N>c_\sigma$, improve the lookups first, and avoid wrong values in the summary.} The access success for old facts is the floor $\tilde q=q\,a/(a+x)$ (\cref{thm:floor}). It depends on the lookup success and on how often a lost fact leaves a wrong value behind. It does not depend on how fast the summary drops facts. If most needed facts are recent, the retention $r$ still matters (\cref{thm:lag}).
 \item \textbf{Choose the type of index by the names in the data.} If facts have distinct names that the agent knows, use text search. It gets worse with the size of the store only if its output is cut off, so show the newest matches first or ask for narrow patterns. If names vary or repeat, use one descriptive line per file, and make sure that the model uses it reliably (point 6). If there are too many files for a flat index, group the files by \emph{topic}. Grouping by time does not help the search.
 \item \textbf{Leave free space in the summary.} Near the length limit, the models shorten names and invent codes. The values then remain in the summary, but the agent cannot assign them, and the provider may refuse the request (\cref{sec:capacity}). Set the limit so that $N$ stays clearly below $c_\sigma$, or move facts to files before the notation becomes dense.
@@ -59,16 +59,16 @@ failures start after a certain amount of information, not after a certain number
 needed value is in the store, no lookup, agent gave a value & gap not noticed, $\beta$ & list what was dropped; instruct to check \\
 needed value is in the store, no lookup, agent answered ``unknown'' & gap noticed, tool not used & let the harness start the lookup \\
 value is in the summary but the agent answers ``unknown'' & lost or shortened name & larger $\sigma$, fixed key format \\
-lookup opened a wrong file & index confusion, $q(n)$ & quote first, names in annotations, topic levels \\
+lookup opened a wrong file & index confusion, $q(n)$ & copy the index line first, put names into the file descriptions, group files by topic \\
 lookup found an older value & stale match, $s$ & separate state file, mark replaced values \\
 failure rate keeps rising with constant lookup quality & inherited errors, $\rho>1$ & verify before writing \\
 several compactions per step & lookups fill the context & smaller lookup results, larger $W$ \\
 \bottomrule
 \end{tabularx}
-\caption{What a log can tell about the limiting term.}\label{tab:diagnosis}
+\caption{Patterns in the log of a failed run, their likely cause, and the change that addresses it. Symbols as in \cref{eq:budget} and \cref{thm:contam}.}\label{tab:diagnosis}
 \end{table}
 
 \subsection{What a harness cannot fix}
-It cannot remove the baseline failure rate $\varepsilon$ without verification, and it cannot verify what has no check.
-It cannot raise the number of facts per summary token beyond the information bound.
-It cannot make a lookup succeed if the agent does not know what to look for.
+A harness cannot remove the baseline failure rate $\varepsilon$ without verification, and some results have no test or source to verify them against.
+No harness can raise the number of facts per summary token beyond the bound of \cref{thm:fano}.
+No index or search tool helps if the agent does not know what to look for.
