@@ -2,7 +2,7 @@
 
 cadence  same 32 segments, same summary budget, compaction every c segments.
          Separates "number of compactions" from "amount of information".
-idle     facts only in the first 4 segments, then segments without any fact.
+idle     facts only in the first --fill segments, then 28 segments without any fact.
          Measures loss from re-summarising alone, without new information.
 routing  one lookup against a store of n files, by index line or by search pattern.
 base     two values that are both in the summary: error that is not memory loss.
@@ -57,11 +57,12 @@ async def cadence(llm, a, seed):
 
 
 async def idle(llm, a, seed):
-    w = World(seed, 4); w.seed = seed
+    F0 = a.fill                                  # segments with facts; 28 segments without any fact follow
+    w = World(seed, F0); w.seed = seed
     rng = random.Random(seed + 777)
-    blank = World(seed, 4)
+    blank = World(seed, F0)
     quiet = []
-    for j in range(5, 33):
+    for j in range(F0 + 1, F0 + 29):
         svcs = [rng.choice(blank.used), rng.choice(blank.used)]
         t, lines = 9 * 3600 + j * 60, []
         for _ in range(24):
@@ -69,8 +70,11 @@ async def idle(llm, a, seed):
             lines.append(blank._fill(svcs).replace("{t}", f"{t // 3600:02d}:{t // 60 % 60:02d}:{t % 60:02d}"))
         quiet.append(f"=== {w.fname(j)} ===\n" + "\n".join(lines))
     hist = await recursive(llm, a, w.segments + quiet, str(seed))
-    return sum(await asyncio.gather(*[ask(llm, a, hist[K - 1], "memory", w, 4, dict(exp="idle", model=a.model, seed=seed, K=K, words=H.Budget(a.budget).name))
-                                      for K in (4, 6, 8, 12, 16, 24, 32)]), [])
+    truth = w.truth(F0)
+    a.states += [dict(model=a.model, seed=seed, fill=F0, K=K, chars=len(hist[K - 1]), n_live=len(truth), summary=hist[K - 1],
+                      held=[H.holds(hist[K - 1], truth[k]["value"]) for k in sorted(truth)]) for K in range(F0, F0 + 29)]
+    return sum(await asyncio.gather(*[ask(llm, a, hist[K - 1], "memory", w, F0, dict(exp="idle", model=a.model, seed=seed, K=K, fill=F0, words=H.Budget(a.budget).name))
+                                      for K in [F0 + d for d in a.checks]]), [])
 
 
 P_ROUTE = """<file_index>
@@ -161,6 +165,8 @@ async def main():
     ap.add_argument("--model", required=True)
     ap.add_argument("--seeds", default="0-3")
     ap.add_argument("--budget", type=int, default=1500)
+    ap.add_argument("--fill", type=int, default=4)
+    ap.add_argument("--checks", type=lambda s: [int(x) for x in s.split(",")], default=[0, 2, 4, 8, 12, 20, 28])
     ap.add_argument("--n-batch", type=int, default=40)
     ap.add_argument("--nmax", type=int, default=128)
     ap.add_argument("--fills", type=lambda s: [int(x) for x in s.split(",")], default=[16, 64, 256])
@@ -170,11 +176,15 @@ async def main():
     ap.add_argument("--max-usd", type=float, default=3.0)
     ap.add_argument("--suffix", default="")
     a = ap.parse_args()
+    a.states = []
     lo, _, hi = a.seeds.partition("-")
     llm = LLM(a.concurrency, a.max_usd)
     res = await asyncio.gather(*[globals()[a.exp](llm, a, s) for s in range(int(lo), int(hi or lo) + 1)])
     rows = [r for x in res for r in x]
     (OUT / f"{a.exp}_{a.model}{a.suffix}.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows))
+    if a.states:
+        a.states.sort(key=lambda r: (r["seed"], r["K"]))
+        (OUT / f"{a.exp}_state_{a.model}{a.suffix}.jsonl").write_text("".join(json.dumps(r) + "\n" for r in a.states))
     print(a.exp, a.model, "rows", len(rows), "calls", llm.calls, "cached", llm.hits, f"new {llm.spent:.2f} total {llm.total:.2f} USD")
     if a.exp == "base":
         for K in sorted({r["K"] for r in rows}):

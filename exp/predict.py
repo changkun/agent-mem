@@ -43,8 +43,8 @@ def present_curve(model_name, theta, seed, steps):
     w = World(seed, steps)
     new = np.array([sum(1 for h in w.hist.values() for x in h if x["seg"] == j) + (j > 1) for j in range(1, steps + 1)], float)
     live = np.array([len(w.truth(j)) + j - 1 for j in range(1, steps + 1)], float)
-    pad = 32 - steps
-    F._inflow[seed, 32] = np.concatenate([new, np.zeros(pad)]), np.concatenate([live, np.repeat(live[-1], pad)])
+    n = max(32, steps); pad = n - steps
+    F._inflow[seed, n] = np.concatenate([new, np.zeros(pad)]), np.concatenate([live, np.repeat(live[-1], pad)])
     rows = [dict(seed=seed, K=K, k=k, n_live=live[K - 1]) for K in range(1, steps + 1) for k in range(1, K + 1)]
     p = F.MODELS[model_name][0](theta, rows)
     return {(r["k"], r["K"]): float(v) for r, v in zip(rows, p)}

@@ -2,6 +2,7 @@
 
 Every call is cached on disk by content, so reruns are free and deterministic.
 Cost is the list price reported by the CLI.
+A spending limit for several processes together: AGENTMEM_LEDGER=<file> AGENTMEM_CAP=<USD>. Every new call adds a line to the file.
 """
 import asyncio, hashlib, json, os, pathlib, tempfile
 
@@ -23,6 +24,11 @@ class LLM:
         self.total = 0.0      # including cached calls
         self.calls = self.hits = 0
         self.budget = budget_usd
+        self.ledger, self.cap = os.environ.get("AGENTMEM_LEDGER"), float(os.environ.get("AGENTMEM_CAP", "inf"))
+
+    def shared(self):
+        p = self.ledger and pathlib.Path(self.ledger)
+        return sum(float(x) for x in p.read_text().split()) if p and p.exists() else 0.0
 
     async def __call__(self, model, system, prompt, effort="low", tag=""):
         key = hashlib.sha256(json.dumps([model, system, prompt, effort, tag]).encode()).hexdigest()
@@ -37,6 +43,8 @@ class LLM:
         async with self.sem:
             if self.spent > self.budget:
                 raise RuntimeError(f"budget exceeded: {self.spent:.2f} USD")
+            if self.shared() > self.cap:
+                raise RuntimeError(f"shared budget exceeded: {self.shared():.2f} USD")
             for attempt in range(6):
                 d = await self._run(model, system, prompt, effort)
                 if d:
@@ -46,6 +54,9 @@ class LLM:
                 raise RuntimeError(f"call failed: {model}")
         f.parent.mkdir(exist_ok=True)
         f.write_text(json.dumps(d))
+        if self.ledger:
+            with open(self.ledger, "a") as h:
+                h.write(f"{d['cost']:.6f}\n")
         self.calls += 1
         self.spent += d["cost"]
         self.total += d["cost"]

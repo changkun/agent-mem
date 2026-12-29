@@ -103,13 +103,15 @@ def evict(C, carry, rows, lam=0.0, g=0.0):
     """Expected-value recursion for all seeds at once. A summary holds at most C facts. If it is over-full,
     facts leave at random; new facts stay with odds exp(lam) relative to old ones. carry = survival when there is room."""
     seeds, si = np.unique(arr(rows, "seed").astype(int), return_inverse=True)
-    new, live, repl = _flows(tuple(seeds.tolist()))
+    n = max(32, int(arr(rows, "K").max()))
+    new, live, repl = _flows(tuple(seeds.tolist()), n)
+    C = np.broadcast_to(C, n + 1)                # one capacity, or one per compaction (index K)
     e, S = np.exp(np.clip(lam, -12, 12)), len(seeds)
-    surv = np.zeros((S, 33, 33))                 # surv[s, j, K]: fact written in segment j, still held after K
+    surv = np.zeros((S, n + 1, n + 1))                 # surv[s, j, K]: fact written in segment j, still held after K
     held = np.zeros(S)
-    for K in range(1, 33):
+    for K in range(1, n + 1):
         old, nw = held * carry * (1 - repl[:, K - 1]), new[:, K - 1]
-        cap = np.maximum(C, C ** (1 - g) * np.maximum(live[:, K - 1], 1) ** g) if g else C
+        cap = np.maximum(C[K], C[K] ** (1 - g) * np.maximum(live[:, K - 1], 1) ** g) if g else C[K]
         # keep probabilities x/(1+x) for old and ex/(1+ex) for new facts with old*ko + new*kn = C: quadratic in x
         a = e * (old + nw - cap); b = old + e * nw - cap * (1 + e)
         with np.errstate(all="ignore"):

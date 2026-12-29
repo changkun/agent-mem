@@ -46,7 +46,7 @@ async def chain(llm, model, seed, words, arms, kmax, n_batch, n_tool, effort):
         rs = await asyncio.gather(*[llm(model, H.SYS_COMPACT, H.p_annot(segs[j], fn[j]), effort) for j in range(kmax)])
         return [H.cut(H.tag(r["text"], "annotation"), 30).replace("\n", " ") for r in rs]
 
-    need_sum = bool({"SUM", "IDX", "GREP"} & set(arms))
+    need_sum = bool({"SUM", "SUM1", "IDX", "GREP"} & set(arms))
     S, N, A = await asyncio.gather(
         recursive("SUM") if need_sum else asyncio.sleep(0),
         recursive("BIDX") if "BIDX" in arms else asyncio.sleep(0),
@@ -60,7 +60,7 @@ async def chain(llm, model, seed, words, arms, kmax, n_batch, n_tool, effort):
         rng = random.Random(f"{seed}-{K}")
         rng.shuffle(keys)
         text = None
-        if (arm in ("SUM", "IDX", "GREP") and S[K - 1] is None) or (arm == "BIDX" and N[K - 1] is None):
+        if (arm in ("SUM", "SUM1", "IDX", "GREP") and S[K - 1] is None) or (arm == "BIDX" and N[K - 1] is None):
             return
         if arm in ("FULL", "SUM", "REBUILD"):
             ks = keys[:n_batch]
@@ -76,6 +76,10 @@ async def chain(llm, model, seed, words, arms, kmax, n_batch, n_tool, effort):
             ans = H.parse_batch(r["text"], len(ks))
             traces = [[] for _ in ks]
             text = state
+        elif arm == "SUM1":                       # SUM on the questions of the harnesses with a store, one question per call
+            ks, text = keys[:n_tool], S[K - 1]
+            rs = await asyncio.gather(*[llm(model, H.SYS_AGENT, H.p_batch(text, [k], "memory"), effort) for k in ks])
+            ans, traces = [H.parse_batch(r["text"], 1)[0] for r in rs], [[] for _ in ks]
         else:
             ks = keys[:n_tool]
             if arm == "BIDX":

@@ -6,7 +6,10 @@ written to the next segment as "release code t" and later items may need it, so
 a wrong result can spread. A step is correct only if both values are correct.
 Lag of needed facts: half geometric (mean 3 compactions), half uniform over history.
 
-Usage: python run_e2e.py --model M --arm SUM|IDX|GREP|FULL --seeds 500-507
+Harness SUMX is SUM with a limit that grows by --grow characters per step: the same amount of context as summary plus index in IDX.
+The first n steps of a longer run are the same as in a run of n steps (same prompts), so cached calls are reused.
+
+Usage: python run_e2e.py --model M --arm SUM|SUMX|IDX|GREP|FULL --seeds 500-507
 """
 import argparse, asyncio, json, random, re
 from llm import LLM, Refused
@@ -88,11 +91,12 @@ async def _job(llm, a, seed, rows):
             head, _, body = seg.partition("\n")
             seg = f"{head}\n[08:59:59] Result of step {t - 1}: release code {t - 1} is {said_code[t - 1]}.\n{body}"
         segs.append(seg); fn.append(w.fname(t))
+        limit = H.Budget(a.budget + (a.grow * t if a.arm == "SUMX" else 0))
         async def compact():
             if a.arm == "FULL":
                 return ""
-            r = await llm(a.model, H.SYS_COMPACT, H.p_sum(s, seg, H.Budget(a.budget)), a.effort, tag=f"e{seed}{a.arm}")
-            return H.Budget(a.budget).cut(H.tag(r["text"], "summary"))
+            r = await llm(a.model, H.SYS_COMPACT, H.p_sum(s, seg, limit), a.effort, tag=f"e{seed}{a.arm}")
+            return limit.cut(H.tag(r["text"], "summary"))
         async def annot():
             if a.arm != "IDX":
                 return None
@@ -104,7 +108,7 @@ async def _job(llm, a, seed, rows):
         q = q_item(t, *items)
         tv = [true_code[x[1]] if x[0] == "code" else int(truth[x]["value"]) for x in items]
         true_code[t] = sum(tv)
-        if a.arm in ("FULL", "SUM"):
+        if a.arm in ("FULL", "SUM", "SUMX"):
             state, label = ("\n".join(segs), "transcript") if a.arm == "FULL" else (s, "memory")
             r = await llm(a.model, H.SYS_AGENT, p_step(state, label, q), a.effort, tag=f"e{seed}")
             ans, tr = r["text"], []
@@ -117,7 +121,7 @@ async def _job(llm, a, seed, rows):
         rows.append(dict(model=a.model, arm=a.arm, seed=seed, t=t, items=[list(x) for x in items], k=st["k"], truth=tv, got=[A, B], code=C, ok=[A, B] == tv,
                          detected=C is None, inherited=any(x[0] == "code" and said_code[x[1]] != true_code[x[1]] for x in items),
                          held=[H.holds(s, v) for v in tv] if a.arm != "FULL" else None,      # is the value in the summary at this step
-                         styles=st["styles"], n_lookups=len(tr), trace=tr))
+                         styles=st["styles"], n_lookups=len(tr), trace=tr, chars=len(s), index_chars=sum(len(f) + len(x) + 3 for f, x in zip(fn, ann)) if a.arm == "IDX" else 0))
 
 
 async def main():
@@ -127,6 +131,7 @@ async def main():
     ap.add_argument("--seeds", default="500-507")
     ap.add_argument("--steps", type=int, default=24)
     ap.add_argument("--budget", type=int, default=1500)
+    ap.add_argument("--grow", type=int, default=200)
     ap.add_argument("--m", type=int, default=6)
     ap.add_argument("--effort", default="low")
     ap.add_argument("--concurrency", type=int, default=8)
