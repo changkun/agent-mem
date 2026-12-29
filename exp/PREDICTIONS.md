@@ -37,6 +37,34 @@ Outcomes are in `exp/results/` and in the paper, misses included.
    - Compared with `high`, the share of facts held after 32 compactions (Haiku) and after 16 compactions (Sonnet) changes by less than 5 points.
      The gain from more reasoning is used up at `high`, because the length limit does not move.
 
+7. **Longer runs** (Haiku 5.5, `low`, 72 steps, files `e2e_*_long.jsonl`). Question: does the failure rate stop rising?
+   Written before the runs were started. Steps 1 to 24 are the runs that are already known (same seeds, same prompts), so only steps 25 to 72 are new.
+   Seeds 500 to 515 for IDX and GREP, 500 to 509 for SUM and SUMX. If money is left after all three experiments, seeds 516 to 519 are added for IDX and GREP.
+   This depends on the cost only, and no result is read before that.
+   - Theory (`pred/long_claude-haiku-5-5.json`, nothing refitted), share of wrong steps in steps 1-24, 25-48 and 49-72:
+     SUM 0.56, 0.88, 0.92. IDX 0.28, 0.35, 0.35. GREP 0.29, 0.31, 0.28. With lookups fixed at their value for 24 files: IDX 0.28, 0.37, 0.39 and GREP 0.29, 0.35, 0.36.
+   - Rule for the decision: the change from steps 25-48 to steps 49-72, mean of IDX and GREP per seed, bootstrap over seeds.
+     The rate *levels off* if the upper end of the 95% interval is below +0.10. It *keeps rising* if the lower end is above 0.
+     Both can hold (a slow rise). If neither holds, the runs do not decide the question.
+     For comparison: a linear continuation of the rise in steps 1 to 24 would add about +0.36 for IDX.
+   - SUM is not used for this rule. Its rate is close to 1, so it cannot rise much.
+8. **Equal amount of context** (Haiku 5.5, `low`). Question: is a store better than a longer summary that uses the same context?
+   - Single questions, seeds 0 to 9, K = 32. The index of IDX has about 6300 characters, so SUM and GREP get a limit of 7800 = 1500 + 6300 characters. GREP is also run at 3000.
+     SUM1 is SUM with one question per call, on the questions of the harnesses with a store. It tests whether the question format matters.
+     Predictions: SUM at 7800 characters answers at least 0.90 correctly. IDX (known: 0.89) is not better than SUM at 7800 by more than 0.05.
+     GREP at 7800 is better than SUM at 7800 by less than 0.05. SUM1 differs from SUM by less than 0.05 on the same questions.
+     The fitted retention model says that a summary of 7800 characters holds 0.64 of the facts. It was already too low at 3000 characters, so we expect it to be wrong here.
+   - Complete runs: SUMX is SUM with a limit of 1500 + 200 t characters at step t, the size of summary plus index in IDX.
+     Theory: 0.46, 0.80, 0.90 wrong steps, much worse than IDX. Our own expectation without a model: SUMX is not worse than IDX by more than 0.10 in steps 49-72.
+9. **A full summary without new facts** (Haiku 5.5, `low`, 1500 characters, seeds 0 to 9, files `idle*_fill*.jsonl`). Question: does compaction alone cause forgetting?
+   The existing chains are continued after 8, 16 and 32 segments with 28 segments that contain no fact. After 32 segments the summary cannot hold all facts.
+   Measure: share of the facts held at the start that are still held after 28 compactions. Known before: 0.86 after 4 segments with facts (6 runs).
+   - The capacity theory without carry loss says 1.00 for every start. The fitted model has a carry rate of 0.966 per compaction, which gives 0.38.
+   - Our own expectation: between the two, and lower for a start after 32 segments than after 4.
+   - Rule: compaction alone causes forgetting in a full summary if the upper end of the 95% interval for the start after 32 segments is below 0.95.
+     New facts cause more forgetting than compaction alone if, from the same summaries after 16 segments, more facts survive 16 compactions without new facts
+     than 16 compactions with new facts (95% interval of the paired difference above 0; facts that were changed later are left out).
+
 ## Change log
 
 - `pred/claude-haiku-5-5.json` was recomputed while the end-to-end runs were still in progress and before any of them
