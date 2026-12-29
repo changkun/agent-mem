@@ -134,6 +134,16 @@ So "more compactions" and "more information per summary token" must be separated
   lag Exp(delta). There is exactly one positive solution and y <= (g+M)/B'. So feedback amplifies cost by
   at most (g+M)/g; it does not cause collapse by itself. Collapse needs sigma + I + R >= B.
 
+### Weaker assumptions (Lean: AgentMem/Weak.lean), added after the Claude runs showed that A1, A8 and A9 fail
+A8 (constant retention, random eviction) and A9 (a fact in the summary is read correctly) were used above without being listed.
+A = probability of a correct answer from the context, beta = share of the context failures that go unnoticed.
+- W1 S >= A + q(1-beta)(1-A) >= q(1-beta), without A1, A3, A8, A9. R2 is the case A = r^k, beta = x/(a+x).
+- W2 for any compactor, recall <= total demand on the C most needed facts; tends to 0 if the demand spreads. Replaces A4 and random eviction.
+- W3 any fixed age distribution gives a limit; spreading ages give the success of very old facts. Replaces the geometric and uniform cases of R7.
+- W4 for any dependence of the steps: 1 - sum u_t <= P(T) <= 1 - max u_t. Runs of different quality: P(T) >= prod(1-u_t).
+  Counterexample: equal step failure rates and no finite horizon. C4 needs the rates given earlier success (H2).
+- W5 H7 holds for dependent retries if each try fails with probability <= phi < 1 given that the earlier ones failed.
+
 ## 4. Harness classes and predicted horizon scaling
 
 | class | harness | hazard with horizon | predicted horizon |

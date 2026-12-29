@@ -76,12 +76,14 @@ The \emph{horizon} at target $\tau$ is the largest $T$ with $P(T)\ge\tau$. A hor
 
 \subsection{Assumptions}
 \begin{enumerate}[label=\textbf{A\arabic*},leftmargin=2.4em]
-\item Facts and lookups are independent.
+\item Facts, lookups and steps are independent.
 \item The store holds the full transcript. Nothing is lost, only access to it.
 \item The agent knows when its summary lacks a fact, and then looks it up.
 \item The compactor does not know which facts will be needed.
 \item A step needs $d$ facts. Their ages follow a \emph{lag distribution}.
 \item A step that uses a wrong value fails, and the failure is permanent unless verification catches it.
-\item Each step also fails with a base probability $\varepsilon$ that has nothing to do with memory.
+\item Each step also fails with a constant base probability $\varepsilon$ that has nothing to do with memory.
+\item The retention $r$ is the same at every compaction. If the summary is full, a random subset of the facts is kept.
+\item If a fact is in the summary, the agent reads it correctly.
 \end{enumerate}
-These are idealisations. \Cref{sec:sim} breaks A1, A3, A4 and A6 one at a time in simulation, and \cref{sec:claude} reports which of them real models violate.
+These assumptions give exact formulas, and several of them are not realistic. \Cref{sec:sim} breaks some of them one at a time in simulation. \Cref{sec:assume} compares each of them with the Claude runs and shows that the main results also follow from weaker assumptions.

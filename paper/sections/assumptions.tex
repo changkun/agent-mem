@@ -1,0 +1,105 @@
+\section{Are the assumptions realistic, and which are needed?}\label{sec:assume}
+
+Some assumptions of \cref{sec:model} are stronger than the main results need. This section lists what each assumption is used for, compares it with the Claude runs of \cref{sec:claude}, and gives a weaker replacement.
+
+\subsection{What the data say about each assumption}
+\begin{table}[ht]\centering\small
+\begin{tabularx}{\textwidth}{@{}l Y Y Y@{}}
+\toprule
+assumption & used for & realistic? & weaker replacement \\
+\midrule
+A1 independence & exact success of runs and of retries &
+No. The number of facts lost in one compaction varies \asDisp{} times more than independence allows for Haiku, and \asDispSonnet{} times for Sonnet. &
+none for a single access; for runs and retries, conditional failure rates (\cref{thm:weakrun,thm:weakretry}) \\
+\addlinespace
+A2 complete store & success $q$ of a lookup &
+True here by design. A harness that stores only selected notes violates it. &
+a missing fact counts as a failed lookup in $q$ \\
+\addlinespace
+A3 the agent notices a missing fact & lower limit of access success &
+Mostly true here: Haiku gave a wrong value instead of ``unknown'' in \asUnnoticed{} of \asFail{} failures. Our questions name the setting. In real work the agent may not realise that it needs a fact. &
+a share $\beta$ of the gaps goes unnoticed (\cref{thm:weakaccess}) \\
+\addlinespace
+A4 the compactor does not know what is needed & mean recall $c_\sigma/N$ &
+Partly. A real compactor can keep what the current task needs. &
+any compactor (\cref{thm:weakcap}) \\
+\addlinespace
+A5 geometric or uniform ages & failure rate levels off &
+Unknown. It depends on the workload. &
+any distribution of ages (\cref{thm:weaklag}) \\
+\addlinespace
+A6 an error is permanent & horizon &
+Too strong if a later step can repair the error. &
+count wrong steps instead of failed runs \\
+\addlinespace
+A7 constant baseline failure rate & comparison of harness and model &
+A simplification. &
+any sequence $h_t$ (\cref{thm:dichotomy}) \\
+\addlinespace
+A8 constant retention and random eviction & $r^k$ and $c_\sigma/(c_\sigma+y)$ &
+Only on average. Haiku lost \asRateA{}, \asRateB{} and \asRateC{} of its older facts per compaction in compactions 2--8, 9--16 and 17--32, but in bursts. &
+not needed (\cref{thm:weakaccess,thm:weakcap}) \\
+\addlinespace
+A9 a fact in the summary is read correctly & $S(k)$ &
+No for Haiku: \readHaikuLast{} after 32 compactions. Yes for Opus. &
+measure success from the context instead of the share of facts held (\cref{thm:weakaccess}) \\
+\bottomrule
+\end{tabularx}
+\caption{Assumptions, their use, their agreement with the Claude runs, and what can replace them.}\label{tab:assume}
+\end{table}
+
+\subsection{The main results from weaker assumptions}
+Consider one access to a fact. Let $A$ be the probability that the agent answers correctly from its context. Let $E$ be the probability that it uses a wrong value and does not notice. In the remaining cases it notices a gap and looks the fact up, with success $q$. Then $S=A+q\,(1-A-E)$.
+This is a case distinction and not an assumption. It does not say how $A$ changes with the number of compactions.
+
+\begin{theorem}[One access \Lid{W1}]\label{thm:weakaccess}
+If at most a share $\beta$ of the accesses that the context fails to answer goes unnoticed, $E\le\beta(1-A)$, and a lookup succeeds with probability at least $q$, then
+\begin{equation}
+S\;\ge\;A+q(1-\beta)(1-A)\;\ge\;q(1-\beta).
+\end{equation}
+If the share is at least $\beta$ and lookups succeed with probability at most $q$, then $S\le A+q(1-\beta)(1-A)$.
+\end{theorem}
+\Cref{thm:floor} is the special case $A=r^k$ and $\beta=x/(a+x)$. The lower limit does not need a constant retention rate, independent facts, or a summary that is read correctly.
+
+\begin{theorem}[Any compactor \Lid{W2}]\label{thm:weakcap}
+Let $p_i$ be the probability, given everything that the compactor knows, that fact $i$ is needed next, and let the summary hold at most $C$ facts. For any compactor the needed fact is in the summary with probability at most the sum of the $C$ largest $p_i$. If $p_i\le c$ for all $i$, this is at most $C\,c$. If the demand spreads over more and more facts ($c\to0$), it tends to $0$.
+\end{theorem}
+A good compactor therefore helps only if the demand is concentrated on few facts. The capacity does not have to be constant. An upper bound is enough.
+
+\begin{theorem}[Any distribution of ages \Lid{W3}]\label{thm:weaklag}
+Let success $f(k)$ depend on the age $k$ and be bounded.
+(i) If the needed ages follow any fixed distribution, the mean success in a run converges to a constant.
+(ii) If the needed ages spread out, so that the share of every fixed age tends to $0$, and $f(k)\to l$, the mean success tends to $l$.
+\end{theorem}
+
+\begin{theorem}[Dependent steps \Lid{W4}]\label{thm:weakrun}
+Let $u_t$ be the probability that step $t$ fails, not conditioned on the earlier steps. For any dependence between the steps,
+\begin{equation}
+1-\sum_{t<T}u_t\;\le\;P(T)\;\le\;1-\max_{t<T}u_t .
+\end{equation}
+If runs differ in quality, steps are independent given the quality, and every step succeeds at least as often in a better run, then $P(T)\ge\prod_{t<T}(1-u_t)$.
+There are runs in which every step fails with the same probability $u>0$ and still $P(T)=1-u$ for every $T$.
+\end{theorem}
+The last statement shows which assumption cannot be dropped. A failure rate that is positive for each single step does not imply a finite horizon, because the same few runs may contain all failures. A finite horizon for every target is equivalent to $\sum_t h_t=\infty$ for the rates $h_t$ \emph{given that all earlier steps succeeded} (\cref{thm:dichotomy}). This condition is necessary and sufficient, so it cannot be weakened.
+
+\begin{theorem}[Dependent retries \Lid{W5}]\label{thm:weakretry}
+\Cref{thm:log} also holds if the tries of a step depend on each other, as long as each try fails with probability at most $\varphi<1$ given that the earlier tries of this step failed.
+\end{theorem}
+A store that lacks a fixed share of the needed facts violates this condition: once the fact is missing, every further try fails.
+
+If errors can be repaired, the horizon is the wrong measure. The expected share of wrong steps is the mean of the $u_t$, for any dependence and without A6, because expectations add up.
+
+\subsection{Test of the weaker version}
+The weaker version has two parameters, $q$ and $\beta$. We estimated both from the runs of Haiku with other logs, took $A$ from the harness \harness{Sum} on the same questions, and predicted the harnesses with a store.
+The predictions differ from the observed shares by at most \asErr{} percentage points over all checkpoints. After 32 compactions the prediction is \asPredIdx{} for \harness{Idx} (observed \asObsIdx{}) and \asPredGrep{} for \harness{Grep} (observed \asObsGrep{}). The estimates are $\beta=\asBeta{}$, $q=\asQIdx{}$ for \harness{Idx} and $q=\asQGrep{}$ for \harness{Grep}, from \asGaps{} gaps.
+Each value rests on 80 questions from 10 runs, and the analysis was done after we had seen the data.
+
+\Cref{thm:weakrun} explains an error of the original theory. The product formula predicts that \asProdSum{}, \asProdFull{}, \asProdGrep{} and \asProdIdx{} of the complete Haiku runs have no error in the first 8 steps (\harness{Sum}, \harness{Full}, \harness{Grep}, \harness{Idx}), if it uses the observed success rate of every step. We observed \asSurvSum{}, \asSurvFull{}, \asSurvGrep{} and \asSurvIdx{}. Errors are concentrated in some runs, so more runs than predicted have no error.
+
+\subsection{How much of the theory is needed}
+The verdict on the conjecture needs four statements: \cref{thm:weakaccess} for one access, \cref{thm:weakcap} for the summary, \cref{thm:address} for the lookup, and \cref{thm:dichotomy,thm:weakrun} for the run. They use three quantities that can be measured for any harness: $A$, $q$ and $\beta$.
+
+The other theorems need stronger assumptions, and they add exact formulas. The data support these formulas only in part. More detailed retention models improved the prediction for Haiku a little and for Sonnet and Opus not at all (\cref{sec:ladder}), and in complete runs the theory was not clearly better than two simple predictors (\cref{sec:e2e}).
+The results on the best cycle length, on errors that are written back, and on lookups that fill the context (\cref{thm:sqrt,thm:contam} and the feedback equation) are extensions. We checked them in simulation but not on Claude models.
+
+One gap in realism remains for every version. In our task each question names the fact that it needs, so $\beta$ is small. If an agent does not realise that it needs a fact, it does not search, and $\beta$ can be large. The lower limit $q(1-\beta)$ then loses its value. We did not measure $\beta$ in a task of this kind, and we consider this the most important missing measurement.
