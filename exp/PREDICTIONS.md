@@ -60,3 +60,7 @@ Outcomes are in `exp/results/` and in the paper, misses included.
    - Full log in the context: right. Both answered all questions correctly at 144 thousand tokens.
    - Choice from an index of 128 files (Opus): right. 1.00 with and without copying the index line.
    - Complete runs (Opus): SUM 0.93 of the steps correct (predicted 0.99), all failures were refusals. GREP 0.99 (predicted 0.98).
+5. **Reasoning effort.**
+   - Haiku, choice from an index of 128 files: both parts were wrong. With the file name only, 0.13 were right at `high` effort (0.06 at `low`).
+     Copying the index line first raised this to 0.67 (0.66 at `low`). Haiku rarely reasons on this question, also at `high`
+     (median output 8 tokens at both levels).
