@@ -55,6 +55,24 @@ Opus with \harness{Sum} answers \pokOpusSUM{} of the steps correctly in runs of 
 \addlinespace
 The median run with \harness{Sum} makes its first error at step \pfirstHaikuSUM{} for Haiku and at step \pfirstSonnetSUM{} for Sonnet. &
 Step \firstHaikuSUM{} for Haiku and step \firstSonnetSUM{} for Sonnet. (\Cref{sec:e2e}) & too early \\
+\addlinespace
+Haiku at high effort holds at least 10 percentage points more facts after 32 compactions than at low effort. &
+\efHaikuHighHeld{} against \efHaikuLowHeld{}, but not reliable with 5 runs. (\Cref{sec:effort}) & right on average \\
+\addlinespace
+Haiku at high effort reads at least 0.90 of the values in the summary correctly after 32 compactions. &
+\efHaikuHighRead{}. (\Cref{sec:effort}) & wrong \\
+\addlinespace
+Haiku at high effort chooses the right one of 128 files in at least 0.50 of the cases with the file name only, and the copy of the index line adds less than 0.10. &
+\efHaikuHighRoute{} with the file name only, \efHaikuHighRouteQuote{} with the copy. (\Cref{sec:effort}) & \makecell[tl]{wrong in\\both parts} \\
+\addlinespace
+At high effort \harness{Idx} and \harness{Grep} are still better than \harness{Sum} after 32 compactions (Haiku). &
+\efHaikuHighIdx{} and \efHaikuHighGrep{} against \efHaikuHighSum{}. (\Cref{sec:effort}) & right \\
+\addlinespace
+Sonnet at high effort does not hold fewer facts after 16 compactions, and refusals are not rarer. &
+\efSonnetHighHeldMid{} against \efSonnetLowHeldMid{}. The provider refused 2 of 3 runs at both levels. (\Cref{sec:effort}) & right \\
+\addlinespace
+From high to xhigh effort the share of facts held changes by less than 5 percentage points. &
+\efHaikuHighHeld{} and \efHaikuXhighHeld{} for Haiku after 32 compactions, no change for Sonnet after 16. (\Cref{sec:effort}) & right \\
 \bottomrule
 \end{tabularx}
 \caption{Predictions that were committed before we saw any result, and what we observed. In two cases the runs had already started when we committed the prediction: the Haiku runs that shorten the summary had begun a few minutes earlier, and the predictions for the complete Haiku runs were computed again during the runs, after we had corrected the test for values in the summary. We had not read any result in either case.}\label{tab:predictions}
