@@ -5,7 +5,7 @@ The proofs use Lean 4.37.1 and Mathlib. The project contains 157 theorems. \text
 An independent reviewer read each statement against the text, planted a \texttt{sorry} and a false axiom to test the check, and applied each main theorem to concrete numbers to rule out empty hypotheses.
 \Cref{tab:lean} maps the text to the files in \texttt{lean/AgentMem}.
 
-\begin{table}[ht]\centering\small
+\begin{table}[tbp]\centering\small
 \begin{tabularx}{\textwidth}{@{}l l Y@{}}
 \toprule
 text & tag & Lean theorem \\
@@ -47,19 +47,19 @@ The logarithmic retry theorem needs independent tries without a cap; we had not 
 
 \section{Further simulation results}\label{app:sim}
 The figures show the simulations for retries and verification (\cref{fig:simverify}; \cref{thm:silent,thm:log}), for the best cycle length (\cref{fig:simsqrt}; \cref{thm:sqrt}), for wrong results that are stored and used again (\cref{fig:simcontam}; \cref{thm:contam}), and for lookups that fill the context (\cref{fig:simfeedback}).
-\begin{figure}[ht]\centering
+\begin{figure}[tbp]\centering
 \includegraphics[width=.95\textwidth]{figures/sim_e4_verification}
 \caption{Left: survival of runs with and without verification. Only full detection with retries that are independent and unlimited keeps survival at one. Right: success of a step against the number of tries. It cannot exceed $q/(q+s)$.}\label{fig:simverify}
 \end{figure}
-\begin{figure}[ht]\centering
+\begin{figure}[tbp]\centering
 \includegraphics[width=.95\textwidth]{figures/sim_e5_sqrt_law}
 \caption{Left: failure rate per step against cycle length; lines are \cref{thm:sqrt}, and black ticks mark the best length estimated from the simulated points. Right: best cycle length against the slope of context rot. The square-root law gives a cycle that is too long when one compaction loses many facts. The shifted law is $\sqrt{2\ell/(r\lambda)}-\frac{1-r}{r}\cdot(\text{mean lag})$.}\label{fig:simsqrt}
 \end{figure}
-\begin{figure}[ht]\centering
+\begin{figure}[tbp]\centering
 \includegraphics[width=.95\textwidth]{figures/sim_e6_contamination}
 \caption{Left: share of wrong facts in the steady state against the verification rate. With only 40 facts, chance removes all errors slightly below the threshold. Right: if steps read the whole log, old errors decay as a power of the log length and not exponentially.}\label{fig:simcontam}
 \end{figure}
-\begin{figure}[ht]\centering
+\begin{figure}[tbp]\centering
 \includegraphics[width=.95\textwidth]{figures/sim_e7_feedback}
 \caption{Left: compactions per step ($\kappa$ in the text, $y$ in the panel) against the lookup tokens per step. They rise but stay below the bound. Right: compactions per finished step against the number of facts that the step needs, divided by the limit $D_c=B'/(c_{\mathrm f}(1-r))$ for facts of $c_{\mathrm f}$ tokens.}\label{fig:simfeedback}
 \end{figure}

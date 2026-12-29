@@ -4,7 +4,7 @@ The harness influences almost every term of the theory. This section uses the th
 For one needed fact of age $k$ in a store of $n$ files, the failure probability is approximately
 \begin{equation}\label{eq:budget}
 h_{\mathrm{fact}}\;\approx\;\underbrace{(1-p_k-x_k)}_{\text{dropped}}\Bigl[\underbrace{\beta}_{\text{gap not noticed}}+(1-\beta)\underbrace{(1-q_m(n))}_{\text{lookup fails}}\Bigr]
-\;+\;\underbrace{x_k}_{\text{wrong in summary}}\;+\;\underbrace{\rho_{\mathrm{ctx}}}_{\text{in context but not used}} ,
+\;+\;\underbrace{x_k}_{\text{wrong value}}\;+\;\underbrace{\rho_{\mathrm{ctx}}}_{\text{present, not used}} ,
 \end{equation}
 where $p_k$ is the probability that the fact is intact in the summary, $x_k$ the probability that the summary holds a wrong value, $\beta$ the probability that the agent does not notice a gap, and $q_m(n)$ the lookup success within $m$ tries.
 For $\beta=\rho_{\mathrm{ctx}}=0$ this is $1-S(k)$ of \cref{thm:floor}. A design change can gain at most the size of the term that it reduces. The largest term should therefore be reduced first.
@@ -12,7 +12,7 @@ Verification acts on the whole step: with $d$ facts per step, baseline rate $\va
 
 \subsection{Who controls what}
 \Cref{tab:control} assigns each term to the harness, the model or the task.
-\begin{table}[ht]\centering\small
+\begin{table}[tbp]\centering\small
 \begin{tabularx}{\textwidth}{@{}l Y Y Y@{}}
 \toprule
 term & harness controls & model contributes & task sets \\
@@ -49,7 +49,7 @@ If $N<c_\sigma$, a compaction usually loses nothing. For Haiku 5.5, a single com
 
 \subsection{Diagnosis from logs}
 \Cref{tab:diagnosis} lists patterns that a log of a failed run can show, with the likely term and the change that addresses it.
-\begin{table}[ht]\centering\small
+\begin{table}[tbp]\centering\small
 \begin{tabularx}{\textwidth}{@{}Y Y Y@{}}
 \toprule
 observation & likely cause & change \\

@@ -2,7 +2,7 @@
 
 Tags such as \Lid{R2} refer to the Lean files (\cref{tab:lean}). The formulas in statements with a tag are machine-checked. The step from the agent model to a formula is in part a definition in Lean, for example the survival probability $c_\sigma/(c_\sigma+y)$ under random eviction and the product rule for independent tries. Sentences without a tag are not formalised. The section treats the recursive compactor unless stated otherwise. \Cref{fig:map} shows how the theorems connect.
 
-\begin{figure}[t]
+\begin{figure}[tbp]
 \centering
 \begin{tikzpicture}[font=\footnotesize,>=Stealth,
   q/.style={draw=black!55,rounded corners=2pt,align=center,text width=31mm,minimum height=13mm,inner sep=3pt,fill=blue!7},
@@ -39,7 +39,7 @@ Without a store $q=0$ and $S(k)=r^k\to0$ \Lid{R3}. With a store, access success 
 The floor depends on the lookup ($q$) and on the share of losses that leave a wrong value behind ($x/(a+x)$), not on how fast the summary forgets.
 If $q=1$ and $x=0$ then $S(k)=1$ for every $k$ and every $r$ \Lid{R4}. A summary that loses facts therefore does not always make the agent worse. \Cref{fig:thforget}a shows an example.
 
-\begin{figure}[t]\centering
+\begin{figure}[tbp]\centering
 \includegraphics[width=\textwidth]{figures/theory_forget}
 \caption{What the theorems on forgetting say. The curves are computed from the formulas and contain no data. (a)~\Cref{thm:floor}: outcomes of an access with $r=0.9$, $x=0.02$ and $q=0.85$. The two blue areas together are $S(k)$. (b)~\Cref{thm:conserve}: mean recall for summaries with room for 70 and 150 facts. (c)~\Cref{thm:cadence}: the same amount of new information arrives in 1 to 32 compactions; dotted lines are the lower bounds. (d)~\Cref{thm:lag}: failure rate of an access with a store ($r=0.9$, lower limit $\tilde q=0.8$), if mostly recent facts are needed or all facts equally. Only if lookups get worse as the store grows does the rate keep rising.}\label{fig:thforget}
 \end{figure}
@@ -112,7 +112,7 @@ The limit in case (a) is far away for typical values: with $B'=1.5\cdot10^5$, $e
 In case (c) the success of one lookup falls slowly. If $p_{\mathrm{hop}}<1$, every step needs a lookup and every step adds one file, the run succeeds with $(T!)^{-\gamma}$, which falls faster than any geometric rate. With one file per compaction the fall is slower.
 
 \subsection{From steps to runs}
-\begin{figure}[t]\centering
+\begin{figure}[tbp]\centering
 \includegraphics[width=\textwidth]{figures/theory_runs}
 \caption{What the theorems on lookups and on runs say (computed from the formulas). (a)~\Cref{thm:address}: lookup success for four kinds of index. The index with 20 files holds 10 labels with 2 files each, and the index of indexes has 10 entries per level with success 0.95 per level. (b)~\Cref{thm:dichotomy}: share of runs without an error if the failure rate per step is constant (0.02), rises ($0.002\,t$) or falls ($1/(t+3)^2$). The dots mark the horizon at the target $\tau=0.5$. The falling rate is positive at every step, but this run has no finite horizon at this target.}\label{fig:thruns}
 \end{figure}
@@ -129,7 +129,7 @@ A constant failure rate already gives a finite horizon, with or without memory l
 Memory shortens the horizon from $\ln(1/\tau)/\varepsilon$ to about $\ln(1/\tau)/(\varepsilon+h_{\mathrm{mem}})$, and it matters only if $h_{\mathrm{mem}}$ is not small next to $\varepsilon$.
 
 \subsection{Retries and verification}
-\begin{figure}[t]\centering
+\begin{figure}[tbp]\centering
 \includegraphics[width=\textwidth]{figures/theory_harness}
 \caption{What the theorems on harness choices say (computed from the formulas). (a)~\Cref{thm:silent}: success of a step with up to $m$ tries, if a try succeeds with probability 0.5. Errors that nobody notices and facts that are not in the store set a limit that more tries cannot pass. (b)~\Cref{thm:sqrt}: a short cycle pays for many compactions, and a long cycle suffers from a full context. (c)~\Cref{thm:contam}: share of wrong facts in the store if each new result uses two stored facts and 1\% of the results are wrong when they are computed.}\label{fig:thharness}
 \end{figure}
@@ -179,7 +179,7 @@ The agent stalls, with at most one step per cycle ($\kappa\ge1$), iff $g+M\frac{
 \subsection{Harness classes}
 \Cref{tab:classes} combines the results. The same model moves between rows when the harness changes.
 
-\begin{table}[t]
+\begin{table}[tbp]
 \centering\small
 \begin{tabularx}{\textwidth}{@{}l Y Y Y@{}}
 \toprule

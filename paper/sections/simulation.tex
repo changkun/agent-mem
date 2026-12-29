@@ -18,11 +18,11 @@ The simulation cannot show that real agents behave as assumed. \Cref{sec:claude}
 \item \textbf{Full verification with retries removes the limit} (\cref{thm:log}). If all errors are detected and the number of independent retries grows logarithmically, all simulated runs survive 20\,000 steps at a constant mean cost per step.
 \end{itemize}
 
-\begin{figure}[t]\centering
+\begin{figure}[tbp]\centering
 \includegraphics[width=.95\textwidth]{figures/sim_e1_floor}
 \caption{Left: success of one access against age. Lines are \cref{thm:floor}, points are simulated. Right: failure rate per step against the number of compactions so far. It levels off for geometric lags. For uniform and power-law lags it is still rising towards the limit at the end of the runs.}\label{fig:simfloor}
 \end{figure}
-\begin{figure}[t]\centering
+\begin{figure}[tbp]\centering
 \includegraphics[width=.95\textwidth]{figures/sim_e3_index}
 \caption{Left: lookup success against store size. The curves use the same store and differ only in the index or the search. Right: 50\% horizon against the window size $W$ for six harnesses with the same model parameters. ``Hazard'' in the figures is the failure rate per step.}\label{fig:simindex}
 \end{figure}
@@ -42,11 +42,11 @@ In these cases a first version of the theory was wrong or needed an additional c
 \item \textbf{A step that needs too many facts at once can stall.} If a step needs $d$ facts of $c_{\mathrm f}$ tokens each, and the facts that must be loaded again do not fit into one cycle, $d\,c_{\mathrm f}\,(1-r)>B'$, the number of compactions that the step needs rises steeply. It is 8 to 196 on average at 1.1 times the limit and about 400 to more than 2000 at 1.4 times.
 \end{itemize}
 
-\begin{figure}[t]\centering
+\begin{figure}[tbp]\centering
 \includegraphics[width=.95\textwidth]{figures/sim_e2_extrapolation}
 \caption{A geometric fit to early compactions is too pessimistic if facts differ (left) and too optimistic if the summary has not filled up yet (right).}\label{fig:simextra}
 \end{figure}
-\begin{figure}[t]\centering
+\begin{figure}[tbp]\centering
 \includegraphics[width=\textwidth]{figures/sim_e8_stress}
 \caption{Left: simulated divided by predicted 50\% horizon when one assumption is broken. Correlated losses: facts of one compaction are lost together (A1). Stuck retries: in some lookups every try repeats the first query (A1). Foresight: the compactor keeps a part of the needed facts that it would otherwise lose (A4). False belief: the agent does not notice some missing facts (A3). Bursty tokens: the tokens per step vary strongly. Refresh: a fact that was looked up is put back into the context. Key collisions: 1\% of the files match a query by accident. With the perfect store, lookups never fail; ``verified'' adds full error detection and retries. Arrows and hollow markers: one or both horizons are longer than the 5000 simulated steps. At these strengths, unnoticed gaps shorten the horizon most. Right: share of wrong steps when steps read earlier results.}\label{fig:simstress}
 \end{figure}
@@ -59,7 +59,7 @@ At a baseline rate of at most 0.002, the choice among five harness classes witho
 
 Of all single changes to the harness, verification with 90\% detection and three tries had the largest effect. It makes the horizon \simGainFree{} times longer if a check costs nothing, \simGainOne{} times if a check costs as many tokens as one step, and \simGainFour{} times if it costs as many as four steps. The simulated checks never reject a correct result, so these values are upper estimates.
 
-\begin{figure}[t]\centering
+\begin{figure}[tbp]\centering
 \includegraphics[width=\textwidth]{figures/sim_e9_map}
 \caption{Left and middle: 50\% horizon against the loss per compaction $1-r$, for a low and a high baseline failure rate $\varepsilon$ (``eps''). Points are simulated, lines are the theory. The dashed line is $\ln 2/\varepsilon$, the horizon of an agent that has only baseline failures. \harness{Grep}+V is \harness{Grep} with verification. Right: gain from adding a store divided by the gain from the better model, where a gain is the logarithm of the factor by which the 50\% horizon grows. Above 1 (blue) the store gives the larger gain.}\label{fig:simmap}
 \end{figure}

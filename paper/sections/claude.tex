@@ -24,7 +24,7 @@ With 2 or 3 runs these intervals are only a rough guide. The experiments used \c
 
 \paragraph{Predictions.} We committed numerical predictions for most of the follow-up experiments to the repository. \Cref{tab:predictions} lists them with the outcomes. The following subsections give the details.
 
-\begin{table}[t]\centering\small
+\begin{table}[tbp]\centering\small
 \begin{tabularx}{\textwidth}{@{}Y Y l@{}}
 \toprule
 prediction & observation & outcome \\
@@ -63,7 +63,7 @@ Step \firstHaikuSUM{} for Haiku and step \firstSonnetSUM{} for Sonnet. (\Cref{se
 \paragraph{A corrected measurement error.} Our first test for ``the summary holds this fact'' required a word boundary before the number. When space became short, the models changed their notation from \texttt{rate=78728} to \texttt{RL78728}, and the test wrongly reported that all facts were lost at $K=16$. The summaries themselves showed that the values were still there. All numbers below use a corrected test that looks only at the digits.
 
 \subsection{Forgetting depends on the model and on the harness}
-\begin{figure}[t]\centering
+\begin{figure}[tbp]\centering
 \includegraphics[width=\textwidth]{figures/claude_probe}
 \caption{Share of correct answers against the number of compactions. \harness{Full}, \harness{Sum} and \harness{Rebuild} answer up to 40 questions per run, and the harnesses with a store answer the first 8 of them (6 for Opus). Bands are 95\% bootstrap intervals over runs. For Sonnet, \harness{Sum}, \harness{Idx} and \harness{Grep} have only one run at $K=32$, so there is no band.}\label{fig:probe}
 \end{figure}
@@ -79,7 +79,7 @@ With \harness{Idx} the result of Haiku stays between \cfHaikuIDXSixteen{} and \c
 For Haiku, \harness{Rebuild} is better than the recursive summary after 8 and 16 compactions (\cfHaikuREBUILDEight{} against \cfHaikuSUMEight{}, and \cfHaikuREBUILDSixteen{} against \cfHaikuSUMSixteen{}) and much worse after 32 (\rHaikuREBUILD{} against \rHaikuSUM{}). With the full log in the context, Haiku answers \rHaikuFULL{} correctly after 32 segments. This is more than from a summary and less than with \harness{Idx} or \harness{Grep}.
 
 \subsection{How many facts a summary holds}\label{sec:capacity}
-\begin{figure}[t]\centering
+\begin{figure}[tbp]\centering
 \includegraphics[width=\textwidth]{figures/claude_scaling}
 \caption{Share of the $N$ current facts that the summary holds, for three length limits (3000 characters only for Haiku). Lines show $\min(1,c_\sigma/N)$. Solid lines are fitted to the data at 1500 characters. Dashed lines are predictions for the other limits, which assume that $c_\sigma$ is proportional to the limit. They were committed before those runs.}\label{fig:scaling}
 \end{figure}
@@ -104,7 +104,7 @@ The number of facts that an agent can use from a summary is therefore smaller th
 \paragraph{The provider refused some dense summaries.} When the notation became very dense, the provider's safety classifier refused the compaction request. This ended 8 of the 13 runs of Sonnet and Opus with a character limit at low effort before 32 compactions, and 5 of their 18 complete runs in \cref{sec:e2e}. We did not change the prompt to avoid the refusals. An agent that meets such a refusal cannot continue, and our theory has no term for this cost. Later checkpoints of Sonnet and Opus have fewer runs for this reason.
 
 \subsection{How facts are lost from a summary}\label{sec:loss}
-\begin{figure}[t]\centering
+\begin{figure}[tbp]\centering
 \includegraphics[width=\textwidth]{figures/claude_mechanism}
 \caption{(a) Facts lost per compaction, split into facts that the model left out and facts that the harness deleted because the text was too long. (b, c) Share of facts held if the harness deletes the end of an over-long summary, or if the model is asked to shorten it. (d) Share of correct answers to questions whose value is in the summary (\harness{Sum}).}\label{fig:mechanism}
 \end{figure}
@@ -130,7 +130,7 @@ Two of the three runs with the new rule reached 32 compactions with all facts, a
 A model can thus lose many facts at once for reasons that the capacity model does not describe.
 
 \subsection{The number of compactions matters less than the amount of information}\label{sec:cadence}
-\begin{figure}[t]\centering
+\begin{figure}[tbp]\centering
 \includegraphics[width=\textwidth]{figures/claude_isolation}
 \caption{(a) Compactions that bring no new facts. Grey: compactions of Haiku that bring 8 new facts each, for comparison. (b) The same 32 segments, processed in 1 to 32 compactions. (c) The full log in the context, with increasing amounts of unrelated text.}\label{fig:isolation}
 \end{figure}
@@ -155,7 +155,7 @@ One of the four Haiku runs at \rRotHighTok{} thousand tokens answered ``unknown'
 We did not test whether an earlier compaction would help. In the main experiment, Haiku answered more questions correctly from the full log than from a summary of 1500 characters.
 
 \subsection{How often the agent finds the right file}\label{sec:routing}
-\begin{figure}[t]\centering
+\begin{figure}[tbp]\centering
 \includegraphics[width=.92\textwidth]{figures/claude_routing}
 \caption{Share of questions for which the first lookup finds the right file, against the number of files. For text search: share of searches whose output shows the current value. The questions and the file descriptions are the same at every size. Bands are 95\% intervals over questions.}\label{fig:routing}
 \end{figure}
@@ -171,11 +171,12 @@ The small decline has a simple cause: our search tool shows at most 20 lines, ol
 In a further \rHaikuStaleLast{} of the cases for Haiku and \rSonnetStaleLast{} for Sonnet, the search returned only an outdated value, because the log records the newer value in other words. These are the silent errors of \cref{thm:silent}.
 
 \subsection{Effect of the reasoning effort}\label{sec:effort}
-\begin{figure}[t]\centering
+\begin{figure}[tbp]\centering
 \includegraphics[width=.92\textwidth]{figures/claude_effort}
 \caption{Share of facts that a 1500-character summary holds, by reasoning effort. All levels use the same logs (5 for Haiku, 3 for Sonnet). Curves end where the provider refused all runs.}\label{fig:effort}
 \end{figure}
-\begin{table}[t]\centering\small
+\begin{table}[tbp]\centering\small
+\setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}llcccccccc@{}}
 \toprule
  & & \multicolumn{2}{c}{facts held} & read & \multicolumn{3}{c}{correct answers, $K=32$} & right file & runs that \\
@@ -190,11 +191,11 @@ model & effort & $K=16$ & $K=32$ & correctly & \harness{Sum} & \harness{Idx} & \
 The runs at higher effort are still in progress. This section will be completed when they are finished.
 
 \subsection{Which retention model fits the data}\label{sec:ladder}
-\begin{figure}[t]\centering
+\begin{figure}[tbp]\centering
 \includegraphics[width=\textwidth]{figures/claude_ladder}
-\caption{(a) Prediction error of the retention models for Haiku and Sonnet on runs that were not used for fitting. (b) Share of facts held by the summary in each single run.}\label{fig:ladder}
+\caption{(a) Prediction error of the retention models on runs that were not used for fitting. (b) Share of facts held by the summary in each single run of Haiku and Sonnet.}\label{fig:ladder}
 \end{figure}
-\begin{table}[t]\centering\small
+\begin{table}[tbp]\centering\small
 \begin{tabular}{@{}llccc@{}}
 \toprule
  & retention model & Haiku 5.5 & Sonnet 5.6 & Opus 5.6 \\
@@ -218,16 +219,16 @@ For Sonnet and Opus no model is better than a constant probability, and for Sonn
 The differences between runs now limit the precision of the theory more than the shape of the retention curve does.
 
 \subsection{Predicting complete runs}\label{sec:e2e}
-\begin{figure}[t]\centering
+\begin{figure}[tbp]\centering
 \includegraphics[width=\textwidth]{figures/claude_e2e}
-\caption{Share of runs that have made no error so far. Black: observed, with a 95\% band. Blue: the theory with retention model M8 (``capacity theory''). Orange: the same prediction with the geometric law $r^k$. Green: one success probability for every access. \harness{Full} has no summary, so the orange line would equal the blue one. All predictions use only the earlier experiments.}\label{fig:e2e}
+\caption{Share of runs that have made no error so far. The number of runs is in brackets. Black: observed, with a 95\% band. Blue: the theory with retention model M8 (``capacity theory''). Orange: the same prediction with the geometric law $r^k$. Green: one success probability for every access. \harness{Full} has no summary, so the orange line would equal the blue one. All predictions use only the earlier experiments.}\label{fig:e2e}
 \end{figure}
 The last experiment tests the theory on new runs of 24 steps. In each step a new segment arrives, the memory is compacted, and the agent must report two earlier values. The harness adds the two values and writes the sum into the next segment, where a later step may ask for it. An error can therefore cause later errors.
 
 We predicted the share of runs without an error after each step from the earlier experiments alone. The prediction combines the retention model M8 with the measured reading and lookup success.
 We compare it with two simpler predictors: one replaces M8 by the geometric law $r^k$, and one uses the same success probability for every access. \Cref{tab:e2e} and \cref{fig:e2e} show the results.
 
-\begin{table}[t]\centering\small
+\begin{table}[tbp]\centering\small
 \begin{tabular}{@{}llcccccc@{}}
 \toprule
  & & \multicolumn{2}{c}{steps correct} & \multicolumn{2}{c}{median first failure} & \multicolumn{2}{c}{log loss} \\

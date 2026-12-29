@@ -5,7 +5,7 @@ Some assumptions of \cref{sec:model} are stronger than the main results need. Th
 \subsection{What the data say about each assumption}
 \Cref{tab:assume} lists the assumptions. A8 and A9 were not stated in our first version of the theory, although its formulas used them. A1, A8 and A9 disagree with the Claude runs. We cannot judge A5, because we chose the ages of the needed facts ourselves.
 
-\begin{table}[t]\centering\small
+\begin{table}[tbp]\centering\small
 \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{.19\textwidth} >{\raggedright\arraybackslash}p{.17\textwidth} Y Y@{}}
 \toprule
 assumption & used for & realistic? & weaker replacement \\
@@ -54,7 +54,7 @@ measure success from the context instead of the share of facts held (\cref{thm:w
 Consider one access to a fact. Let $A$ be the probability that the agent answers correctly from its context. Let $E$ be the probability that it uses a wrong value and does not notice. In the remaining cases it notices a gap and looks the fact up, with success $q$. Then $S=A+q\,(1-A-E)$.
 This is a case distinction and not an assumption. It does not say how $A$ changes with the number of compactions (\cref{fig:weak}a).
 
-\begin{figure}[t]\centering
+\begin{figure}[tbp]\centering
 \includegraphics[width=\textwidth]{figures/theory_weak}
 \caption{(a) The cases of one access in the weaker version of the theory. (b, c) Two sets of ten runs with the same failure rate in every step: two of ten runs fail in each step (orange). If the errors are spread out, no run is free of errors. If they are always in the same runs, eight of ten runs are. The failure rate per step alone therefore does not determine the success of whole runs (\cref{thm:weakrun}).}\label{fig:weak}
 \end{figure}

@@ -89,7 +89,7 @@ def routing_fig():
     ms = [m for m in MODELS if glob.glob(str(HERE / f"data/routing_{m}_quote.jsonl"))]
     fig, axs = plt.subplots(1, len(ms), figsize=(6.5, 2.35), sharey=True, squeeze=False)
     for ax, m in zip(axs[0], ms):
-        for suf, lab, key, col, mk in (("name", "index, reply with name only", "idx_ok", S.ORANGE, "^"), ("quote", "index, quote the line first", "idx_ok", S.VIOLET, "v"),
+        for suf, lab, key, col, mk in (("name", "index, reply with name only", "idx_ok", S.ORANGE, "^"), ("quote", "index, copy the line first", "idx_ok", S.VIOLET, "v"),
                                        ("name", "one text search", "grep_ok", S.AQUA, "D")):
             rows = load(f"routing_{m}_{suf}.jsonl")
             for r in rows:
@@ -113,7 +113,7 @@ def ladder_fig():
     for i, m in enumerate(ms):
         v = [d[m]["models"][n]["loso"] for n in names]
         ax.plot(v, range(len(names)), ls="none", marker="osD"[i], color=S.MODEL_COLOR[m], label=S.MODEL_LABEL[m], mec="white", mew=0.7, ms=6.5)
-    ax.set_yticks(range(len(names)), names); ax.invert_yaxis(); ax.set_xlabel("held-out log loss (lower is better)"); ax.set_title("(a) model ladder"); ax.set_xlim(-0.03, 0.78); ax.legend(loc="center", bbox_to_anchor=(0.27, 0.5), frameon=True, framealpha=1, edgecolor="none"); ax.grid(axis="y", lw=0.4)
+    ax.set_yticks(range(len(names)), names); ax.invert_yaxis(); ax.set_xlabel("held-out log loss (lower is better)"); ax.set_title("(a) retention models"); ax.set_xlim(-0.03, 0.78); ax.legend(loc="center", bbox_to_anchor=(0.27, 0.5), frameon=True, framealpha=1, edgecolor="none"); ax.grid(axis="y", lw=0.4)
     import fit as F
     ax = axs[1]
     for i, m in enumerate(ms[:2]):
@@ -224,7 +224,7 @@ def e2e_fig():
             if a == "FULL" and n == "geom":
                 continue            # no summary, so both predictors are the same
             ax.plot(T, [1] + p[n]["survival"], color=c, ls=ls, lw=1.5, label={"theory": "capacity theory", "geom": "geometric $r^k$", "const": "constant rate"}[n])
-        ax.set_title(f"{S.MODEL_LABEL[m]}, {a} ({r['n_runs']} runs)", fontsize=7.5); ax.set_ylim(0, 1.03)
+        ax.set_title(f"{S.MODEL_LABEL[m]}, {a} ({r['n_runs']})", fontsize=7); ax.set_ylim(0, 1.03)
     for ax in axs[-1]:
         ax.set_xlabel("steps, T")
     for ax in axs[:, 0]:

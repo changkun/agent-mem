@@ -5,7 +5,7 @@ The model weights are fixed during a run. Everything that decides what the model
 the system prompt, the tool descriptions, the compaction rule, the files and the lookup tools.
 \Cref{fig:harness} shows the parts and \cref{tab:harness} lists the parameters.
 
-\begin{figure}[t]
+\begin{figure}[tbp]
 \centering
 \begin{tikzpicture}[font=\footnotesize,>=Stealth,
   box/.style={draw=black!55,rounded corners=2pt,align=center,inner sep=4pt},
@@ -28,7 +28,7 @@ the system prompt, the tool descriptions, the compaction rule, the files and the
 \label{fig:harness}
 \end{figure}
 
-\begin{table}[t]
+\begin{table}[tbp]
 \centering\small
 \begin{tabularx}{\textwidth}{@{}l Y Y@{}}
 \toprule
@@ -61,7 +61,7 @@ Two counters grow during a run, and they must be kept apart: the age $k$ of a fa
 A third quantity, the total amount of information seen so far, grows as well. \Cref{fig:timeline} shows all three in an example.
 The conjecture speaks of ``more compactions'' and does not say which of the three is meant.
 
-\begin{figure}[t]
+\begin{figure}[tbp]
 \centering
 \begin{tikzpicture}[font=\footnotesize,>=Stealth,
   fact/.style={circle,draw=black!50,minimum size=3.2mm,inner sep=0pt},
@@ -97,7 +97,7 @@ a wrong value that is accepted with probability $s$ (a \emph{silent error}), and
 If a fact is wrong in the summary, the agent uses it without a lookup.
 Let $S(k)$ be the probability that one access to a fact of age $k$ gives the right value. \Cref{fig:access} summarises these cases.
 
-\begin{figure}[t]
+\begin{figure}[tbp]
 \centering
 \begin{tikzpicture}[font=\footnotesize,>=Stealth,
   st/.style={draw=black!55,rounded corners=2pt,align=center,minimum width=27mm,minimum height=8mm},
