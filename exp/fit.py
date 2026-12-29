@@ -4,10 +4,11 @@ Every model gives P(answer correct | age k, compactions K). Parameters are fitte
 maximum likelihood on all seeds but one, scored by mean log loss on the seed left out.
 Lower is better. The ladder is the hill climb: each step fixes the main residual of the step before.
 """
-import glob, json, math, pathlib, sys
+import functools, glob, json, math, pathlib, re, sys
 import numpy as np
 from scipy.optimize import minimize
 from scipy.special import betaln
+from harness import holds
 from world import World
 
 DATA = pathlib.Path(__file__).parent / "data"
@@ -29,9 +30,40 @@ def inflow(seed, kmax=32):
     return _inflow[seed, kmax]
 
 
+KS = [1, 2, 3, 4, 6, 8, 10, 12, 14, 16, 20, 24, 28, 32]
+
+
+def summary_rows(model, tag, Ks=KS, field="summary"):
+    """One row per live fact and checkpoint: is the current value in the summary? Uses every fact, not only the probed ones."""
+    out = []
+    for st in load(f"state_{model}_{tag}*.jsonl"):
+        if st["K"] in Ks and st.get(field):
+            w = _world(st["seed"])
+            truth = w.truth(st["K"])
+            for (svc, attr), f in truth.items():
+                out.append(dict(model=model, seed=st["seed"], K=st["K"], k=st["K"] - f["seg"] + 1, n_live=len(truth), style=f["style"], svc=svc, attr=attr,
+                                in_state=holds(st[field], f["value"]), chars=len(st[field])))
+    return out
+
+
+@functools.lru_cache(None)
+def _world(seed, n=32):
+    return World(seed, n)
+
+
 # Each model: (names, start vector in unconstrained space, function(theta, rows) -> P(ok))
+class Rows(list):
+    """List of rows that remembers its columns."""
+    def __init__(self, x):
+        super().__init__(x); self.col = {}
+
+
 def arr(rows, key):
-    return np.array([r[key] for r in rows], float)
+    if not isinstance(rows, Rows):
+        return np.array([r[key] for r in rows], float)
+    if key not in rows.col:
+        rows.col[key] = np.array([r[key] for r in rows], float)
+    return rows.col[key]
 
 
 def m0(t, rows):
@@ -54,35 +86,40 @@ def m4(t, rows):
     C = np.exp(t[1])
     return sig(t[0]) * np.minimum(1, C / arr(rows, "n_live"))
 
-def evict(C, carry, rows, lam=0.0):
-    """Expected-value recursion. New facts are kept with odds exp(lam) relative to old ones."""
-    out = np.zeros(len(rows))
-    seeds = {}
-    for i, r in enumerate(rows):
-        seeds.setdefault(r["seed"], []).append(i)
-    for s, idx in seeds.items():
-        new, live = inflow(s)
-        surv = np.zeros((33, 33))           # surv[j, K]: fact written in segment j still held after K
-        held = 0.0
-        for K in range(1, 33):
-            old = held * carry
-            old = min(old, live[K - 1] - 0.0) * (1 - max(0.0, new[K - 1] - (live[K - 1] - (live[K - 2] if K > 1 else 0))) / max(live[K - 2] if K > 1 else 1, 1))
-            nw = new[K - 1]
-            if old + nw <= C:
-                ko = kn = 1.0
-            else:                            # find survival with odds ratio exp(lam)
-                lo, hi = -40.0, 40.0
-                for _ in range(50):
-                    mid = (lo + hi) / 2
-                    if old * sig(mid) + nw * sig(mid + lam) > C: hi = mid
-                    else: lo = mid
-                ko, kn = sig(lo), sig(lo + lam)
-            surv[1:K, K] = surv[1:K, K - 1] * carry * ko
-            surv[K, K] = kn
-            held = old * ko + nw * kn
-        for i in idx:
-            out[i] = surv[int(rows[i]["K"] - rows[i]["k"] + 1), int(rows[i]["K"])]
-    return out
+def evict_growing(C, g, carry, rows, lam):
+    return evict(C, carry, rows, lam, g)
+
+
+@functools.lru_cache(256)
+def _flows(seeds, kmax=32):
+    """Per seed and compaction: new facts, live facts, share of older facts that this segment replaces."""
+    f = [inflow(s, kmax) for s in seeds]
+    new, live = np.array([x[0] for x in f]), np.array([x[1] for x in f])
+    prev = np.concatenate([np.zeros((len(seeds), 1)), live[:, :-1]], 1)
+    return new, live, np.where(prev > 0, (new - (live - prev)) / np.maximum(prev, 1), 0.0)
+
+
+def evict(C, carry, rows, lam=0.0, g=0.0):
+    """Expected-value recursion for all seeds at once. A summary holds at most C facts. If it is over-full,
+    facts leave at random; new facts stay with odds exp(lam) relative to old ones. carry = survival when there is room."""
+    seeds, si = np.unique(arr(rows, "seed").astype(int), return_inverse=True)
+    new, live, repl = _flows(tuple(seeds.tolist()))
+    e, S = np.exp(np.clip(lam, -12, 12)), len(seeds)
+    surv = np.zeros((S, 33, 33))                 # surv[s, j, K]: fact written in segment j, still held after K
+    held = np.zeros(S)
+    for K in range(1, 33):
+        old, nw = held * carry * (1 - repl[:, K - 1]), new[:, K - 1]
+        cap = np.maximum(C, C ** (1 - g) * np.maximum(live[:, K - 1], 1) ** g) if g else C
+        # keep probabilities x/(1+x) for old and ex/(1+ex) for new facts with old*ko + new*kn = C: quadratic in x
+        a = e * (old + nw - cap); b = old + e * nw - cap * (1 + e)
+        with np.errstate(all="ignore"):
+            x = np.where(a > 1e-9, (-b + np.sqrt(np.maximum(b * b + 4 * np.maximum(a, 1e-12) * cap, 0))) / (2 * np.maximum(a, 1e-12)), np.inf)
+            ko = np.where(np.isfinite(x), x / (1 + x), 1.0); kn = np.where(np.isfinite(x), e * x / (1 + e * x), 1.0)
+        surv[:, 1:K, K] = surv[:, 1:K, K - 1] * (carry * ko)[:, None]
+        surv[:, K, K] = kn
+        held = old * ko + nw * kn
+    K, k = arr(rows, "K").astype(int), arr(rows, "k").astype(int)
+    return surv[si, K - k + 1, K]
 
 def m5(t, rows):
     return sig(t[0]) * evict(np.exp(t[1]), 1.0, rows)
@@ -93,6 +130,13 @@ def m6(t, rows):
 def m7(t, rows):
     return sig(t[0]) * evict(np.exp(t[1]), sig(t[2]), rows, t[3])
 
+def m8(t, rows):
+    """Tight re-encoding: the summary first uses a loose notation and becomes denser only when it must.
+    Capacity grows with demand from C to C*exp(t[4]) as live facts grow: C_eff = C * (N/C)^g, 0 <= g <= 1."""
+    g = sig(t[4])
+    return sig(t[0]) * evict_growing(np.exp(t[1]), g, sig(t[2]), rows, t[3])
+
+
 MODELS = {
     "M0 geometric r^k": (m0, [2.0]),
     "M1 write loss + r^(k-1)": (m1, [2.0, 2.0]),
@@ -102,6 +146,7 @@ MODELS = {
     "M5 capacity eviction": (m5, [2.0, 4.0]),
     "M6 M5 + carry loss": (m6, [2.0, 4.0, 4.0]),
     "M7 M6 + age preference": (m7, [2.0, 4.0, 4.0, 0.0]),
+    "M8 M7 + density grows": (m8, [2.0, 4.0, 4.0, 0.0, 0.0]),
 }
 
 def nll(t, f, rows, y):
@@ -110,6 +155,7 @@ def nll(t, f, rows, y):
 
 def fit(name, rows):
     f, x0 = MODELS[name]
+    rows = rows if isinstance(rows, Rows) else Rows(rows)
     y = np.array([r["grade"] == "ok" for r in rows], float)
     best = None
     starts = [np.array(x0)] + ([np.array(x0) + d for d in ([0, -0.7] + [0] * (len(x0) - 2), [0, 0.7] + [0] * (len(x0) - 2))] if len(x0) > 1 else [])
@@ -130,13 +176,39 @@ def loso(name, rows):
         per.append(v); tot += v * len(te); n += len(te)
     return tot / n, per
 
-if __name__ == "__main__":
-    models = sys.argv[1:] or sorted({pathlib.Path(p).name.split("_")[1] for p in glob.glob(str(DATA / "probe_*_w200.jsonl"))})
+def cap_only(rows):
+    """One-parameter capacity c for min(1, c/N), least squares on seed-by-K means. Used for the figure."""
+    g = {}
+    for r in rows:
+        g.setdefault((r["seed"], r["K"]), []).append((r["n_live"], r["in_state"]))
+    N = np.array([np.mean([a for a, _ in v]) for v in g.values()]); y = np.array([np.mean([b for _, b in v]) for v in g.values()])
+    cs = np.arange(2, 400, 0.5)
+    return float(cs[np.argmin([((np.minimum(1, c / N) - y) ** 2).sum() for c in cs])])
+
+
+def main():
+    """python fit.py [TAG] [MODEL ...]   TAG is the budget name in the file names, default c1500."""
+    args = sys.argv[1:]
+    tag = args.pop(0) if args and re.fullmatch(r"[cw]\d+", args[0]) else "c1500"
+    models = args or sorted({pathlib.Path(p).name.split("_")[1] for p in glob.glob(str(DATA / f"probe_*_{tag}*.jsonl"))})
+    out = {}
     for m in models:
-        rows = [r for r in load(f"probe_{m}_w200.jsonl") if r["arm"] == "SUM"]
+        rows = [dict(r, grade="ok" if r["in_state"] else "miss") for r in summary_rows(m, tag)]       # target: value present in the summary
         y = np.array([r["grade"] == "ok" for r in rows], float)
-        print(m, "rows", len(rows), "null", round(float(-np.mean(y * np.log(y.mean()) + (1 - y) * np.log(1 - y.mean()))), 4))
+        null = float(-np.mean(y * np.log(y.mean()) + (1 - y) * np.log(1 - y.mean()))) if 0 < y.mean() < 1 else 0.0
+        out[m] = dict(rows=len(rows), seeds=len({r["seed"] for r in rows}), null=null, capacity=cap_only(rows), models={})
+        print(m, "rows", len(rows), "null", round(null, 4), "c", out[m]["capacity"])
+        base = None
         for name in MODELS:
             v, per = loso(name, rows)
             t = fit(name, rows)
-            print(f"  {name:28s} LOSO log loss {v:.4f}   theta {np.round(t, 2)}")
+            base = base or per
+            d = np.array(per) - np.array(base)
+            out[m]["models"][name] = dict(loso=v, per_seed=per, theta=[float(x) for x in t], seeds_better_than_m0=int((d < 0).sum()))
+            print(f"  {name:28s} LOSO log loss {v:.4f}  better than M0 on {(d < 0).sum()}/{len(d)} seeds  theta {np.round(t, 2)}")
+    (DATA.parent / "results").mkdir(exist_ok=True)
+    (DATA.parent / "results" / ("ladder.json" if tag == "c1500" else f"ladder_{tag}.json")).write_text(json.dumps(out, indent=1))
+
+
+if __name__ == "__main__":
+    main()

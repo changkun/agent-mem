@@ -1,0 +1,11 @@
+\section{Limitations}\label{sec:limits}
+\begin{itemize}
+\item \textbf{The task is synthetic.} Facts are settings with unique numeric values in an operations log. Real facts depend on each other, can be derived again from the workspace, and are often not needed. Synthetic facts are the hard case for a summary and the easy case for text search.
+\item \textbf{Few independent runs.} Facts of one run share one summary, so the run is the unit of analysis. Opus 5.6 has \nOpusSeeds{} runs, Sonnet 5.6 \nSonnetSeeds{}, Haiku 5.5 \nHaikuSeeds{}. Differences between Sonnet and Opus are not significant evidence of anything.
+\item \textbf{Low reasoning effort.} All calls used the lowest effort setting. More effort may improve compaction and routing.
+\item \textbf{Small budget by design.} The summary budget was set to 1500 characters so that the limit appears within 32 compactions. Real harnesses use budgets that are 10 to 50 times larger. The theory says how to rescale: the position of the limit moves with $c_\sigma$. We did not test the rescaling at large budgets.
+\item \textbf{Our harness, not a product.} We wrote the prompts and tools. Claude Code, server-side compaction and other products use different rules and may do better or worse.
+\item \textbf{Calls through a command-line client} add about 1200 tokens of system text that we do not control. In a few summaries the model copied a line of that text, which uses some of the budget.
+\item \textbf{Compaction in one shot.} A real agent can decide what to write down while it works. We tested that only through the bounded note (\harness{Bidx}).
+\item \textbf{What Lean covers.} The proofs show that the conclusions follow from the model. They say nothing about whether an agent satisfies the assumptions. \Cref{thm:fano}, the independence of lookups, and the derivation of the feedback equation from the agent model are not formalised.
+\end{itemize}

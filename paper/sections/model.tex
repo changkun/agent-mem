@@ -1,0 +1,87 @@
+\section{Model}\label{sec:model}
+
+\subsection{The harness}
+The model weights are fixed during a run. Everything that decides what the model sees is the \emph{harness}:
+the system prompt, the tool descriptions, the compaction rule, the files and the lookup tools.
+\Cref{fig:harness} shows the parts and \cref{tab:harness} lists the parameters.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[font=\footnotesize,>=Stealth,
+  box/.style={draw=black!55,rounded corners=2pt,align=center,inner sep=4pt},
+  seg/.style={draw=black!45,minimum height=8mm,align=center,inner sep=2pt}]
+\node[seg,fill=black!12,minimum width=20mm] (sys) {system prompt\\$S$};
+\node[seg,fill=black!12,minimum width=17mm,right=0mm of sys] (tools) {tool desc.\\$D$};
+\node[seg,fill=blue!16,minimum width=20mm,right=0mm of tools] (sum) {summary\\$\sigma$};
+\node[seg,fill=orange!25,minimum width=15mm,right=0mm of sum] (idx) {index\\$I_n$};
+\node[seg,fill=white,minimum width=42mm,right=0mm of idx] (work) {work of the current cycle\\$g$ tokens per step};
+\node[above=0.5mm of work.north east,anchor=south east,font=\scriptsize] {compact at $\theta W$};
+\node[above=0.5mm of sys.north west,anchor=south west,font=\scriptsize] {context window $W$};
+\node[box,below=13mm of work,fill=orange!10,minimum width=40mm] (store) {external store: $n$ files\\full transcript of each cycle};
+\node[box,below=13mm of tools,fill=blue!8] (comp) {compaction\\operator $C$};
+\draw[->] (work.south) -- node[right,font=\scriptsize]{externalise ($E$)} (store.north);
+\draw[->] ($(work.south west)+(4mm,0)$) to[out=-110,in=20] node[pos=.55,above left=-1mm,font=\scriptsize]{} (comp.east);
+\draw[->] (comp.north) to[out=80,in=-110] node[left=1mm,font=\scriptsize]{rewrite} (sum.south);
+\draw[->] ($(store.west)+(0,1mm)$) to[out=170,in=-80] node[below left=-1mm and 0mm,font=\scriptsize]{lookup ($A$, $m$ tries)} ($(work.south west)+(10mm,0)$);
+\end{tikzpicture}
+\caption{The parts of a harness. After a compaction only the summary and the index remain in context. Everything else must be found again by a lookup.}
+\label{fig:harness}
+\end{figure}
+
+\begin{table}[t]
+\centering\small
+\begin{tabularx}{\textwidth}{@{}l Y Y@{}}
+\toprule
+symbol & meaning & design choice \\
+\midrule
+$W,\theta$ & context window; compaction starts at fill $\theta W$ & early or late compaction \\
+$S,D$ & tokens of system prompt and tool descriptions & fixed overhead \\
+$C$ & compaction operator & recursive (summary of summary) or rebuild (from the raw log) \\
+$\sigma$ & summary budget in tokens; it holds at most $c_\sigma$ facts & summary length \\
+$I$ & index policy & none, flat, bounded, hierarchical, or none with search by content \\
+$A,m$ & lookup tool and number of tries & \texttt{open}, \texttt{grep}, search \\
+$E$ & what is written to the store & full transcript or selected notes \\
+$V,v$ & verification; $v$ is the probability that an error is caught & tests, checks against sources \\
+$R$ & tokens reloaded after a compaction & plan, open files \\
+\midrule
+$B$ & usable budget $\theta W-S-D$ & \\
+$B'$ & budget of a cycle after the first, $B-\sigma-R$ & \\
+$k$ & compactions a fact has gone through (its age) & \\
+$n$ & files in the store & \\
+\bottomrule
+\end{tabularx}
+\caption{Harness parameters and derived quantities.}\label{tab:harness}
+\end{table}
+
+A \emph{cycle} is the work between two compactions. One cycle has about $B'/g$ steps.
+Two counters grow during a run, and they must be kept apart: the age $k$ of a fact and the size $n$ of the store.
+A third quantity, the total amount of information seen so far, grows as well.
+The conjecture speaks of ``more compactions'' and does not say which of the three is meant.
+
+\subsection{Facts}
+A task needs facts: a value, a decision, a path. At each compaction a fact that is intact in the summary stays intact with
+probability $r$, is dropped with probability $a$, or is kept with a wrong or outdated value with probability $x$, where $r+a+x=1$.
+Dropped and wrong are absorbing states of the summary.
+If a fact is dropped, the agent looks it up. A lookup returns the right value with probability $q$,
+a wrong value that is accepted with probability $s$ (a \emph{silent error}), and nothing with probability $1-q-s$ (a \emph{detected miss}).
+If a fact is wrong in the summary, the agent uses it without a lookup.
+Let $S(k)$ be the probability that one access to a fact of age $k$ gives the right value.
+
+\subsection{Runs}
+Let $h_t$ be the probability that step $t$ fails, given that all earlier steps succeeded. The probability that a run of $T$ steps succeeds is
+\begin{equation}
+P(T)=\prod_{t<T}(1-h_t).
+\end{equation}
+The \emph{horizon} at target $\tau$ is the largest $T$ with $P(T)\ge\tau$. A horizon without a stated $\tau$ has no meaning, as \cref{thm:dichotomy} shows.
+
+\subsection{Assumptions}
+\begin{enumerate}[label=\textbf{A\arabic*},leftmargin=2.4em]
+\item Facts and lookups are independent.
+\item The store holds the full transcript. Nothing is lost, only access to it.
+\item The agent knows when its summary lacks a fact, and then looks it up.
+\item The compactor does not know which facts will be needed.
+\item A step needs $d$ facts. Their ages follow a \emph{lag distribution}.
+\item A step that uses a wrong value fails, and the failure is permanent unless verification catches it.
+\item Each step also fails with a base probability $\varepsilon$ that has nothing to do with memory.
+\end{enumerate}
+These are idealisations. \Cref{sec:sim} breaks them one at a time in simulation, and \cref{sec:claude} measures which of them hold for real models.

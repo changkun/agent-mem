@@ -5,6 +5,7 @@ cadence  same 32 segments, same summary budget, compaction every c segments.
 idle     facts only in the first 4 segments, then segments without any fact.
          Measures loss from re-summarising alone, without new information.
 routing  one lookup against a store of n files, by index line or by search pattern.
+base     two values that are both in the summary: error that is not memory loss.
 rot      full context, same facts, more filler. Reading errors versus context size.
 
 Usage: python run_extra.py cadence --model M --seeds 0-3
@@ -29,15 +30,15 @@ async def ask(llm, a, state, label, w, K, tagrow):
     keys = keys[:a.n_batch]
     r = await llm(a.model, H.SYS_AGENT, H.p_batch(state, keys, label), a.effort)
     ans = H.parse_batch(r["text"], len(keys))
-    return [row(truth[k], k, x, in_state=bool(re.search(rf"\b{truth[k]['value']}\b", state)), n_live=len(truth),
+    return [row(truth[k], k, x, in_state=H.holds(state, truth[k]["value"]), n_live=len(truth),
                 tokens_in=r["in"], **tagrow) for k, x in zip(keys, ans)]
 
 
-async def recursive(llm, a, chunks):
+async def recursive(llm, a, chunks, tag):
     s, hist = "", []
     for c in chunks:
-        r = await llm(a.model, H.SYS_COMPACT, H.p_sum(s, c, a.budget_words), a.effort, tag=f"{a.seed_tag}")
-        s = H.cut(H.tag(r["text"], "summary"), a.budget_words)
+        r = await llm(a.model, H.SYS_COMPACT, H.p_sum(s, c, H.Budget(a.budget)), a.effort, tag=tag)
+        s = H.Budget(a.budget).cut(H.tag(r["text"], "summary"))
         hist.append(s)
     return hist
 
@@ -46,8 +47,8 @@ async def cadence(llm, a, seed):
     w = World(seed, 32); w.seed = seed
     async def one(c):
         chunks = ["\n".join(w.segments[i:i + c]) for i in range(0, 32, c)]
-        s = (await recursive(llm, a, chunks))[-1]
-        return await ask(llm, a, s, "memory", w, 32, dict(exp="cadence", model=a.model, seed=seed, c=c, compactions=32 // c, words=a.budget_words))
+        s = (await recursive(llm, a, chunks, str(seed)))[-1]
+        return await ask(llm, a, s, "memory", w, 32, dict(exp="cadence", model=a.model, seed=seed, c=c, compactions=32 // c, words=H.Budget(a.budget).name))
     return sum(await asyncio.gather(*[one(c) for c in (1, 2, 4, 8, 16, 32)]), [])
 
 
@@ -63,8 +64,8 @@ async def idle(llm, a, seed):
             t += rng.randint(5, 90)
             lines.append(blank._fill(svcs).replace("{t}", f"{t // 3600:02d}:{t // 60 % 60:02d}:{t % 60:02d}"))
         quiet.append(f"=== {w.fname(j)} ===\n" + "\n".join(lines))
-    hist = await recursive(llm, a, w.segments + quiet)
-    return sum(await asyncio.gather(*[ask(llm, a, hist[K - 1], "memory", w, 4, dict(exp="idle", model=a.model, seed=seed, K=K, words=a.budget_words))
+    hist = await recursive(llm, a, w.segments + quiet, str(seed))
+    return sum(await asyncio.gather(*[ask(llm, a, hist[K - 1], "memory", w, 4, dict(exp="idle", model=a.model, seed=seed, K=K, words=H.Budget(a.budget).name))
                                       for K in (4, 6, 8, 12, 16, 24, 32)]), [])
 
 
@@ -72,48 +73,75 @@ P_ROUTE = """<file_index>
 {index}
 </file_index>
 
-Each question asks for the current value of a setting. The values are in the files, not in the index. A higher file number is later, and the latest value counts. For each question name the one file that you would open first.
+The index lists files with transcripts of earlier work. A higher file number is later. Settings can change over time; the latest value counts.
 
-{qs}
+Question: {q}
 
-Reply with one line per question in the form "number: file name", nothing else."""
-P_GREP = """The transcripts of {n} earlier sessions are stored as text files, one event per line. A search tool shows lines that match a regular expression (case-insensitive), oldest first, at most 20 lines per search. Example line: "[10:42:07] orders-relay-us: heap_mb is now 1234."
+Name the one file that you would open first to find the answer. {reply}"""
+REPLY = {"name": "Reply with the file name and nothing else.",
+         "quote": "First copy the index line that fits best, then write the file name on the last line."}
+P_GREP = """Transcripts of earlier work are stored as text files, one event per line. A search tool shows lines that match a regular expression (case-insensitive), oldest first, at most 20 lines per search. Settings can change over time; the latest value counts.
 
-For each question give the one regular expression that you would search for first.
+Question: {q}
 
-{qs}
-
-Reply with one line per question in the form "number: pattern", nothing else."""
+Give the one regular expression that you would search for first. Reply with the pattern and nothing else."""
 
 
 async def routing(llm, a, seed):
-    N = a.nmax
+    """Paired design: each question keeps its target file while the store around it grows.
+
+    The search pattern is asked once per question and evaluated on every store size,
+    so differences between sizes come from the store and not from the wording."""
+    N, sizes = a.nmax, [n for n in (4, 8, 16, 32, 64, 128) if n <= a.nmax]
     w = World(seed, N); w.seed = seed
     fn = [w.fname(j + 1) for j in range(N)]
     rs = await asyncio.gather(*[llm(a.model, H.SYS_COMPACT, H.p_annot(w.segments[j], fn[j]), a.effort) for j in range(N)])
     ann = [H.cut(H.tag(r["text"], "annotation"), 30).replace("\n", " ") for r in rs]
-    async def one(n):
-        truth = w.truth(n)
-        keys = sorted(truth); random.Random(f"{seed}-{n}").shuffle(keys); keys = keys[:a.n_batch]
-        qs = "\n".join(f"{i + 1}. {H.question(k)}" for i, k in enumerate(keys))
-        r1, r2 = await asyncio.gather(
-            llm(a.model, H.SYS_AGENT, P_ROUTE.format(index="\n".join(f"{f}: {x}" for f, x in zip(fn[:n], ann[:n])), qs=qs), a.effort),
-            llm(a.model, H.SYS_AGENT, P_GREP.format(n=n, qs=qs), a.effort))
-        out = []
-        for i, k in enumerate(keys):
-            f = truth[k]
-            m = re.search(rf"^\s*{i + 1}\s*[:.]\s*(.+)$", r1["text"], re.M)
-            g = re.search(rf"^\s*{i + 1}\s*[:.]\s*(.+)$", r2["text"], re.M)
-            pick = re.search(r"seg_\d+\.log", m.group(1)).group(0) if m and re.search(r"seg_\d+\.log", m.group(1)) else ""
-            pat = g.group(1).strip().strip("`\"'/") if g else ""
-            txt, hits = H.do_grep(pat, w.segments[:n], fn[:n]) if pat else ("", 0)
-            holds_old = pick and pick in [w.fname(h["seg"]) for h in w.hist[k] if h["seg"] != f["seg"]]
-            out.append(dict(exp="routing", model=a.model, seed=seed, n=n, svc=k[0], attr=k[1], style=f["style"], updated=len(f["old"]),
-                            src=w.fname(f["seg"]), pick=pick, idx_ok=pick == w.fname(f["seg"]), idx_stale=bool(holds_old),
-                            pattern=pat, hits=hits, grep_ok=bool(re.search(rf"\b{f['value']}\b", txt)),
-                            grep_stale=not re.search(rf"\b{f['value']}\b", txt) and any(re.search(rf"\b{o}\b", txt) for o in f["old"])))
-        return out
-    return sum(await asyncio.gather(*[one(n) for n in (4, 8, 16, 32, 64, 128) if n <= N]), [])
+    truth = w.truth(N)
+    rng = random.Random(seed)
+    keys = sorted(truth); rng.shuffle(keys); keys = keys[:a.n_batch]
+
+    async def one(k):
+        f = truth[k]
+        j = f["seg"] - 1
+        others = [i for i in range(N) if i != j]
+        random.Random(f"{seed}-{k}").shuffle(others)
+        g = await llm(a.model, H.SYS_AGENT, P_GREP.format(q=H.question(k)), a.effort)
+        pat = g["text"].strip().split("\n")[0].strip().strip("`\"'")
+        async def size(n):
+            sub = sorted([j] + others[:n - 1])
+            r = await llm(a.model, H.SYS_AGENT, P_ROUTE.format(index="\n".join(f"{fn[i]}: {ann[i]}" for i in sub), q=H.question(k), reply=REPLY[a.reply]), a.effort)
+            pick = (re.findall(r"seg_\d+\.log", r["text"]) or [""])[-1]
+            txt, hits = H.do_grep(pat, [w.segments[i] for i in sub], [fn[i] for i in sub])
+            has = lambda v: H.holds(txt, v)
+            svc_files = sum(k[0] in w.segments[i] for i in sub)
+            return dict(exp="routing", model=a.model, reply=a.reply, seed=seed, n=n, svc=k[0], attr=k[1], style=f["style"], updated=len(f["old"]),
+                        src=fn[j], pick=pick, idx_ok=pick == fn[j], pattern=pat, hits=hits, grep_ok=has(f["value"]),
+                        grep_stale=not has(f["value"]) and any(has(o) for o in f["old"]), files_with_service=svc_files,
+                        attr_in_index=k[1] in ann[j], index_tokens=r["in"])
+        return await asyncio.gather(*[size(n) for n in sizes])
+    return sum(await asyncio.gather(*[one(k) for k in keys]), [])
+
+
+async def base(llm, a, seed):
+    """Baseline error of one work item: two values that are both in the summary (calibration summaries, no memory loss)."""
+    from run_e2e import p_step, pair, q_item
+    states = {}
+    for f in sorted(OUT.glob(f"state_{a.model}_c{a.budget}*.jsonl")):
+        for l in open(f):
+            d = json.loads(l)
+            if d["seed"] == seed and d.get("summary"):
+                states[d["K"]] = d["summary"]
+    w = World(seed, 32)
+    async def one(K, i):
+        truth = w.truth(K)
+        inside = [x for x in sorted(truth) if H.holds(states[K], truth[x]["value"])]
+        if len(inside) < 2:
+            return None
+        it = random.Random(f"{seed}-{K}-{i}").sample(inside, 2)
+        r = await llm(a.model, H.SYS_AGENT, p_step(states[K], "memory", q_item(K, *it)), a.effort, tag=f"base{i}")
+        return dict(exp="base", model=a.model, seed=seed, K=K, n_live=len(truth), n_held=len(inside), ok=list(pair(r["text"])) == [int(truth[x]["value"]) for x in it], text=r["text"][:80])
+    return [x for x in await asyncio.gather(*[one(K, i) for K in (2, 4, 8, 12, 16, 24) if K in states for i in range(5)]) if x]
 
 
 async def rot(llm, a, seed):
@@ -125,13 +153,14 @@ async def rot(llm, a, seed):
 
 async def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("exp", choices=["cadence", "idle", "routing", "rot"])
+    ap.add_argument("exp", choices=["cadence", "idle", "routing", "rot", "base"])
     ap.add_argument("--model", required=True)
     ap.add_argument("--seeds", default="0-3")
-    ap.add_argument("--budget-words", type=int, default=200)
+    ap.add_argument("--budget", type=int, default=1500)
     ap.add_argument("--n-batch", type=int, default=40)
     ap.add_argument("--nmax", type=int, default=128)
     ap.add_argument("--fills", type=lambda s: [int(x) for x in s.split(",")], default=[16, 64, 256])
+    ap.add_argument("--reply", default="name", choices=["name", "quote"])
     ap.add_argument("--effort", default="low")
     ap.add_argument("--concurrency", type=int, default=6)
     ap.add_argument("--max-usd", type=float, default=3.0)
@@ -139,17 +168,20 @@ async def main():
     a = ap.parse_args()
     lo, _, hi = a.seeds.partition("-")
     llm = LLM(a.concurrency, a.max_usd)
-    a.seed_tag = ""
     res = await asyncio.gather(*[globals()[a.exp](llm, a, s) for s in range(int(lo), int(hi or lo) + 1)])
     rows = [r for x in res for r in x]
     (OUT / f"{a.exp}_{a.model}{a.suffix}.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows))
     print(a.exp, a.model, "rows", len(rows), "calls", llm.calls, "cached", llm.hits, f"new {llm.spent:.2f} total {llm.total:.2f} USD")
+    if a.exp == "base":
+        for K in sorted({r["K"] for r in rows}):
+            print("  K", K, "ok", sum(r["ok"] for r in rows if r["K"] == K), "of", sum(r["K"] == K for r in rows))
+        return
     key = {"cadence": "c", "idle": "K", "routing": "n", "rot": "filler"}[a.exp]
     for v in sorted({r[key] for r in rows}):
         s = [r for r in rows if r[key] == v]
         if a.exp == "routing":
             m = lambda f: sum(r[f] for r in s) / len(s)
-            print(f"  n={v:4d} idx_ok={m('idx_ok'):.2f} idx_stale={m('idx_stale'):.2f} grep_ok={m('grep_ok'):.2f} grep_stale={m('grep_stale'):.2f}")
+            print(f"  n={v:4d} idx_ok={m('idx_ok'):.2f} files_with_service={m('files_with_service'):.1f} grep_ok={m('grep_ok'):.2f} grep_stale={m('grep_stale'):.2f}")
         else:
             m = lambda g: sum(r["grade"] == g for r in s) / len(s)
             print(f"  {key}={v:4d} ok={m('ok'):.2f} miss={m('miss'):.2f} stale={m('stale'):.2f} wrong={m('wrong'):.2f} in_state={sum(r['in_state'] for r in s)/len(s):.2f} tok={s[0]['tokens_in']}")

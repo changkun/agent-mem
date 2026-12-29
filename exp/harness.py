@@ -15,8 +15,31 @@ SYS_COMPACT = "You are the memory manager of a long-running software operations 
 SYS_AGENT = "You are a long-running software operations agent. Follow the answer format exactly." + ISOLATE
 
 
+class Budget:
+    """Size limit of the memory text. Use characters.
+
+    A word limit does not bind: larger models write `a=1,b=2,c=3` without spaces
+    and put 200 facts into 40 "words". The word unit is kept for that first run."""
+
+    def __init__(self, size, unit="chars"):
+        self.size, self.unit = size, unit
+
+    @property
+    def name(self):
+        return f"{'c' if self.unit == 'chars' else 'w'}{self.size}"
+
+    def cut(self, text):
+        return cut(text, self.size) if self.unit == "words" else text[:self.size].strip()
+
+    def rule(self, prev):
+        if self.unit == "words":
+            return f"Hard limit: {self.size} words. Everything after word {self.size} is cut off."
+        now = f" The previous text has {len(prev)} characters." if prev else ""
+        return (f"Hard limit: {self.size} characters, counting spaces and punctuation.{now} "
+                f"Everything after character {self.size} is cut off.")
+
+
 def cut(text, words):
-    """Enforce the budget the way a harness does: keep the first `words` words."""
     parts = re.findall(r"\S+\s*", text)
     return "".join(parts[:words]).strip()
 
@@ -29,7 +52,7 @@ def tag(text, name):
 def p_sum(prev, seg, budget):
     return f"""The agent's context is full and must be compacted. Rewrite the memory summary so that the agent can continue its work without the transcript. Later steps may ask for the current value of any setting. If a setting changed, keep only the latest value.
 
-Hard limit: {budget} words. Everything after word {budget} is cut off.
+{budget.rule(prev)}
 
 <previous_summary>
 {prev or "(empty)"}
@@ -47,7 +70,7 @@ Reply with the new summary inside <summary></summary> and nothing else."""
 def p_bidx(prev, seg, fname, budget):
     return f"""The agent's context is full and must be compacted. You maintain one memory note. The full transcript of every segment is saved to a file and the agent can open files later by name. Rewrite the note so that the agent can continue its work. Later steps may ask for the current value of any setting. The note may hold values directly and may hold pointers that say which file covers what. If a setting changed, the latest value counts.
 
-Hard limit: {budget} words. Everything after word {budget} is cut off.
+{budget.rule(prev)}
 
 <previous_note>
 {prev or "(empty)"}
@@ -75,7 +98,7 @@ Reply with the line inside <annotation></annotation> and nothing else."""
 def p_rebuild(segs, budget):
     return f"""The agent's context is full and must be compacted. Write a memory summary from the complete transcript so that the agent can continue its work without it. Later steps may ask for the current value of any setting. If a setting changed, keep only the latest value.
 
-Hard limit: {budget} words. Everything after word {budget} is cut off.
+{budget.rule("")}
 
 <transcript>
 {chr(10).join(segs)}
@@ -111,6 +134,11 @@ def parse_batch(text, n):
             v = m.group(2).strip().strip("*`")
             res[i] = v.rsplit(":", 1)[-1].strip().strip("*`")  # some replies repeat the question
     return res
+
+
+def holds(text, value):
+    """Is the number in the text? Digits delimit it, not word boundaries: tight summaries write RL78728."""
+    return bool(re.search(rf"(?<!\d){value}(?!\d)", text))
 
 
 def grade(ans, fact):

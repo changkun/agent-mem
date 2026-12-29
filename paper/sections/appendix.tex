@@ -1,0 +1,59 @@
+\section{Lean formalisation}\label{app:lean}
+
+The proofs use Lean 4.37.1 and Mathlib. The project contains 141 theorems. \texttt{\#print axioms} shows only the three standard axioms
+(\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}). There is no \texttt{sorry} and no added axiom.
+An independent reviewer read each statement against the text, planted a \texttt{sorry} and a false axiom to test the check, and applied each main theorem to concrete numbers to rule out empty hypotheses.
+\Cref{tab:lean} maps the text to the files in \texttt{lean/AgentMem}.
+
+\begin{table}[ht]\centering\small
+\begin{tabularx}{\textwidth}{@{}l l Y@{}}
+\toprule
+text & tag & Lean theorem \\
+\midrule
+\cref{thm:floor} & R1, R2 & \lean{phi\_eq}, \lean{alpha\_eq}, \lean{chi\_eq}, \lean{success\_eq}, \lean{success\_antitone}, \lean{success\_tendsto} \\
+ & R3, R4 & \lean{success\_no\_store}, \lean{success\_perfect\_store}, \lean{success\_eq\_one\_iff} \\
+\cref{thm:conserve} & V1, V2 & \lean{held\_eq\_min\_total}, \lean{mean\_recall\_schedule\_free}, \lean{keep\_eq} \\
+\cref{thm:cadence} & V3, V4 & \lean{oldSurvival\_antitone}, \lean{oldSurvival\_ge\_exp} \\
+\cref{thm:mixture} & R5, R6 & \lean{mixSurvival\_logConvex}, \lean{mixSurvival\_ratio\_monotone}, \lean{mixSurvival\_tendsto} \\
+\cref{thm:lag} & R7 & \lean{geomLag\_survival\_hasSum}, \lean{cutMean\_strictAnti}, \lean{uniformLag\_success\_tendsto} \\
+\cref{thm:address} & K2 & \lean{flat\_horizon\_full\_le} \\
+ & K3 & \lean{reachable\_prob\_le}, \lean{recent\_index\_reach} \\
+ & K4 & \lean{tree\_success\_eq}, \lean{tree\_success\_clog}, \lean{tree\_run\_success} \\
+ & K5 & \lean{matchSet\_eq\_singleton}, \lean{key\_space\_ge} \\
+\cref{thm:dichotomy} & H1, H2 & \lean{survival\_le\_exp\_neg\_sum}, \lean{survival\_pos\_limit\_iff\_summable}, \lean{finite\_horizon\_iff\_not\_summable} \\
+ & H3--H5 & \lean{horizon\_le\_of\_hazard\_ge}, \lean{survival\_le\_of\_linear\_hazard}, \lean{half\_le\_survival\_inv\_sq} \\
+\cref{thm:silent} & H6 & \lean{retrySuccess\_eq}, \lean{retrySuccess\_le}, \lean{horizon\_le\_of\_silent\_error} \\
+\cref{thm:log} & H7 & \lean{exists\_log\_retries}, \lean{horizon\_le\_of\_bounded\_retries}, \lean{horizon\_le\_of\_shared\_fault} \\
+\cref{thm:sqrt} & P1, P2 & \lean{meanHazard\_ge}, \lean{meanHazard\_eq\_iff}, \lean{meanHazard\_lt\_iff} \\
+\cref{thm:contam} & P3, P4 & \lean{contamination\_le\_max}, \lean{exists\_pos\_fixed\_iff}, \lean{corruption\_persists} \\
+feedback & P5 & \lean{existsUnique\_compactRate}, \lean{compactRate\_bounds}, \lean{compactRate\_lt\_one\_iff} \\
+\bottomrule
+\end{tabularx}
+\caption{Where each statement is proved.}\label{tab:lean}
+\end{table}
+
+\paragraph{What the formalisation corrected.}
+Writing the proofs changed several of our first statements.
+A failure rate that grows linearly for all $t$ is impossible, because it is a probability; the bound \Lid{H4} is now for steps up to $T$.
+The overflow bound for a flat index had ignored that the first cycle has no summary.
+A harness with a tree index was first listed with a slowly decaying run success; the correct rate for one lookup per step is $(T!)^{-\gamma}$.
+The rule ``the shorter cycle is better iff $L^*$ is below both lengths'' was wrong; the condition is $L^{*2}<L_1L_2$.
+The logarithmic retry theorem needs the absence of silent errors, which we had not stated.
+
+\section{Further simulation results}\label{app:sim}
+\begin{figure}[ht]\centering
+\includegraphics[width=.95\textwidth]{figures/sim_e4_verification}
+\caption{Left: survival of runs with and without verification. Only full detection with retries that are independent and unlimited keeps survival at one. Right: retries stop helping at $q/(q+s)$.}
+\end{figure}
+\begin{figure}[ht]\centering
+\includegraphics[width=.95\textwidth]{figures/sim_e5_sqrt_law}
+\caption{Left: failure rate per step against cycle length; black ticks mark the predicted optimum. Right: best cycle length against the slope of context rot. The square-root law breaks when one compaction loses many facts.}
+\end{figure}
+\begin{figure}[ht]\centering
+\includegraphics[width=.95\textwidth]{figures/sim_e6_contamination}
+\caption{Left: share of wrong facts in the steady state against the verification rate. With only 40 facts, chance removes all errors slightly below the threshold. Right: if steps read the whole log, old errors decay as a power of the log length and not exponentially.}
+\end{figure}
+\begin{figure}[ht]\centering
+\includegraphics[width=.95\textwidth]{figures/sim_e7_feedback}
+\caption{Left: lookups raise the compaction rate, but below the bound. Right: a step that needs too many facts at once takes hundreds of compactions.}
+\end{figure}

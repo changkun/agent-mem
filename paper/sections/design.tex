@@ -1,0 +1,65 @@
+\section{Harness design}\label{sec:design}
+
+The conjecture is about agents, but almost every term in the theory is set by the harness.
+For one needed fact of age $k$ in a store of $n$ files, the failure probability is approximately
+\begin{equation}\label{eq:budget}
+h_{\mathrm{fact}}\;\approx\;\underbrace{(1-p_k)}_{\text{not in summary}}\Bigl[\underbrace{b}_{\text{gap not noticed}}+(1-b)\underbrace{(1-q_m(n))}_{\text{lookup fails}}\Bigr]
+\;+\;\underbrace{x_k}_{\text{wrong in summary}}\;+\;\underbrace{\rho_{\mathrm{ctx}}}_{\text{misread in context}} ,
+\end{equation}
+where $p_k$ is the probability that the fact is intact in the summary, $b$ the probability that the agent does not notice the gap, and $q_m(n)$ the lookup success within $m$ tries.
+A design change is useful only if it reduces the largest term.
+
+\subsection{Who controls what}
+\begin{table}[ht]\centering\small
+\begin{tabularx}{\textwidth}{@{}l Y Y Y@{}}
+\toprule
+term & harness controls & model contributes & task sets \\
+\midrule
+$p_k$ & $\sigma$, format of the summary, what counts as worth keeping & density of the summary (facts per token) & live facts $N$, lag \\
+$b$ & prompt that says what the store holds; explicit list of what was dropped & calibration & cost of a gap \\
+$q_m(n)$ & index type, annotation content, tool, reply format, tries $m$ & query formulation, reading the index & how distinct names are \\
+$x_k$ & marking replaced values; rebuild from the log & copying errors, conflict handling & update rate \\
+$\rho_{\mathrm{ctx}}$ & trigger $\theta$, tokens per lookup & context rot & tokens per step \\
+$v$ & tests, checks against the source & self-check & whether results can be checked \\
+\bottomrule
+\end{tabularx}
+\caption{Which side controls each term of \cref{eq:budget}.}\label{tab:control}
+\end{table}
+
+\subsection{Decisions in order}
+\begin{enumerate}
+\item \textbf{Compare $N$ with $c_\sigma$.} $N$ is the number of facts that are still valid and may be needed; $c_\sigma$ is the number the summary holds.
+If $N<c_\sigma$, the number of compactions hardly matters and a store adds little. If $N>c_\sigma$, no compaction prompt can keep everything (\cref{thm:fano}), and the store decides the result.
+\item \textbf{With $N>c_\sigma$, work on the lookup, not on the summary.} The long-run access success is the floor $\tilde q$, which does not contain $r$ (\cref{thm:floor}).
+\item \textbf{Choose the index by the names in the data.} If facts have distinct names that the agent knows, use text search; it does not decay with $n$. If names vary or repeat, a one-line annotation per file works, but its use must be made reliable (see the next point). Beyond the size where a flat index fails, use an index by \emph{topic}. An index by time adds no information per level.
+\item \textbf{Make the agent quote before it chooses.} On Haiku 5.5, a reply that contains only the file name fell to \rHaikuNameLast{} correct at 128 files. Copying the matching index line first gave \rHaikuQuoteLast{} with the same index (\cref{sec:claude}).
+\item \textbf{Write names into annotations.} The annotation is the search key of the file. A list of the entities and settings in the file is better than a description of the activity.
+\item \textbf{Keep current values apart from history.} Text search over a transcript also finds outdated values. A state file that is overwritten, next to a log that is only appended to, removes stale matches ($s\to0$), and \cref{thm:silent} shows that $s$ sets the ceiling for any number of retries.
+\item \textbf{Say what was dropped.} The summary should list the topics that it does not cover. An unnoticed gap costs more than a failed lookup, because no retry follows.
+\item \textbf{Verify where results are written back.} If a result uses $d$ stored results, the check must catch more than $1-1/d$ of the errors (\cref{thm:contam}). For $d=2$ this is one half.
+\item \textbf{Make retries different.} A second try with the same query is not independent. Change the key, then the tool, then read the file in full.
+\item \textbf{Set the trigger last.} Estimate $\beta$ (rise of the failure rate per step as the context fills) and $\ell$ (extra failures caused by one compaction). If the summary is dense, $\ell$ is small and early compaction is better. If each compaction loses facts that are needed soon, compact late.
+\end{enumerate}
+
+\subsection{Diagnosis from logs}
+\begin{table}[ht]\centering\small
+\begin{tabularx}{\textwidth}{@{}Y Y Y@{}}
+\toprule
+observation & likely cause & change \\
+\midrule
+failure rate is constant from the first step & $\varepsilon$, not memory & model, prompt, step size \\
+failures start after a certain amount of information, not after a certain number of compactions & $N$ passed $c_\sigma$ & larger $\sigma$, or add a store \\
+needed value is in the store but was never looked up & gap not noticed, $b$ & list what was dropped; instruct to check \\
+lookup opened a wrong file & index confusion, $q(n)$ & quote first, names in annotations, topic levels \\
+lookup found an older value & stale match, $s$ & separate state file, mark replaced values \\
+failure rate keeps rising with constant lookup quality & inherited errors, $\rho>1$ & verify before writing \\
+several compactions per step & lookups fill the context & smaller lookup results, larger $W$ \\
+\bottomrule
+\end{tabularx}
+\caption{What a log can tell about the limiting term.}\label{tab:diagnosis}
+\end{table}
+
+\subsection{What a harness cannot fix}
+It cannot remove the baseline failure rate $\varepsilon$ without verification, and it cannot verify what has no check.
+It cannot raise the number of facts per summary token beyond the information bound.
+It cannot make a lookup succeed if the agent does not know what to look for.

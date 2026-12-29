@@ -14,6 +14,11 @@ def test_grade():
         ["ok", "ok", "stale", "wrong", "miss", "miss"]
 
 
+def test_holds_dense_notation():
+    assert H.holds("fraud: RL78728*HM68989", "78728") and H.holds("a=1234,b", "1234")
+    assert not H.holds("178728 787281", "78728")
+
+
 def test_truth_is_latest_value_in_text():
     for seed in range(5):
         w = World(seed, 32)
@@ -31,3 +36,8 @@ def test_cut():
 def test_grep_cap():
     txt, n = H.do_grep("x", ["h\n" + "\n".join(["x"] * 30)], ["seg_001.log"])
     assert n == 30 and "10 more" in txt
+
+
+def test_char_budget_binds_without_spaces():
+    b = H.Budget(50)
+    assert len(b.cut("a=1," * 100)) == 50 and "characters" in b.rule("x")

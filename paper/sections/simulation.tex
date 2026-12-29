@@ -1,0 +1,57 @@
+\section{Simulation}\label{sec:sim}
+
+The simulator does not evaluate the formulas. It moves tokens into a context, compacts at the trigger, tracks the state of every fact,
+and finds a file by picking the best match among all files. Each formula of \cref{sec:theory} is then compared with the simulated outcome.
+All parameter values are assumptions, not fits. The simulator tests whether the theory follows from the mechanism, and what happens when an assumption is broken.
+It cannot show that real agents behave this way. That is the job of \cref{sec:claude}.
+
+\subsection{Claims that held}
+\begin{itemize}
+\item \textbf{Floor} (\cref{thm:floor}): largest error 0.009 over ages 0 to 40 for three harnesses (\cref{fig:simfloor}, left).
+\item \textbf{Levelling off} (\cref{thm:lag}): the failure rate per step reaches the predicted plateau for geometric, uniform and power-law lags (\cref{fig:simfloor}, right).
+\item \textbf{Retention from capacity} (\cref{thm:conserve}): a summary with 60 slots and 20 new facts per compaction gives $r=0.75$, as predicted, with error 0.003. Recursive and rebuilt summaries have the same mean recall (0.100) if all facts are equally likely to be needed.
+\item \textbf{Addressing} (\cref{thm:address}): at $n=4096$ files the success of one lookup is 1.00 with an exact key, 0.88 with a topic tree, 0.43 with flat vector search, and 0.02 with a bounded index (\cref{fig:simindex}, left).
+\item \textbf{Horizon}: the formula for $h_t$ predicts the 50\% horizon of 343 combinations of harness and parameters with a median error of 3.6\% and a worst error of 20\%.
+\item \textbf{No limit under verification} (\cref{thm:log}): with full error detection and a logarithmic number of independent retries, 1.000 of the runs survive 20\,000 steps. The mean cost per step stays constant.
+\end{itemize}
+
+\begin{figure}[t]\centering
+\includegraphics[width=.95\textwidth]{figures/sim_e1_floor}
+\caption{Left: success of one access against age. Lines are \cref{thm:floor}, points are simulated. Right: failure rate per step against the number of compactions so far. It rises and then levels off.}\label{fig:simfloor}
+\end{figure}
+\begin{figure}[t]\centering
+\includegraphics[width=.95\textwidth]{figures/sim_e3_index}
+\caption{Left: lookup success against store size. The decay is a property of the index, not of the store. Right: 50\% horizon against window size for six harnesses with the same model parameters.}\label{fig:simindex}
+\end{figure}
+
+\subsection{Claims that failed or had to be narrowed}
+These changed the theory or its stated conditions.
+\begin{itemize}
+\item \textbf{Early loss rates do not extrapolate}, and the error can have either sign (\cref{fig:simextra}). If facts differ in retention, a geometric fit to the first 5 compactions is 51 times too low at compaction 40. If a summary first fills up, there is no loss at all in the first compactions; recall is 1.00 at 5, 0.83 at 12 and 0.15 at 30. A benchmark with few compactions can miss the effect completely.
+\item \textbf{An almost exact key is not an exact key.} If 1\% of the files match a query by accident, search success at 4096 files falls from 1.00 to 0.03. It follows $\frac{1-(1-\kappa)^n}{n\kappa}$ for collision rate $\kappa$.
+\item \textbf{A tree over time is worse than no tree.} The $n^{-\gamma}$ law needs a constant success per hop. If a parent label is only an average of unrelated children, as in a chronological tree, success at 4096 files is 0.015.
+\item \textbf{Retries that repeat the same mistake.} If 1\% of the lookups fail for a reason that all retries share, survival at 20\,000 steps falls from 1.000 to 0.223.
+\item \textbf{False belief.} If the agent does not notice in 5\% of the cases that its summary lacks a fact, a \emph{perfect} store no longer helps: the 50\% horizon falls from more than 5000 steps to 611. At 20\% it is 190.
+\item \textbf{The square-root law needs small losses.} For $r=0.95$ the best cycle length follows $\sqrt{2\ell/\beta}$ within 25\%. When each compaction loses many facts ($r=0.6$), $\ell$ is not constant and the best cycle is much shorter than the law says.
+\item \textbf{Growth without bound is possible if errors are inherited.} If results feed later steps, the share of wrong steps is up to 54 times that of independent steps once a step reads more than one earlier result (\cref{fig:simstress}, right). This is the one mechanism we found in which the failure rate keeps growing at a fixed lookup quality.
+\item \textbf{A second way to stall.} A step that needs more facts at once than fit into one cycle after losses, $d\,c\,(1-r)>B'$ for $c$ tokens per fact, does not finish in practice.
+\end{itemize}
+
+\begin{figure}[t]\centering
+\includegraphics[width=.95\textwidth]{figures/sim_e2_extrapolation}
+\caption{A geometric fit to early compactions is too pessimistic if facts differ (left) and too optimistic if the summary has not filled up yet (right).}\label{fig:simextra}
+\end{figure}
+\begin{figure}[t]\centering
+\includegraphics[width=\textwidth]{figures/sim_e8_stress}
+\caption{Left: simulated over predicted 50\% horizon when one assumption is broken. Unnoticed gaps (``false belief'') hurt most, foresight of the compactor helps most, and verification removes most of the difference. Right: share of wrong steps when steps read earlier results.}\label{fig:simstress}
+\end{figure}
+
+\subsection{Harness against model}
+We compared adding a store to the harness with halving both the loss per compaction and the baseline error of the model.
+The harness change gives the larger gain in 56\% of the parameter combinations, and in all combinations with a baseline error of at most 0.002 per step (\cref{fig:simmap}).
+If the model fails often for reasons unrelated to memory, a better model helps more. The harness becomes the limit as models get more reliable.
+
+\begin{figure}[t]\centering
+\includegraphics[width=\textwidth]{figures/sim_e9_map}
+\caption{50\% horizon by harness for a low and a high baseline error, and the ratio of the gain from a store to the gain from a better model (blue: store wins).}\label{fig:simmap}
+\end{figure}

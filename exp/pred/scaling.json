@@ -1,0 +1,28 @@
+{
+ "claude-sonnet-5-6": {
+  "c1500": {
+   "least_squares": 152.0,
+   "mean_peak": 147.0,
+   "never_full": false,
+   "n_runs": 3
+  },
+  "C": {
+   "600": 60.8,
+   "3000": 304.0
+  },
+  "lower_bound_only": false
+ },
+ "claude-opus-5-6": {
+  "c1500": {
+   "least_squares": 201.0,
+   "mean_peak": 198.0,
+   "never_full": true,
+   "n_runs": 2
+  },
+  "C": {
+   "600": 80.4,
+   "3000": 402.0
+  },
+  "lower_bound_only": true
+ }
+}

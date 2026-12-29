@@ -1,0 +1,157 @@
+"""Figures of the Claude section. Reads exp/data and exp/results, writes paper/figures/claude_*.pdf."""
+import glob, json, pathlib, sys
+import numpy as np
+HERE = pathlib.Path(__file__).parent
+sys.path[:0] = [str(HERE), str(HERE.parent / "paper")]
+import figstyle as S
+from fit import load
+plt = S.use()
+FIG = HERE.parent / "paper" / "figures"
+MODELS = ["claude-haiku-5-5", "claude-sonnet-5-6", "claude-opus-5-6"]
+ARMS = ["FULL", "SUM", "REBUILD", "IDX", "BIDX", "GREP"]
+ok = lambda r: r["grade"] == "ok"
+
+
+def cluster_ci(rows, f=ok, B=1000):
+    """Mean with a 95% bootstrap interval over runs (seeds), because facts of one run share a summary."""
+    g = {}
+    for r in rows:
+        g.setdefault(r["seed"], []).append(float(f(r)))
+    m = np.array([np.mean(v) for v in g.values()]); n = np.array([len(v) for v in g.values()])
+    est = float((m * n).sum() / n.sum())
+    if len(m) == 1:
+        return est, est, est
+    i = np.random.default_rng(0).integers(0, len(m), (B, len(m)))
+    b = (m[i] * n[i]).sum(1) / n[i].sum(1)
+    return est, *np.percentile(b, [2.5, 97.5])
+
+
+def line(ax, xs, groups, color, marker, label, f=ok, **kw):
+    e = np.array([cluster_ci(g, f) for g in groups])
+    ax.plot(xs, e[:, 0], color=color, marker=marker, label=label, mec="white", mew=0.7, **kw)
+    ax.fill_between(xs, e[:, 1], e[:, 2], color=color, alpha=0.13, lw=0)
+    return e
+
+
+def probe_fig():
+    ms = [m for m in MODELS if glob.glob(str(HERE / f"data/probe_{m}_c1500*.jsonl"))]
+    fig, axs = plt.subplots(1, len(ms), figsize=(6.5, 2.5), sharey=True, squeeze=False)
+    for ax, m in zip(axs[0], ms):
+        rows = load(f"probe_{m}_c1500*.jsonl")
+        for a in ARMS:
+            ks = sorted({r["K"] for r in rows if r["arm"] == a})
+            if ks:
+                line(ax, ks, [[r for r in rows if r["arm"] == a and r["K"] == k] for k in ks], S.HARNESS_COLOR[a], S.HARNESS_MARK[a], a,
+                     ls="--" if a == "FULL" else "-")
+        ax.set_xscale("log", base=2); ax.set_xticks([1, 2, 4, 8, 16, 32], ["1", "2", "4", "8", "16", "32"])
+        ax.set_title(S.MODEL_LABEL[m]); ax.set_xlabel("compactions so far, K"); ax.set_ylim(0, 1.03)
+    axs[0][0].set_ylabel("share of answers correct")
+    h, l = axs[0][0].get_legend_handles_labels()
+    fig.legend(h, l, ncol=6, loc="upper center", bbox_to_anchor=(0.5, 1.07))
+    fig.tight_layout(); fig.savefig(FIG / "claude_probe.pdf"); plt.close(fig)
+
+
+def isolation_fig():
+    fig, axs = plt.subplots(1, 3, figsize=(6.5, 2.35))
+    H = "claude-haiku-5-5"
+    ax = axs[0]
+    idle = load(f"idle_{H}.jsonl"); ks = sorted({r["K"] for r in idle})
+    line(ax, ks, [[r for r in idle if r["K"] == k] for k in ks], S.AQUA, "o", "no new facts", f=lambda r: r["in_state"])
+    s = [r for r in load(f"probe_{H}_c1500*.jsonl") if r["arm"] == "SUM" and r["K"] >= 4]; ks = sorted({r["K"] for r in s})
+    line(ax, ks, [[r for r in s if r["K"] == k] for k in ks], S.BLUE, "s", "8 new facts each", f=lambda r: r["in_state"])
+    ax.set_title("(a) more compactions"); ax.set_xlabel("compactions, K"); ax.set_ylabel("share of facts in summary"); ax.legend(loc="lower left")
+    ax = axs[1]
+    for i, m in enumerate(MODELS):
+        c = load(f"cadence_{m}*.jsonl")
+        if c:
+            xs = sorted({r["compactions"] for r in c})
+            line(ax, xs, [[r for r in c if r["compactions"] == x] for x in xs], S.MODEL_COLOR[m], "osD"[i], S.MODEL_LABEL[m], f=lambda r: r["in_state"])
+    ax.set_xscale("log", base=2); ax.set_xticks([1, 2, 4, 8, 16, 32], ["1", "2", "4", "8", "16", "32"])
+    ax.set_title("(b) same information"); ax.set_xlabel("number of compactions"); ax.legend(loc="best")
+    ax = axs[2]
+    for i, m in enumerate(MODELS):
+        c = load(f"rot_{m}*.jsonl")
+        if c:
+            fs = sorted({r["filler"] for r in c})
+            xs = [np.mean([r["tokens_in"] for r in c if r["filler"] == f]) / 1e3 for f in fs]
+            line(ax, xs, [[r for r in c if r["filler"] == f] for f in fs], S.MODEL_COLOR[m], "osD"[i], S.MODEL_LABEL[m])
+    ax.set_xscale("log"); ax.set_xticks([16, 40, 150], ["16", "40", "150"]); ax.minorticks_off()
+    ax.set_title("(c) everything in context"); ax.set_xlabel("context, thousand tokens"); ax.set_ylabel("share correct"); ax.legend(loc="lower left")
+    for a in axs:
+        a.set_ylim(0, 1.03)
+    fig.tight_layout(); fig.savefig(FIG / "claude_isolation.pdf"); plt.close(fig)
+
+
+def routing_fig():
+    ms = [m for m in MODELS if glob.glob(str(HERE / f"data/routing_{m}_quote.jsonl"))]
+    fig, axs = plt.subplots(1, len(ms), figsize=(6.5, 2.35), sharey=True, squeeze=False)
+    for ax, m in zip(axs[0], ms):
+        for suf, lab, key, col, mk in (("name", "index, reply with name only", "idx_ok", S.ORANGE, "^"), ("quote", "index, quote the line first", "idx_ok", S.VIOLET, "v"),
+                                       ("name", "one text search", "grep_ok", S.AQUA, "D")):
+            rows = load(f"routing_{m}_{suf}.jsonl")
+            for r in rows:
+                r["seed"] = (r["seed"], r["svc"], r["attr"])     # question is the unit, one call each
+            ns = sorted({r["n"] for r in rows})
+            line(ax, ns, [[r for r in rows if r["n"] == n] for n in ns], col, mk, lab, f=lambda r: r[key])
+        ax.set_xscale("log", base=2); ax.set_xticks(ns, [str(n) for n in ns]); ax.set_ylim(0, 1.03)
+        ax.set_title(S.MODEL_LABEL[m]); ax.set_xlabel("files in the store, n")
+    axs[0][0].set_ylabel("right file (or line) at first try")
+    h, l = axs[0][0].get_legend_handles_labels()
+    fig.legend(h, l, ncol=3, loc="upper center", bbox_to_anchor=(0.5, 1.08))
+    fig.tight_layout(); fig.savefig(FIG / "claude_routing.pdf"); plt.close(fig)
+
+
+def ladder_fig():
+    d = json.loads((HERE / "results" / "ladder.json").read_text())
+    ms = [m for m in MODELS if m in d]
+    fig, axs = plt.subplots(1, 2, figsize=(6.5, 2.7), gridspec_kw=dict(width_ratios=[1.25, 1]))
+    ax = axs[0]
+    names = list(d[ms[0]]["models"])
+    for i, m in enumerate(ms):
+        v = [d[m]["models"][n]["loso"] for n in names]
+        ax.plot(v, range(len(names)), ls="none", marker="osD"[i], color=S.MODEL_COLOR[m], label=S.MODEL_LABEL[m], mec="white", mew=0.7, ms=6.5)
+    ax.set_yticks(range(len(names)), names); ax.invert_yaxis(); ax.set_xlabel("held-out log loss (lower is better)"); ax.set_title("(a) model ladder"); ax.legend(loc="lower right"); ax.grid(axis="y", lw=0.4)
+    ax = axs[1]
+    for i, m in enumerate(ms):
+        rows = [r for r in load(f"probe_{m}_c1500*.jsonl") if r["arm"] == "SUM"]
+        ks = sorted({r["K"] for r in rows})
+        N = [np.mean([r["n_live"] for r in rows if r["K"] == k]) for k in ks]
+        e = np.array([cluster_ci([r for r in rows if r["K"] == k], lambda r: r["in_state"]) for k in ks])
+        ax.errorbar(N, e[:, 0], yerr=[e[:, 0] - e[:, 1], e[:, 2] - e[:, 0]], ls="none", marker="osD"[i], color=S.MODEL_COLOR[m], mec="white", mew=0.7, elinewidth=1, label=S.MODEL_LABEL[m])
+        C = d[m]["capacity"]; x = np.geomspace(6, 230, 200)
+        ax.plot(x, np.minimum(1, C / x), color=S.MODEL_COLOR[m], lw=1.2)
+    ax.set_xscale("log"); ax.set_xticks([8, 25, 50, 100, 200], ["8", "25", "50", "100", "200"]); ax.minorticks_off(); ax.set_ylim(0, 1.05)
+    ax.set_xlabel("live facts so far, N"); ax.set_ylabel("share of facts in summary"); ax.set_title(r"(b) recall and $\min(1, c_\sigma/N)$"); ax.legend(loc="lower left")
+    fig.tight_layout(); fig.savefig(FIG / "claude_ladder.pdf"); plt.close(fig)
+
+
+def e2e_fig():
+    res = [(m, json.loads(p.read_text()), json.loads((HERE / "pred" / f"{m}.json").read_text())) for m in MODELS if (p := HERE / "results" / f"e2e_{m}.json").exists()]
+    cells = [(m, a, r[a], pr["arms"][a]) for m, r, pr in res for a in ("SUM", "IDX", "GREP", "FULL") if a in r]
+    if not cells:
+        return
+    nc = min(4, len(cells)); nr = -(-len(cells) // nc)
+    fig, axs = plt.subplots(nr, nc, figsize=(6.5, 2.0 * nr + 0.35), sharex=True, sharey=True, squeeze=False)
+    for ax in axs.flat[len(cells):]:
+        ax.axis("off")
+    for ax, (m, a, r, p) in zip(axs.flat, cells):
+        T = np.arange(0, len(r["survival"]) + 1)
+        o = np.array([1] + r["survival"])
+        ax.fill_between(T, np.clip(o - r["band"], 0, 1), np.clip(o + r["band"], 0, 1), step="post", color=S.INK2, alpha=0.13, lw=0)
+        ax.step(T, o, where="post", color=S.INK, lw=1.6, label="observed, 95% band")
+        for n, c, ls in (("theory", S.BLUE, "-"), ("geom", S.ORANGE, "--"), ("const", S.AQUA, ":")):
+            ax.plot(T, [1] + p[n]["survival"], color=c, ls=ls, lw=1.5, label={"theory": "capacity theory", "geom": "geometric $r^k$", "const": "constant rate"}[n])
+        ax.set_title(f"{S.MODEL_LABEL[m]}, {a} ({r['n_runs']} runs)", fontsize=7.5); ax.set_ylim(0, 1.03)
+    for ax in axs[-1]:
+        ax.set_xlabel("steps, T")
+    for ax in axs[:, 0]:
+        ax.set_ylabel("runs without failure")
+    h, l = axs[0][0].get_legend_handles_labels()
+    fig.legend(h, l, ncol=4, loc="upper center", bbox_to_anchor=(0.5, 1.04))
+    fig.tight_layout(); fig.savefig(FIG / "claude_e2e.pdf"); plt.close(fig)
+
+
+if __name__ == "__main__":
+    for f in (probe_fig, isolation_fig, routing_fig, ladder_fig, e2e_fig):
+        if len(sys.argv) < 2 or f.__name__[:-4] in sys.argv[1:]:
+            f(); print("wrote", f.__name__)

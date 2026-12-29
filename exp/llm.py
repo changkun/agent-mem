@@ -12,6 +12,10 @@ EMPTY = pathlib.Path(tempfile.gettempdir()) / "agentmem_empty"
 EMPTY.mkdir(exist_ok=True)
 
 
+class Refused(Exception):
+    """The provider's safety classifier declined the message. It is recorded and not retried or reworded."""
+
+
 class LLM:
     def __init__(self, concurrency=12, budget_usd=5.0):
         self.sem = asyncio.Semaphore(concurrency)
@@ -27,6 +31,8 @@ class LLM:
             d = json.loads(f.read_text())
             self.hits += 1
             self.total += d["cost"]
+            if d.get("refusal"):
+                raise Refused(model)
             return d
         async with self.sem:
             if self.spent > self.budget:
@@ -43,6 +49,8 @@ class LLM:
         self.calls += 1
         self.spent += d["cost"]
         self.total += d["cost"]
+        if d.get("refusal"):
+            raise Refused(model)
         return d
 
     async def _run(self, model, system, prompt, effort):
@@ -63,6 +71,8 @@ class LLM:
                 p.kill()
             return None
         served = [m for m in d.get("modelUsage", {})]
+        if d.get("stop_reason") == "refusal" and served == [model]:
+            return {"text": "", "refusal": True, "cost": d["total_cost_usd"], "served": served, "in": 0, "out": 0}
         if d.get("is_error") or model not in served:
             return None
         u = d["usage"]

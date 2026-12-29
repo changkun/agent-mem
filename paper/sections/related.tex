@@ -1,0 +1,32 @@
+\section{Related work}\label{sec:related}
+
+\paragraph{Overlap with prior theory.} Several of our ingredients are known, and we claim no priority for them.
+\Citet{tirmazi2026compaction} model one compaction as a game and show that the needed summary budget equals a one-way communication complexity.
+\Citet{guo2026filtering} prove the bound of \cref{thm:fano} and show that a store of bounded capacity forgets on a time scale set by capacity and insertion rate.
+\Citet{colaco2026keep} give a Fano bound for repeated summaries.
+\Citet{zou2026decision} define distortion by the loss in decision quality, so they allow more forgetting than a count of recalled facts does.
+\Citet{chaves2026window} find an interior optimum for the compaction threshold in token cost; \cref{thm:sqrt} is the same law for failure rate.
+\Citet{zhao2026harnessing} derive a square-root interval for verification and a logarithmic number of checks.
+\Citet{lam2026governing} separate drift under repeated rewriting from drift against a fixed log.
+\Citet{mason2026paging} treat the context as a page cache; the working-set idea goes back to \citet{denning1968working}.
+\Citet{wang2026dependable} write run survival as a product with a recovery rate.
+We did not find the floor formula of \cref{thm:floor} for a summary with a store, the separation of compaction count from information volume (\cref{thm:conserve,thm:cadence}), the index bound of \cref{thm:address}(a), or machine-checked proofs of such results. This is the outcome of about 25 searches and not a proof of absence.
+
+\paragraph{Evidence for the conjecture.}
+\Citet{zerhoudi2026cliff} and \citet{zahn2026facts} report that rules and constraints vanish from summaries within a few compactions.
+\Citet{sinha2026illusion} find that accuracy per step falls with the number of steps, in part because the model sees its own errors.
+\Citet{kwa2025horizon} measure finite time horizons for every agent they test.
+Accuracy falls with context length \citep{liu2024lost,hsieh2024ruler,hong2025contextrot} and over many turns \citep{laban2026lost}.
+
+\paragraph{Evidence against it.}
+\Citet{belcak2026long} find that frequent compaction costs little accuracy on long tasks.
+\Citet{salle2026friendly} find no effect of the compaction threshold on the score of two of three models, although rules do vanish from the summaries.
+\Citet{yu2026memagent} train a memory of fixed size that is overwritten at each segment and still works at 3.5 million tokens; there the question is known in advance, which breaks A4.
+\Citet{meyerson2025million} complete over a million dependent steps without an error through small steps and voting, which is \cref{thm:log} in practice.
+\Citet{ord2025halflife} finds that a constant hazard fits time-horizon data, which supports a finite horizon but not an accelerating failure rate.
+
+\paragraph{Harness studies.}
+\Citet{zhang2026harness} cross three models with three harnesses and attribute 7.8 times more variance to the harness than to the model.
+\Citet{saha2026delivery} report that agents did not look up stored facts on their own, a direct violation of A3.
+\Citet{packer2023memgpt} introduced the paging design that our \harness{Idx} and \harness{Grep} classes describe, and \citet{rajasekaran2025context} is a provider guide to the design choices in \cref{tab:harness}.
+\Citet{sen2026grep} and \citet{shao2026scale} compare search methods as the store grows, with results that depend on the harness.

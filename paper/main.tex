@@ -1,0 +1,50 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,tabularx,array,graphicx,xcolor,enumitem,caption}
+\usepackage[round,authoryear]{natbib}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit,calc}
+\usepackage[colorlinks,allcolors=blue!50!black]{hyperref}
+\usepackage[capitalise,noabbrev]{cleveref}
+\captionsetup{font=small,labelfont=bf}
+\setlist{itemsep=2pt,topsep=3pt}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{assumption}{Assumption}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\lean}[1]{\texttt{\small #1}}
+\newcommand{\Lid}[1]{\textsf{\small[#1]}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\harness}[1]{\textsc{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\input{numbers.tex}
+
+\title{\textbf{How Long Can an Agent Run on External Memory?}\\[4pt]
+\large A harness-dependent theory of compaction and lookup,\\ with machine-checked proofs, simulation and tests on Claude models}
+\author{Changkun\\ \small\url{https://github.com/changkun/agent-mem}}
+\date{29 December 2026}
+
+\begin{document}
+\maketitle
+\input{sections/abstract}
+\input{sections/intro}
+\input{sections/model}
+\input{sections/theory}
+\input{sections/simulation}
+\input{sections/claude}
+\input{sections/verdict}
+\input{sections/design}
+\input{sections/related}
+\input{sections/limits}
+\bibliographystyle{plainnat}
+\bibliography{refs}
+\appendix
+\input{sections/appendix}
+\end{document}

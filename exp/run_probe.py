@@ -1,11 +1,11 @@
 """Probe experiment: build one compaction chain per seed, probe recall at checkpoints.
 
-Usage: python run_probe.py --model M --seeds 0-9 --budget-words 200 --arms FULL,SUM,...
-Writes exp/data/probe_<model>_w<words>.jsonl (one row per probed fact) and
-exp/data/state_<model>_w<words>.jsonl (every summary, note and annotation).
+Usage: python run_probe.py --model M --seeds 0-9 --budget 1500 --arms FULL,SUM,...
+Writes exp/data/probe_<model>_<budget>.jsonl (one row per probed fact) and
+exp/data/state_<model>_<budget>.jsonl (every summary, note and annotation).
 """
 import argparse, asyncio, json, pathlib, random, re
-from llm import LLM
+from llm import LLM, Refused
 from world import World
 import harness as H
 
@@ -27,8 +27,12 @@ async def chain(llm, model, seed, words, arms, kmax, n_batch, n_tool, effort):
                 p = H.p_sum(s, segs[j], words)
             else:
                 p = H.p_bidx(s, segs[j], fn[j], words)
-            r = await llm(model, H.SYS_COMPACT, p, effort, tag=f"{seed}")
-            s = H.cut(H.tag(r["text"], "summary"), words)
+            try:
+                r = await llm(model, H.SYS_COMPACT, p, effort, tag=f"{seed}")
+            except Refused:               # the chain ends here; later checkpoints do not exist
+                print(f"refused: {model} seed {seed} {kind} compaction {j + 1}")
+                return hist + [None] * (kmax - j)
+            s = words.cut(H.tag(r["text"], "summary"))
             hist.append(s)
         return hist
 
@@ -42,7 +46,7 @@ async def chain(llm, model, seed, words, arms, kmax, n_batch, n_tool, effort):
         recursive("BIDX") if "BIDX" in arms else asyncio.sleep(0),
         annot() if "IDX" in arms else asyncio.sleep(0))
     for j in range(kmax):
-        states.append(dict(model=model, seed=seed, words=words, K=j + 1, summary=S and S[j], note=N and N[j], annotation=A and A[j]))
+        states.append(dict(model=model, seed=seed, words=words.name, K=j + 1, summary=S and S[j], note=N and N[j], annotation=A and A[j]))
 
     async def probe(K, arm):
         truth = w.truth(K)
@@ -50,6 +54,8 @@ async def chain(llm, model, seed, words, arms, kmax, n_batch, n_tool, effort):
         rng = random.Random(f"{seed}-{K}")
         rng.shuffle(keys)
         text = None
+        if (arm in ("SUM", "IDX", "GREP") and S[K - 1] is None) or (arm == "BIDX" and N[K - 1] is None):
+            return
         if arm in ("FULL", "SUM", "REBUILD"):
             ks = keys[:n_batch]
             if arm == "FULL":
@@ -58,8 +64,8 @@ async def chain(llm, model, seed, words, arms, kmax, n_batch, n_tool, effort):
                 state, label = S[K - 1], "memory"
             else:
                 r = await llm(model, H.SYS_COMPACT, H.p_rebuild(segs[:K], words), effort, tag=f"{seed}")
-                state, label = H.cut(H.tag(r["text"], "summary"), words), "memory"
-                states.append(dict(model=model, seed=seed, words=words, K=K, rebuild=state))
+                state, label = words.cut(H.tag(r["text"], "summary")), "memory"
+                states.append(dict(model=model, seed=seed, words=words.name, K=K, rebuild=state))
             r = await llm(model, H.SYS_AGENT, H.p_batch(state, ks, label), effort)
             ans = H.parse_batch(r["text"], len(ks))
             traces = [[] for _ in ks]
@@ -78,11 +84,17 @@ async def chain(llm, model, seed, words, arms, kmax, n_batch, n_tool, effort):
             ans, traces = [r[0] for r in res], [r[1] for r in res]
         for k, a, tr in zip(ks, ans, traces):
             f = truth[k]
-            rows.append(dict(model=model, arm=arm, words=words, seed=seed, K=K, k=K - f["seg"] + 1, svc=k[0], attr=k[1],
+            rows.append(dict(model=model, arm=arm, words=words.name, seed=seed, K=K, k=K - f["seg"] + 1, svc=k[0], attr=k[1],
                              style=f["style"], updated=len(f["old"]), truth=f["value"], answer=a[:60], grade=H.grade(a, f),
-                             in_state=bool(re.search(rf"\b{f['value']}\b", text)), n_live=len(truth), trace=tr, src=w.fname(f["seg"])))
+                             in_state=H.holds(text, f["value"]), n_live=len(truth), trace=tr, src=w.fname(f["seg"])))
 
-    await asyncio.gather(*[probe(K, a) for K in ck for a in arms])
+    async def guarded(K, arm):
+        try:
+            await probe(K, arm)
+        except Refused:
+            print(f"refused: {model} seed {seed} {arm} probe K={K}")
+
+    await asyncio.gather(*[guarded(K, a) for K in ck for a in arms])
     return rows, states
 
 
@@ -90,7 +102,8 @@ async def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", required=True)
     ap.add_argument("--seeds", default="0-1")
-    ap.add_argument("--budget-words", type=int, default=200)
+    ap.add_argument("--budget", type=int, default=1500)
+    ap.add_argument("--unit", default="chars", choices=["chars", "words"])
     ap.add_argument("--arms", default="FULL,SUM,IDX,GREP,BIDX,REBUILD")
     ap.add_argument("--kmax", type=int, default=32)
     ap.add_argument("--n-batch", type=int, default=40)
@@ -103,8 +116,8 @@ async def main():
     lo, _, hi = a.seeds.partition("-")
     seeds = range(int(lo), int(hi or lo) + 1)
     llm = LLM(a.concurrency, a.max_usd)
-    res = await asyncio.gather(*[chain(llm, a.model, s, a.budget_words, a.arms.split(","), a.kmax, a.n_batch, a.n_tool, a.effort) for s in seeds])
-    stem = f"{a.model}_w{a.budget_words}{a.suffix}"
+    res = await asyncio.gather(*[chain(llm, a.model, s, H.Budget(a.budget, a.unit), a.arms.split(","), a.kmax, a.n_batch, a.n_tool, a.effort) for s in seeds])
+    stem = f"{a.model}_{H.Budget(a.budget, a.unit).name}{a.suffix}"
     rows = [r for x in res for r in x[0]]
     rows.sort(key=lambda r: (r["seed"], r["K"], r["arm"], r["svc"], r["attr"]))
     st = sorted((r for x in res for r in x[1]), key=lambda r: (r["seed"], r["K"], "rebuild" in r))
