@@ -72,7 +72,7 @@ If Haiku 5.5 also has a store, it answers \cfHaikuIDXSixteen{} (\harness{Idx}) a
 In this experiment, a store and a stronger model both improve the result clearly. We have too few runs of Sonnet and Opus to compare the size of the two effects.
 For Opus the harness makes almost no difference, because its summary still holds nearly all facts after 32 compactions.
 
-With \harness{Idx} the result of Haiku stays between \cfHaikuIDXSixteen{} and \cfHaikuIDXFour{} from 4 to 32 compactions. With \harness{Grep} it falls from \cfHaikuGREPFour{} to \cfHaikuGREPThirtytwo{}. Our runs are therefore too short to confirm the constant level that \cref{thm:floor} predicts for \harness{Grep}.
+With \harness{Idx} the result of Haiku stays between \cfHaikuIDXSixteen{} and \cfHaikuIDXFour{} from 4 to 32 compactions. With \harness{Grep} it falls from \cfHaikuGREPFour{} to \cfHaikuGREPThirtytwo{}. This experiment therefore does not confirm the constant level that \cref{thm:floor} predicts for \harness{Grep}. \Cref{sec:long} reports longer runs.
 
 \harness{Bidx} is the weakest harness with a store for Haiku and Sonnet, and for Haiku it is even worse than a summary alone. After 32 compactions, the notes of Haiku named at most 6 files, and for \cfBidxNoLookup{} of the \cfBidxMissing{} missing values Haiku did not open any file.
 
@@ -80,7 +80,7 @@ For Haiku, \harness{Rebuild} is better than the recursive summary after 8 and 16
 
 \paragraph{The advantage of a store depends on the length limit of the summary.} All results above use a limit of 1500 characters. With 3000 characters, Haiku answers \baHaikuThirtySUMEight{}, \baHaikuThirtySUMSixteen{} and \baHaikuThirtySUMThirtytwo{} of the questions correctly from the summary alone after 8, 16 and 32 compactions.
 On the same questions we see no reliable difference from a summary of 1500 characters with a store: \bpIdxB{} for the longer summary against \bpIdxA{} for \harness{Idx} (interval of the difference \bpIdxCi{}) and \bpGrepA{} for \harness{Grep} (\bpGrepCi{}).
-The harnesses also use different amounts of context. The index of Haiku has about \blIndex{} characters after 32 compactions, in addition to the summary. For this task and up to 32 compactions, a longer summary is therefore a possible alternative to a store. We did not compare the harnesses at equal context size.
+The harnesses also use different amounts of context. The index of Haiku has about \blIndex{} characters after 32 compactions, in addition to the summary. For this task and up to 32 compactions, a longer summary is therefore a possible alternative to a store. \Cref{sec:long} compares the harnesses at equal context size.
 
 In our first experiment the limit was 200 words. We replaced it because a word limit does not limit the models: they wrote many facts without spaces, and after 32 compactions the summaries had about \blHaikuWords{} (Haiku), \blSonnetWords{} (Sonnet) and \blOpusWords{} (Opus) characters. \Cref{tab:budgets} in the appendix lists all results.
 There, Sonnet and Opus answered every question correctly from the summary alone. For Haiku a store still helped: \bpWordsIdxA{} (\harness{Idx}) and \bpWordsGrepA{} (\harness{Grep}) against \bpWordsIdxB{} on the same questions.
@@ -137,7 +137,7 @@ Two of the three runs with the new rule reached 32 compactions with all facts, a
 \paragraph{A limited capacity explains only a part of the losses.} For Haiku, \blBelow{} of \blLost{} lost facts (\blBelowPct{}) disappeared in compactions in which the number of facts to keep was not larger than the number that an earlier summary of the same run had held. All of the about 190 facts can fit into 1500 characters for Sonnet. With deletion, Sonnet still lost \lsSonnetLost{} facts, and the harness deleted only \lsSonnetCut{} of them. The model left out the other \lsSonnetEvent{} in a single compaction, although the new summary had only \lsSonnetEventSize{} characters. The largest losses of Haiku also happened in summaries below the limit.
 A model can thus lose many facts at once for reasons that the capacity model does not describe.
 
-\subsection{The number of compactions matters less than the amount of information}\label{sec:cadence}
+\subsection{Compactions cost little while the summary has room}\label{sec:cadence}
 \begin{figure}[tbp]\centering
 \includegraphics[width=\textwidth]{figures/claude_isolation}
 \caption{(a) Compactions that bring no new facts. Grey: compactions of Haiku that bring 8 new facts each, for comparison. (b) The same 32 segments, processed in 1 to 32 compactions. (c) The full log in the context, with increasing amounts of unrelated text.}\label{fig:isolation}
@@ -146,8 +146,8 @@ In a normal run, the number of compactions and the amount of information grow to
 
 \paragraph{Compactions without new facts cost Sonnet and Opus nothing, and Haiku a few facts.} After 4 segments with facts we added 28 segments that contained none. For Haiku, the share of facts held by the summary fell from \rIdleStart{} to \rIdleEnd{}. The loss came in a few steps and not at a constant rate: two of the six runs lost 29\% and 41\% of the facts, and two runs lost nothing. In an earlier set of six runs with the same logs, five lost nothing and one lost 41\% in a single compaction (mean 0.93).
 The summaries of Sonnet (\nIdleSonnet{} runs) and Opus (\nIdleOpus{} runs) still held every fact after the 28 additional compactions.
-Rewriting without new information is thus mostly harmless, but for Haiku one such compaction can remove many facts.
-This test has a gap. The logs contained only about 28 facts, far fewer than the capacity. We did not test repeated compactions of a \emph{full} summary without new facts.
+Rewriting without new information is thus mostly harmless while the summary has room, but for Haiku one such compaction can remove many facts.
+The logs contained only about 28 facts, far fewer than the capacity. When the summary of Haiku is full, the same number of compactions removes far more facts (\cref{sec:long}).
 
 \paragraph{More compactions of the same information did not clearly remove more facts, but Haiku answered fewer questions after 32 of them.} We processed the same 32 segments in 1, 2, 4, 8, 16 or 32 compactions. \Cref{thm:conserve} predicts the same share of facts for all of them.
 For Sonnet the share was \cadSonnetTwo{} with 2 compactions, \cadSonnetFour{} with 4, \cadSonnetEight{} with 8 and \cadSonnetSixteen{} with 16, which agrees with the theorem. With a single compaction it was \cadSonnetOne{}.
@@ -157,6 +157,7 @@ For Sonnet, the provider refused two of the three runs with 32 compactions, so w
 
 The share of correct answers is less favourable for many compactions. Haiku answered \cfCadSixteen{} of the questions correctly after 16 compactions and \cfCadThirtytwo{} after 32, and the second value was lower in all six runs. The drop is larger than the drop in the share of facts held, because dense summaries are harder to use (\cref{sec:capacity}).
 For the facts held, this experiment does not support the conjecture. For the answers of Haiku, it agrees with the conjecture at the highest number of compactions.
+The result does not contradict the losses of a full summary in \cref{sec:long}. Here the amount of text is the same in all cases, so fewer compactions also mean that each one has to process more new text.
 
 \paragraph{Haiku uses a long context less reliably.} With the full log in the context, Haiku answered \rRotLow{} of the questions correctly at \rRotLowTok{} thousand tokens, \rRotMid{} at \rRotMidTok{} thousand and \rRotHigh{} at \rRotHighTok{} thousand.
 Sonnet answered \rRotSonnetLow{}, \rRotSonnetMid{} and \rRotSonnetHigh{} at the same sizes, and Opus \rRotOpusLow{}, \rRotOpusMid{} and \rRotOpusHigh{}.
@@ -315,7 +316,7 @@ With \harness{Sum}, Opus answered every question correctly, and refusals ended 2
 With \harness{Grep}, Opus finished 3 of 4 runs without an error. In the fourth run its search returned an outdated value, because the log recorded the newer value in other words. This is a silent error in the sense of \cref{thm:silent}. The summary held the right value in this step, but the agent preferred the result of its search. The only wrong step of Sonnet with \harness{Grep} before a refusal has the same cause. A store can therefore also add errors.
 
 \paragraph{The failure rate was still rising at the end of the runs.} \Cref{tab:hazard} shows the share of wrong steps in each quarter of the runs. For Haiku with \harness{Sum}, \harness{Idx} and \harness{Full} it was higher in the last quarter than in the third. Only with \harness{Grep} did it stop rising.
-The theory predicts such a rise at first and a constant level later (\cref{thm:lag}). Runs of 24 steps cannot decide whether this level exists. They agree with the conjecture that the failure rate grows, for as long as we observed.
+The theory predicts such a rise at first and a constant level later (\cref{thm:lag}). Runs of 24 steps cannot decide whether this level exists. \Cref{sec:long} reports runs of up to 72 steps.
 \begin{table}[tbp]\centering\small
 \begin{tabular}{@{}llccccc@{}}
 \toprule
