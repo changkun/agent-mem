@@ -5,9 +5,9 @@
 \toprule
 claim & verdict & holds if & fails if \\
 \midrule
-C1 forgetting & conditional & there is no store and $N>c_\sigma$ & $N\le c_\sigma$, or a store with good lookup. The loss depends mainly on the amount of information and less on the number of compactions. Haiku also lost many facts at once below this limit (\cref{sec:loss}). \\
+C1 forgetting & conditional & there is no store and the summary is full. For Haiku, further compactions then remove facts even without new facts (\cref{sec:long}) & the summary has room, its limit grows with the number of facts, or a store has good lookup. Haiku sometimes lost many facts at once even with room (\cref{sec:loss}). \\
 C2 lookup decay & conditional & the agent selects from a flat, bounded or hierarchical index or by vector similarity, or keys collide; slow for a tree over topics & search with a distinct key that the agent knows; Opus also made no error with a flat index of 128 files \\
-C3 acceleration & false in the model with constant lookup success; not decided by our runs & lookup success falls with $n$, or steps reuse on average more than about one earlier result without checks (simulation, \cref{sec:sim}) & otherwise the failure rate rises at first and then levels off (\cref{thm:lag}); if facts from the whole history are needed, this can take longer than the run. In our runs of 24 steps the rate was still rising (\cref{tab:hazard}) \\
+C3 acceleration & false in the model with constant lookup success; not decided by our runs, but the rise becomes much slower & lookup success falls with $n$, or steps reuse on average more than about one earlier result without checks (simulation, \cref{sec:sim}) & otherwise the failure rate rises at first and then levels off (\cref{thm:lag}); if facts from the whole history are needed, this can take longer than the run. With a store, the share of wrong steps of Haiku rose by \lgFirst{} up to steps 25--48 and by \lgChange{} after that (\cref{tab:long}) \\
 C4 finite limit & true, but for another reason & there is any constant failure rate, with or without memory loss & the harness has no hard stop, every fact stays reachable with a success per try that does not fall, and errors are all detected and retried without a cap, or are outvoted \\
 \bottomrule
 \end{tabularx}
@@ -15,9 +15,9 @@ C4 finite limit & true, but for another reason & there is any constant failure r
 \end{table}
 
 \paragraph{A corrected statement.}
-\emph{For a fixed model, harness and workload, access to older facts gets worse once the live information exceeds what the summary holds.
+\emph{For a fixed model, harness and workload, access to older facts gets worse once the live information exceeds what the summary holds, and in a full summary it can get worse with every rewrite, even without new facts.
 With a store it falls to a floor given by the lookup success, the share of losses that leave a wrong value in the summary, and the share of unnoticed gaps.
-In the model the resulting failure rate reaches a plateau if lookups do not get worse; our runs were too short to show one. Together with the baseline failure rate this gives a finite horizon at each target $\tau$.
+In the model the resulting failure rate reaches a plateau if lookups do not get worse. In our longer runs the rise became much slower, but they do not show that it stops. Together with the baseline failure rate this gives a finite horizon at each target $\tau$.
 The horizon moves when the harness changes. It disappears only if every needed fact stays reachable and redundancy grows with the length of the run (about $\log t$ independent tries per step), with errors detected or outvoted.}
 
 \paragraph{What the conjecture leaves out.}
