@@ -1,6 +1,6 @@
 """Independent check of three core results: R2, H6 and P1.
 
-    python3 sim/crosscheck.py        about 2 minutes on 4 free cores
+    python3 sim/crosscheck.py        about 1 minute of CPU time
 
 This file imports nothing from agentsim.py or theory.py. The formulas are typed
 again from docs/SPEC.md. The method differs from agentsim.py on purpose:

@@ -11,14 +11,14 @@ IDX flat vectors,512,0.662567,0.657702
 IDX flat vectors,1024,0.579833,0.58077
 IDX flat vectors,2048,0.502833,0.503741
 IDX flat vectors,4096,0.4304,0.429398
-HIER topic tree,8,0.967167,0.967167
-HIER topic tree,64,0.937833,0.935411
-HIER topic tree,512,0.905333,0.904699
-HIER topic tree,4096,0.876917,0.874994
-HIER chronological tree,8,0.966433,0.967167
-HIER chronological tree,64,0.440638,0.935411
-HIER chronological tree,512,0.0951667,0.904699
-HIER chronological tree,4096,0.0145,0.874994
+HIER topic tree,8,0.96711,0.96711
+HIER topic tree,64,0.93386,0.935302
+HIER topic tree,512,0.90273,0.90454
+HIER topic tree,4096,0.87713,0.874789
+HIER chronological tree,8,0.966433,0.96711
+HIER chronological tree,64,0.440638,0.935302
+HIER chronological tree,512,0.0951667,0.90454
+HIER chronological tree,4096,0.0145,0.874789
 GREP kappa=0,1,1,1
 GREP kappa=0,2,1,1
 GREP kappa=0,4,1,1

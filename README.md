@@ -5,14 +5,15 @@ How long can an agent run if its memory lives outside the context window?
 **Read the paper: [`paper/main.pdf`](paper/main.pdf)**
 
 The project tests this conjecture: agents forget more with every compaction, find the right memory less often,
-and therefore have a limit on long horizons. The unit of analysis is the pair (model, harness).
+and therefore have a limit on long horizons. Each claim holds for some harnesses and fails for others with the same model,
+so every result is stated for a combination of model, harness and workload.
 
 | claim | verdict |
 |---|---|
-| C1 forgetting grows with compactions | conditional: the driver is live information against summary capacity, not the count of compactions |
-| C2 lookup success falls with store size | conditional: true for flat indexes and colliding names, false for search with a distinct key |
-| C3 failures accelerate | mostly false: the failure rate levels off, except with unchecked write-back or decaying lookups |
-| C4 finite limit | true, but any constant failure rate already causes it; it needs no forgetting |
+| C1 forgetting grows with the number of compactions | true only in some cases: forgetting depends mainly on how many facts are needed compared with how many the summary can hold |
+| C2 lookup success falls as the store grows | true only in some cases: true if the agent chooses from a flat index or if names collide, false for a search with a distinct name that the agent knows |
+| C3 the failure rate keeps growing | mostly false: it rises at first and then levels off, unless lookups get worse or steps build on unchecked earlier results |
+| C4 there is a finite limit | true, but any constant failure rate already causes it, also without forgetting |
 
 ## Layout
 

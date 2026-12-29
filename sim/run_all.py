@@ -46,6 +46,7 @@ COL = dict(fs.HARNESS_COLOR, HIER=fs.VIOLET)
 MARK = dict(fs.HARNESS_MARK, HIER="X")
 COL["GREP+V"], MARK["GREP+V"] = fs.GREEN, "*"
 POOL = None
+OVER = []            # share of steps whose context passed W, one entry per run
 
 
 # --------------------------------------------------------------- statistics
@@ -100,7 +101,10 @@ def _job(kw):
 
 
 def pmap(jobs, fn=_job):
-    return POOL.map(fn, jobs, chunksize=1)
+    res = POOL.map(fn, jobs, chunksize=1)
+    if fn is _job:
+        OVER.extend(a.over_window for a in res)
+    return res
 
 
 def save(fig, name):
@@ -436,7 +440,7 @@ def _vec(args):
     tot = ok = 0
     if kind == "topic":
         depth = int(round(np.log(n) / np.log(8)))
-        for _ in range(12):
+        for _ in range(100):                  # the hop rate enters K4 to the power log_8(n)
             ok += S.topic_tree_success(rng, 1000, 8, depth).sum()
             tot += 1000
         return ok, tot
@@ -1364,15 +1368,22 @@ def E8():
                              stop_at_failure=False))
             meta.append((wn, sn, st, "go"))
     rr = pmap(jobs)
+    fails = [r.t_fail for r in rr]
+    # the plain store fails early, so many more runs are cheap: 20000 in total
+    plain = [i for i in range(0, len(jobs), 2) if meta[i][0] == "plain store"]
+    extra = pmap([dict(jobs[i], R=2350, seed=9000 + 10 * i + c) for i in plain for c in range(8)])
+    for n_, i in enumerate(plain):
+        fails[i] = np.concatenate([fails[i]] + [r.t_fail for r in extra[8 * n_:8 * n_ + 8]])
     k = np.arange(1, 41)
     for i in range(0, len(jobs), 2):
         wn, sn, st, _ = meta[i]
         h, m = WORLDS[wn]
-        a, b = rr[i], rr[i + 1]
-        T50, lo, hi = sim_horizon(a.t_fail)
+        a, b, tf = rr[i], rr[i + 1], fails[i]
+        mark = max(0.03, dkw(len(tf)))
+        T50, lo, hi = sim_horizon(tf)
         hz, _ = Th.hazard_curve(h, m, task)            # nominal: ignores the stress
         th = Th.horizon(hz)
-        P = emp_survival(a.t_fail, Tcap)
+        P = emp_survival(tf, Tcap)
         diff = P - Th.survival(hz)
         ii = np.abs(diff).argmax()
         s1 = b.age_ok[1] / b.age_n[1]
@@ -1386,15 +1397,15 @@ def E8():
         late = b.t_f[1100:].sum() / b.t_n[1100:].sum()
         z = (late - early) / np.sqrt(late / b.t_n[1100:].sum() + early / b.t_n[200:600].sum() + 1e-15)
         c1 = (s1 - sl) > max(0.002, 3 * np.sqrt(sl * (1 - sl) / n5))
-        rows.append(dict(world=wn, stress=sn, T50=T50, lo=lo, hi=hi, T50_theory=th,
+        rows.append(dict(world=wn, stress=sn, runs=len(tf), T50=T50, lo=lo, hi=hi, T50_theory=th,
                          ratio=T50 / th, censored=T50 >= Tcap, theory_censored=th >= Tcap,
                          P_cap=P[Tcap], P_cap_theory=Th.survival(hz)[Tcap],
-                         sup_error=np.abs(diff).max(),
-                         sign="within the band" if np.abs(diff).max() < dkw(1200) else
+                         sup_error=np.abs(diff).max(), mark=mark,
+                         sign="within the mark" if np.abs(diff).max() < mark else
                          "sim above" if diff[ii] > 0 else "sim below",
                          S_age1=s1, S_age5to10=sl, q_K3to10=q1, q_K45up=q2, hazard_late=hl, hazard_theory=hz[750:1500].mean(),
                          over_window=max(a.over_window, b.over_window),
-                         hazard_ratio=hl / max(hz[750:1500].mean(), 1e-12),
+                         hazard_ratio=hl / hz[750:1500].mean() if hz[750:1500].mean() > 1e-8 else np.nan,
                          C1=c1, C2=(q1 - q2) > 4 * sq, C3=z > 4 and late > 1.1 * early,
                          C4="yes" if T50 < Tcap else "no, P=%.2f" % P[Tcap]))
     d = pd.DataFrame(rows)
@@ -1405,7 +1416,7 @@ def E8():
         flips = [c for c in ("C1", "C2", "C3") if getattr(x, c) != b0[c]]
         if x.C4[:2] != b0.C4[:2]:
             flips.append("C4")
-        ok = x.sup_error < dkw(1200)
+        ok = x.sup_error < x.mark
         t = lambda v, c: f">{Tcap}" if c else f"{v:.0f}"
         out.append(check(
             f"{x.stress} | {x.world}",
@@ -1414,20 +1425,23 @@ def E8():
             f"{x.sup_error:.3f} ({x.sign}); claims that change: "
             + (", ".join(flips) if flips else "none"), ok,
             "spec" if x.stress == "none" else "use", error=x.sup_error,
-            note="base case" if x.stress == "none" else ""))
+            note=("base case. " if x.stress == "none" else
+                  f"T50 against the run without stress: {100 * (x.T50 / b0.T50 - 1):+.0f}%. "
+                  if not x.censored and not b0.censored else "")
+            + (f"{x.runs} runs, mark {x.mark:.3f}. The base case itself is about 0.01 off, because "
+               "facts are read again (E1)." if x.world == "plain store" else "")))
 
     # corrected forms
     m = WORLDS["plain store"][1]
     hz, _ = Th.hazard_curve(WORLDS["plain store"][0], m, task, st=Stress(false_belief=0.2))
-    r = rr[2 * 8]
-    e = np.abs(emp_survival(r.t_fail, Tcap) - Th.survival(hz)).max()
+    e = np.abs(emp_survival(fails[2 * 8], Tcap) - Th.survival(hz)).max()
     out.append(check("false belief b: replace q by (1-b)q", "plain store, b=0.2",
-                     f"curve error {e:.3f} (band {dkw(1200):.3f})", e < dkw(1200), "ext", e))
+                     f"curve error {e:.3f} (mark 0.030)", e < 0.03, "ext", e))
     for j, eta in ((4, 0.5), (5, 0.9)):
         hz, _ = Th.hazard_curve(WORLDS["plain store"][0], replace(m, r=m.r + eta * (1 - m.r)), task)
-        e = np.abs(emp_survival(rr[2 * j].t_fail, Tcap) - Th.survival(hz)).max()
+        e = np.abs(emp_survival(fails[2 * j], Tcap) - Th.survival(hz)).max()
         out.append(check("foresight f: replace r by r+f(1-r)", f"plain store, f={eta}",
-                         f"curve error {e:.3f}", e < dkw(1200), "ext", e))
+                         f"curve error {e:.3f}", e < 0.03, "ext", e))
 
     # refresh with silent errors: the wrong value is cached
     t2 = Task(T=1500, d=2, pneed=0.5)
@@ -1502,7 +1516,7 @@ def E8():
     ax.axvline(1, color=fs.INK2, lw=0.8)
     ax.set_xscale("log")
     ax.set_yticks(yy, names)
-    ax.set(xlabel="simulated / predicted 50% horizon", title="One assumption broken")
+    ax.set(xlabel="simulated / predicted 50% horizon", title="One assumption broken", xlim=(0.012, 6))
     ax.legend(fontsize=6.3, loc="upper center", bbox_to_anchor=(0.35, -0.2), ncol=2)
     ax = axs[1]
     for pn, c in ((0.1, fs.BLUE), (0.45, fs.AQUA), (0.6, fs.VIOLET), (0.9, fs.ORANGE)):
@@ -1692,7 +1706,8 @@ def E9():
         ax.minorticks_off()
         ax.set(xlabel="loss per compaction 1-r", title=tt, ylim=(25, 9000))
         ax.axhline(np.log(2) / e, color=fs.INK2, lw=0.6, ls="--")
-        ax.text(0.0058, np.log(2) / e * 1.06, "ln2/eps", fontsize=6, color=fs.INK2)
+        ax.text(0.0058 if e < 1e-3 else 0.45, np.log(2) / e * 1.06, "ln2/eps", fontsize=6,
+                color=fs.INK2, ha="left" if e < 1e-3 else "right")
         if e < 1e-3:
             ax.axhline(task.T, color=fs.INK2, lw=0.6, ls=":")
             ax.text(0.45, task.T * 1.08, "end of the runs", fontsize=6, color=fs.INK2, ha="right")
@@ -1825,7 +1840,9 @@ def main(which):
     with Pool(4) as POOL:
         for name in which:
             t0 = time.time()
+            OVER.clear()
             r = EXPS[name]()
+            r["max_over_window"] = max(OVER, default=0.0)
             r = dict(title=EXPS[name].__doc__.strip(), seconds=round(time.time() - t0, 1), **r)
             r["held"] = {src: [sum(c["held"] for c in r["checks"] if c["source"] == src),
                                sum(c["source"] == src for c in r["checks"])]

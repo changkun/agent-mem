@@ -1,7 +1,7 @@
 {
  "E1": {
   "title": "R1, R2, R7: floor of S(k), saturation of the hazard, budgeted summaries.",
-  "seconds": 29.3,
+  "seconds": 21.8,
   "checks": [
    {
     "claim": "R2 S(k)",
@@ -164,6 +164,7 @@
     "direct": false
    }
   ],
+  "max_over_window": 0.0,
   "held": {
    "spec": [
     9,
@@ -258,6 +259,7 @@
    "mild": null,
    "three classes": 50
   },
+  "max_over_window": 0.0,
   "held": {
    "spec": [
     3,
@@ -283,7 +285,7 @@
  },
  "E3": {
   "title": "K2 to K5: success against store size and horizon against window size.",
-  "seconds": 42.1,
+  "seconds": 38.1,
   "checks": [
    {
     "claim": "C2 flat index (equal-variance detection model)",
@@ -308,10 +310,10 @@
    {
     "claim": "K4 topic tree",
     "prediction": "n^-gamma, gamma=0.0161 from one hop",
-    "observed": "q(4096)=0.877 against 0.875; max error 0.0024",
+    "observed": "q(4096)=0.877 against 0.875; max error 0.0023",
     "held": true,
     "source": "spec",
-    "error": 0.0024219722222221796,
+    "error": 0.002340632518670227,
     "note": "",
     "direct": false
    },
@@ -321,7 +323,7 @@
     "observed": "q(64)=0.441, q(512)=0.095, q(4096)=0.015; K4 says 0.935, 0.905, 0.875",
     "held": false,
     "source": "use",
-    "error": 0.8604944144957415,
+    "error": 0.8602893674813298,
     "note": "K4 needs the same hop success at every level. A label that averages unrelated children carries less signal near the root.",
     "direct": false
    },
@@ -497,7 +499,7 @@
    }
   ],
   "dprime_vectors": 3.592932101397213,
-  "gamma": 0.016054523943296244,
+  "gamma": 0.016082700787700483,
   "exponents": {
    "FULL": [
     0.8964425181194142,
@@ -524,6 +526,7 @@
     0.3700900257449211
    ]
   },
+  "max_over_window": 0.0007688534043279561,
   "held": {
    "spec": [
     6,
@@ -549,6 +552,1420 @@
    "[spec] K2 overflow bound: steps <= (B'+e/2)^2/(2eg)",
    "[spec6] K2 corrected (exact first cycle): steps <= B/g + (B'-e/2)^2/(2eg)",
    "[spec] table in section 4: horizon ln(1/tau)/h_inf for SUM and GREP: at tau=1/2: SUM geometric 53, SUM uniform 4, GREP geometric 1783, GREP uniform 116"
+  ]
+ },
+ "E4": {
+  "title": "H2, H5, H6, H7: dichotomy, silent error floor, retries at log cost.",
+  "seconds": 33.2,
+  "checks": [
+   {
+    "claim": "H6 retries",
+    "prediction": "q(1-(1-q-s)^m)/(q+s), s(1-v) with verification",
+    "observed": "max error 0.0035, chi2 26 on 24, p=0.34",
+    "held": true,
+    "source": "spec",
+    "error": 0.003496481525713302,
+    "note": "",
+    "direct": true
+   },
+   {
+    "claim": "H2, H3",
+    "prediction": "no verification: P -> 0",
+    "observed": "P(20000)=0.000 [0.000, 0.000], T50=32, curve error 0.008 (band 0.015)",
+    "held": true,
+    "source": "spec",
+    "error": 0.007779048798537136,
+    "note": "",
+    "direct": false
+   },
+   {
+    "claim": "H2, H3",
+    "prediction": "v=1, 3 attempts: P -> 0",
+    "observed": "P(20000)=0.000 [0.000, 0.002], T50=865, curve error 0.019 (band 0.030)",
+    "held": true,
+    "source": "spec",
+    "error": 0.01877802095229697,
+    "note": "",
+    "direct": false
+   },
+   {
+    "claim": "H7",
+    "prediction": "v=0.95, log attempts: P -> 0",
+    "observed": "P(20000)=0.000 [0.000, 0.002], T50=527, curve error 0.020 (band 0.030)",
+    "held": true,
+    "source": "spec",
+    "error": 0.01993260281259568,
+    "note": "",
+    "direct": false
+   },
+   {
+    "claim": "H7",
+    "prediction": "v=1, log, 1% stuck: same as without stuck queries",
+    "observed": "P(20000)=0.223 [0.195, 0.253], T50=8981, curve error 0.777 (band 0.048)",
+    "held": false,
+    "source": "use",
+    "error": 0.7769471115812434,
+    "note": "H7 needs independent retries.",
+    "direct": false
+   },
+   {
+    "claim": "H7",
+    "prediction": "v=1, log attempts: P >= 1/2 for all T",
+    "observed": "P(20000)=1.000 [0.995, 1.000], T50=20000, curve error 0.001 (band 0.048)",
+    "held": true,
+    "source": "spec",
+    "error": 0.0005528888268845344,
+    "note": "",
+    "direct": false
+   },
+   {
+    "claim": "stuck queries: an access that repeats itself has one lookup, not m",
+    "prediction": "hazard with share b of the accesses at m=1",
+    "observed": "curve error 0.025 (band 0.048)",
+    "held": true,
+    "source": "ext",
+    "error": 0.02513038249957411,
+    "note": "",
+    "direct": false
+   },
+   {
+    "claim": "H7 tight case",
+    "prediction": "P(T)=prod(1-f^m_t), above 1/2; f=0.35",
+    "observed": "P(5000)=0.709, exact 0.706, max gap 0.006 (band 0.030)",
+    "held": true,
+    "source": "spec",
+    "error": 0.005564991289318755,
+    "note": "",
+    "direct": true
+   },
+   {
+    "claim": "C4 corrected: finite or not depends on tau",
+    "prediction": "limit p of P(T) between 0 and 1: finite horizon for tau > p, infinite for tau <= p",
+    "observed": "tight case: P(1000)=0.709, P(5000)=0.709; horizon at tau=0.8 is 2 steps, at tau=0.5 above 5000",
+    "held": true,
+    "source": "spec6",
+    "error": null,
+    "note": "",
+    "direct": false
+   },
+   {
+    "claim": "H6 corrected: silent errors cap the horizon of any retry schedule",
+    "prediction": "T50 <= ln2 (q+s)/s = 63.1 lookups",
+    "observed": "63 [62, 64] with 50 attempts per lookup",
+    "held": true,
+    "source": "spec6",
+    "error": 0.0,
+    "note": "",
+    "direct": false
+   },
+   {
+    "claim": "H7 cost",
+    "prediction": "O(log t) attempts per step",
+    "observed": "allowed rounds 9 at T=100, 19 at T=20000; used tokens per step 1043 and 1058 (no retries: 1008)",
+    "held": true,
+    "source": "spec",
+    "error": null,
+    "note": "The mean cost stays constant. Only the cap grows with log t. The attempts of one step must fit in the window, so with a fixed window the horizon is at most about exp(B' ln(1/f)/(2c)), not unbounded.",
+    "direct": false
+   }
+  ],
+  "final_survival": {
+   "no verification": 0.0,
+   "v=1, 3 attempts": 0.0,
+   "v=0.95, log attempts": 0.0,
+   "v=1, log, 1% stuck": 0.22250000000000003,
+   "v=1, log attempts": 1.0
+  },
+  "max_over_window": 0.0010055555555555555,
+  "held": {
+   "spec": [
+    7,
+    7
+   ],
+   "spec6": [
+    2,
+    2
+   ],
+   "use": [
+    0,
+    1
+   ],
+   "ext": [
+    1,
+    1
+   ]
+  },
+  "failed": [
+   "[use] H7: v=1, log, 1% stuck: same as without stuck queries"
+  ]
+ },
+ "E5": {
+  "title": "P1, P2: sweep the trigger, find the best cycle length.",
+  "seconds": 77.3,
+  "checks": [
+   {
+    "claim": "P1 L*=sqrt(2 ell/beta), ell from pending demand",
+    "prediction": "exponent -0.5 in beta; r=0.95, mean lag 30",
+    "observed": "exponent -0.540; L_emp/L* from 0.78 to 1.03",
+    "held": false,
+    "source": "spec",
+    "error": 0.2833868502711963,
+    "note": "Tests P1 together with ell = pending demand * loss (ell_pending in theory.py, not in the spec). P1 alone is algebra.",
+    "direct": false
+   },
+   {
+    "claim": "cost of using L* of P1 instead of the best length",
+    "prediction": "failure rate at L* over the smallest rate, minus 1",
+    "observed": "r=0.95: at most 1.1%; r=0.6: 3%, 7%, 15%, 31%. Shifted law: at most 0.6% in all 12 settings",
+    "held": null,
+    "source": "info",
+    "error": null,
+    "note": "The curve is flat near its minimum, so an error in L costs little at r=0.95.",
+    "direct": false
+   },
+   {
+    "claim": "P1 when many facts are lost per compaction (r=0.6, mean lag 100)",
+    "prediction": "L* = 126, 89, 63, 45",
+    "observed": "best L = 93, 49, 21, 2",
+    "held": false,
+    "source": "use",
+    "error": 21.360679774997894,
+    "note": "ell is not constant. Loss per step saturates at 1-qt when L is below (1-r)/r times the mean lag (here 67 steps). Below that length ell/L is not the cost.",
+    "direct": false
+   },
+   {
+    "claim": "shifted law L*=sqrt(2 ell/(r beta))-(1-r)/r*lag",
+    "prediction": "all 12 settings",
+    "observed": "L_emp/L from 0.92 to 1.43; 1 setting without inner optimum, there the best L is 2 (smallest tested)",
+    "held": false,
+    "source": "ext",
+    "error": 0.4302888376715733,
+    "note": "",
+    "direct": false
+   },
+   {
+    "claim": "P1 hazard h(L), r=0.95, L>=5",
+    "prediction": "h0+beta L/2+ell/L",
+    "observed": "median relative error 1.9%, worst 28%",
+    "held": false,
+    "source": "spec",
+    "error": 0.2754774280207919,
+    "note": "",
+    "direct": false
+   },
+   {
+    "claim": "hazard with loss from R7_phase",
+    "prediction": "all settings, all L",
+    "observed": "median relative error 0.3%, worst 4.0%",
+    "held": true,
+    "source": "ext",
+    "error": 0.03992613340415563,
+    "note": "",
+    "direct": false
+   },
+   {
+    "claim": "P2 corrected: the shorter of two cycles is better iff L*^2 < L1 L2",
+    "prediction": "right for every pair whose difference is significant",
+    "observed": "right in 97.2% of 1439 pairs at r=0.95 and 61.7% of 723 pairs at r=0.6; with the shifted law 99.7% and 97.4%",
+    "held": false,
+    "source": "spec6",
+    "error": 0.38312586445366525,
+    "note": "It inherits the constant-ell assumption of P1. The shifted version uses (L1+L0)(L2+L0), L0=(1-r)/r*mean lag.",
+    "direct": false
+   },
+   {
+    "claim": "P2 more compactions can help",
+    "prediction": "h falls when L is cut from 130 to L*",
+    "observed": "beta=0.002, r=0.95: 0.151 -> 0.052; beta=0.008, r=0.95: 0.589 -> 0.136; beta=0.002, r=0.6: 0.194 -> 0.159; beta=0.004, r=0.6: 0.336 -> 0.205; beta=0.008, r=0.6: 0.614 -> 0.252",
+    "held": true,
+    "source": "spec",
+    "error": null,
+    "note": "",
+    "direct": false
+   }
+  ],
+  "optimum": [
+   {
+    "harness": "GREP",
+    "r": 0.95,
+    "mean_lag": 30.0,
+    "beta": 2e-05,
+    "ell": 0.03810000000000004,
+    "L_star": 61.725197448043886,
+    "L_shifted": 61.74976899145377,
+    "L_emp": 63.45964260202297,
+    "lo": 59.046561929687655,
+    "hi": 68.42022540876053,
+    "h_min": 0.0014092857142857143,
+    "excess_P1": 0.00028844433669816816,
+    "excess_shifted": 0.0002801227803210793,
+    "h_star": 0.001424503948960878,
+    "h_smallest_L": 0.011205714285714286,
+    "h_largest_L": 0.0017985714285714287,
+    "crossover": 1.5789473684210542
+   },
+   {
+    "harness": "GREP",
+    "r": 0.95,
+    "mean_lag": 30.0,
+    "beta": 5e-05,
+    "ell": 0.03810000000000004,
+    "L_star": 39.03844259188629,
+    "L_shifted": 38.47364962997333,
+    "L_emp": 37.49845875216939,
+    "lo": 36.17111159972565,
+    "hi": 38.69133084029375,
+    "h_min": 0.0024028571428571428,
+    "excess_P1": 0.0006092728559887739,
+    "excess_shifted": 0.0002453862220230807,
+    "h_star": 0.0024269221295943146,
+    "h_smallest_L": 0.011532142857142857,
+    "h_largest_L": 0.004070714285714286,
+    "crossover": 1.5789473684210542
+   },
+   {
+    "harness": "GREP",
+    "r": 0.95,
+    "mean_lag": 30.0,
+    "beta": 0.0002,
+    "ell": 0.03810000000000004,
+    "L_star": 19.519221295943144,
+    "L_shifted": 18.447351130776138,
+    "L_emp": 18.6132047293376,
+    "lo": 18.1526884508547,
+    "hi": 19.155762454633905,
+    "h_min": 0.0057628571428571425,
+    "excess_P1": 0.0006545528522010624,
+    "excess_shifted": 2.3975477623450203e-05,
+    "h_star": 0.005803844259188629,
+    "h_smallest_L": 0.01295,
+    "h_largest_L": 0.015083571428571429,
+    "crossover": 1.5789473684210542
+   },
+   {
+    "harness": "GREP",
+    "r": 0.95,
+    "mean_lag": 30.0,
+    "beta": 0.0008,
+    "ell": 0.03810000000000004,
+    "L_star": 9.759610647971572,
+    "L_shifted": 8.434201881177541,
+    "L_emp": 8.117354689128682,
+    "lo": 7.86709279252876,
+    "hi": 8.353968080513958,
+    "h_min": 0.014862142857142857,
+    "excess_P1": 0.0067757447880050226,
+    "excess_shifted": 0.0002933271235368018,
+    "h_star": 0.015407688518377257,
+    "h_smallest_L": 0.019444285714285713,
+    "h_largest_L": 0.05978428571428571,
+    "crossover": 1.5789473684210542
+   },
+   {
+    "harness": "SUM",
+    "r": 0.95,
+    "mean_lag": 30.0,
+    "beta": 0.0002,
+    "ell": 0.30000000000000027,
+    "L_star": 54.772255750516635,
+    "L_shifted": 54.616201326480606,
+    "L_emp": 52.58914625720011,
+    "lo": 51.76945157617116,
+    "hi": 53.58660840154755,
+    "h_min": 0.012757857142857144,
+    "excess_P1": 0.0007193766614910224,
+    "excess_shifted": 0.0006222485030833447,
+    "h_star": 0.012854451150103328,
+    "h_smallest_L": 0.08742785714285714,
+    "h_largest_L": 0.017069285714285714,
+    "crossover": 1.5789473684210542
+   },
+   {
+    "harness": "SUM",
+    "r": 0.95,
+    "mean_lag": 30.0,
+    "beta": 0.0005,
+    "ell": 0.30000000000000027,
+    "L_star": 34.64101615137756,
+    "L_shifted": 33.9619852971245,
+    "L_emp": 33.60566873493391,
+    "lo": 33.18733979446297,
+    "hi": 34.06481100883677,
+    "h_min": 0.021697857142857144,
+    "excess_P1": 0.00033289472029074396,
+    "excess_shifted": 3.973724717276639e-05,
+    "h_star": 0.02207050807568878,
+    "h_smallest_L": 0.09035357142857142,
+    "h_largest_L": 0.03944,
+    "crossover": 1.5789473684210542
+   },
+   {
+    "harness": "SUM",
+    "r": 0.95,
+    "mean_lag": 30.0,
+    "beta": 0.002,
+    "ell": 0.30000000000000027,
+    "L_star": 17.32050807568878,
+    "L_shifted": 16.191518964351722,
+    "L_emp": 15.783131308187524,
+    "lo": 15.635547547777474,
+    "hi": 15.93210811008014,
+    "h_min": 0.05179285714285714,
+    "excess_P1": 0.002403279965802696,
+    "excess_shifted": 0.00018286854842908262,
+    "h_star": 0.05364101615137756,
+    "h_smallest_L": 0.10478928571428571,
+    "h_largest_L": 0.15056214285714287,
+    "crossover": 1.5789473684210542
+   },
+   {
+    "harness": "SUM",
+    "r": 0.95,
+    "mean_lag": 30.0,
+    "beta": 0.008,
+    "ell": 0.30000000000000027,
+    "L_star": 8.66025403784439,
+    "L_shifted": 7.306285797965335,
+    "L_emp": 6.747968499143004,
+    "lo": 6.677895671458564,
+    "hi": 6.82589816784741,
+    "h_min": 0.13572642857142858,
+    "excess_P1": 0.010897040106268241,
+    "excess_shifted": 0.001084951131051115,
+    "h_star": 0.1452820323027551,
+    "h_smallest_L": 0.1628,
+    "h_largest_L": 0.5892135714285714,
+    "crossover": 1.5789473684210542
+   },
+   {
+    "harness": "SUM",
+    "r": 0.6,
+    "mean_lag": 100.0,
+    "beta": 0.001,
+    "ell": 8.0,
+    "L_star": 126.49110640673517,
+    "L_shifted": 96.63264951887855,
+    "L_emp": 92.98666562151257,
+    "lo": 91.92505880177634,
+    "hi": 94.40728790961269,
+    "h_min": 0.11895642857142857,
+    "excess_P1": 0.027665989537213775,
+    "excess_shifted": 0.00036845462045320687,
+    "h_star": 0.13599110640673517,
+    "h_smallest_L": 0.19263857142857144,
+    "h_largest_L": 0.12263,
+    "crossover": 66.66666666666667
+   },
+   {
+    "harness": "SUM",
+    "r": 0.6,
+    "mean_lag": 100.0,
+    "beta": 0.002,
+    "ell": 8.0,
+    "L_star": 89.44271909999159,
+    "L_shifted": 48.80338717125848,
+    "L_emp": 48.78154149408739,
+    "lo": 48.174300771436734,
+    "hi": 49.396436532199644,
+    "h_min": 0.15918142857142858,
+    "excess_P1": 0.07275992639701223,
+    "excess_shifted": 1.017780038026217e-08,
+    "h_star": 0.19788543819998317,
+    "h_smallest_L": 0.20094214285714285,
+    "h_largest_L": 0.19361714285714285,
+    "crossover": 66.66666666666667
+   },
+   {
+    "harness": "SUM",
+    "r": 0.6,
+    "mean_lag": 100.0,
+    "beta": 0.004,
+    "ell": 8.0,
+    "L_star": 63.245553203367585,
+    "L_shifted": 14.98299142610594,
+    "L_emp": 21.430005391688212,
+    "lo": 20.89979759166903,
+    "hi": 22.008674405966953,
+    "h_min": 0.2053707142857143,
+    "excess_P1": 0.15038120016848922,
+    "excess_shifted": 0.005972866965783696,
+    "h_star": 0.2909822128134703,
+    "h_smallest_L": 0.21825,
+    "h_largest_L": 0.33576142857142854,
+    "crossover": 66.66666666666667
+   },
+   {
+    "harness": "SUM",
+    "r": 0.6,
+    "mean_lag": 100.0,
+    "beta": 0.008,
+    "ell": 8.0,
+    "L_star": 44.721359549995796,
+    "L_shifted": 0.0,
+    "L_emp": 2.0,
+    "lo": 2.0,
+    "hi": 3.3659142378318303,
+    "h_min": 0.2518728571428571,
+    "excess_P1": 0.31481343551023766,
+    "excess_shifted": 0.0,
+    "h_star": 0.43377087639996637,
+    "h_smallest_L": 0.2518728571428571,
+    "h_largest_L": 0.6138085714285715,
+    "crossover": 66.66666666666667
+   }
+  ],
+  "max_over_window": 0.0,
+  "held": {
+   "spec": [
+    1,
+    3
+   ],
+   "spec6": [
+    0,
+    1
+   ],
+   "use": [
+    0,
+    1
+   ],
+   "ext": [
+    1,
+    2
+   ]
+  },
+  "failed": [
+   "[spec] P1 L*=sqrt(2 ell/beta), ell from pending demand: exponent -0.5 in beta; r=0.95, mean lag 30",
+   "[use] P1 when many facts are lost per compaction (r=0.6, mean lag 100): L* = 126, 89, 63, 45",
+   "[ext] shifted law L*=sqrt(2 ell/(r beta))-(1-r)/r*lag: all 12 settings",
+   "[spec] P1 hazard h(L), r=0.95, L>=5: h0+beta L/2+ell/L",
+   "[spec6] P2 corrected: the shorter of two cycles is better iff L*^2 < L1 L2: right for every pair whose difference is significant"
+  ]
+ },
+ "E6": {
+  "title": "P3, P4: contamination threshold.",
+  "seconds": 2.3,
+  "checks": [
+   {
+    "claim": "P4 fixed point, N=1000 facts per generation",
+    "prediction": "x*=(1-2v)/(1-v), zero from v=1/2",
+    "observed": "max error 0.008; last v with corruption 0.45",
+    "held": true,
+    "source": "spec",
+    "error": 0.007899015151515865,
+    "note": "",
+    "direct": false
+   },
+   {
+    "claim": "threshold v_c=1-1/d for d=3",
+    "prediction": "0.667",
+    "observed": "last v with corruption 0.65; max error 0.032",
+    "held": true,
+    "source": "ext",
+    "error": 0.032129897649888675,
+    "note": "",
+    "direct": false
+   },
+   {
+    "claim": "P4 persistence for a small memory, N=40",
+    "prediction": "corruption persists for v<1/2",
+    "observed": "share of runs still corrupt after 400 generations: v=0.35: 0.81, v=0.40: 0.08, v=0.45: 0.00",
+    "held": false,
+    "source": "use",
+    "error": 1.0,
+    "note": "P4 is a mean-field claim. In a finite memory zero corruption is absorbing, so corruption can die out by chance near the threshold.",
+    "direct": false
+   },
+   {
+    "claim": "P3 bound",
+    "prediction": "x <= max(x0,(1-v)s/(1-rho))",
+    "observed": "largest excess of the mean 0.0020; steady state is 0.51 to 1.01 of the bound",
+    "held": true,
+    "source": "spec",
+    "error": 0.001950000000000002,
+    "note": "",
+    "direct": false
+   },
+   {
+    "claim": "P3 decay when facts read the whole log",
+    "prediction": "power law t^-(1-rho), not exponential",
+    "observed": "v=0.6: slope -0.23 (theory -0.20), v=0.8: slope -0.60 (theory -0.60)",
+    "held": true,
+    "source": "ext",
+    "error": 0.026846789240045493,
+    "note": "",
+    "direct": false
+   }
+  ],
+  "max_over_window": 0.0,
+  "held": {
+   "spec": [
+    2,
+    2
+   ],
+   "spec6": [
+    0,
+    0
+   ],
+   "use": [
+    0,
+    1
+   ],
+   "ext": [
+    2,
+    2
+   ]
+  },
+  "failed": [
+   "[use] P4 persistence for a small memory, N=40: corruption persists for v<1/2"
+  ]
+ },
+ "E7": {
+  "title": "P5: feedback between lookups and compactions, and the working-set limit.",
+  "seconds": 7.1,
+  "checks": [
+   {
+    "claim": "P5 rate y",
+    "prediction": "one positive root of the fixed-point equation",
+    "observed": "y_sim/y_P5-1 from -31% to 1%, median -2.9%",
+    "held": false,
+    "source": "spec",
+    "error": 0.30960404068006864,
+    "note": "The trigger is checked after a step. The last step of a cycle overshoots it, so cycles hold more than B' tokens. The error is below 4% while M <= 0.18 B' and grows when one step uses a large share of the context.",
+    "direct": false
+   },
+   {
+    "claim": "compaction rate with whole-step cycles",
+    "prediction": "token path of hazard_curve",
+    "observed": "relative error at most 8%, median 2.6%",
+    "held": true,
+    "source": "ext",
+    "error": 0.07549203108161773,
+    "note": "",
+    "direct": false
+   },
+   {
+    "claim": "P5 bound",
+    "prediction": "y <= (g+M)/B'",
+    "observed": "max y/bound 0.997",
+    "held": true,
+    "source": "spec",
+    "error": 0.0,
+    "note": "",
+    "direct": false
+   },
+   {
+    "claim": "P5 collapse only if sigma+I+R >= B",
+    "prediction": "a step always completes otherwise",
+    "observed": "a step that needs D facts at once takes at most 15 compactions for D = 0.8 D_c and at least 396 for D = 1.4 D_c, D_c=(B'/c)/(1-r); runs are cut at 2000, and 1% to 100% of them reach the cut",
+    "held": false,
+    "source": "spec",
+    "error": null,
+    "note": "P5 misses a second collapse. The facts of one step must be in the context together. If d*c*(1-r) > B' each compaction removes them faster than lookups bring them back.",
+    "direct": false
+   },
+   {
+    "claim": "working-set limit d*c*(1-r) = B'",
+    "prediction": "cost explodes past x=1",
+    "observed": "cost at x=1.4 over cost at x=0.8: at least 135 in 6 settings; at x=1 5 to 37 compactions",
+    "held": true,
+    "source": "ext",
+    "error": null,
+    "note": "The limit is not a sharp wall. The cost grows exponentially past it, faster if the context holds more facts.",
+    "direct": false
+   },
+   {
+    "claim": "P5 corrected: the harness stalls if g+M l/(delta+l) >= B'",
+    "prediction": "more than one compaction per step means no progress",
+    "observed": "compactions for D = 9, 10, 11, 12 with room for 10: 0, 0, 500, 500 if collected facts are lost at compaction (500 = never), 0.0, 0.0, 1.0, 1.0 if half of them survive",
+    "held": false,
+    "source": "spec6",
+    "error": null,
+    "note": "The corrected condition is exact when a compaction drops the facts that were just looked up. If they survive with probability r, a step can take several compactions and still finish. The limit is then d*c*(1-r) = B'.",
+    "direct": false
+   }
+  ],
+  "max_over_window": 0.0,
+  "held": {
+   "spec": [
+    1,
+    3
+   ],
+   "spec6": [
+    0,
+    1
+   ],
+   "use": [
+    0,
+    0
+   ],
+   "ext": [
+    2,
+    2
+   ]
+  },
+  "failed": [
+   "[spec] P5 rate y: one positive root of the fixed-point equation",
+   "[spec] P5 collapse only if sigma+I+R >= B: a step always completes otherwise",
+   "[spec6] P5 corrected: the harness stalls if g+M l/(delta+l) >= B': more than one compaction per step means no progress"
+  ]
+ },
+ "E8": {
+  "title": "Stress tests: break one assumption at a time.",
+  "seconds": 136.5,
+  "checks": [
+   {
+    "claim": "none | plain store",
+    "prediction": "T50 231, late hazard 0.00367",
+    "observed": "T50 236, late hazard 0.00364, curve error 0.012 (within the mark); claims that change: none",
+    "held": true,
+    "source": "spec",
+    "error": 0.012297338161322391,
+    "note": "base case. 20000 runs, mark 0.030. The base case itself is about 0.01 off, because facts are read again (E1).",
+    "direct": false
+   },
+   {
+    "claim": "correlated losses | plain store",
+    "prediction": "T50 231, late hazard 0.00367",
+    "observed": "T50 256, late hazard 0.00384, curve error 0.049 (sim above); claims that change: none",
+    "held": false,
+    "source": "use",
+    "error": 0.049375041313498735,
+    "note": "T50 against the run without stress: +8%. 20000 runs, mark 0.030. The base case itself is about 0.01 off, because facts are read again (E1).",
+    "direct": false
+   },
+   {
+    "claim": "bursty tokens | plain store",
+    "prediction": "T50 231, late hazard 0.00367",
+    "observed": "T50 252, late hazard 0.00351, curve error 0.039 (sim above); claims that change: none",
+    "held": false,
+    "source": "use",
+    "error": 0.039026424033913154,
+    "note": "T50 against the run without stress: +7%. 20000 runs, mark 0.030. The base case itself is about 0.01 off, because facts are read again (E1).",
+    "direct": false
+   },
+   {
+    "claim": "stuck retries (5%) | plain store",
+    "prediction": "T50 231, late hazard 0.00367",
+    "observed": "T50 235, late hazard 0.00376, curve error 0.010 (within the mark); claims that change: none",
+    "held": true,
+    "source": "use",
+    "error": 0.010040200726101844,
+    "note": "T50 against the run without stress: -0%. 20000 runs, mark 0.030. The base case itself is about 0.01 off, because facts are read again (E1).",
+    "direct": false
+   },
+   {
+    "claim": "compactor foresight 50% | plain store",
+    "prediction": "T50 231, late hazard 0.00367",
+    "observed": "T50 368, late hazard 0.00211, curve error 0.199 (sim above); claims that change: none",
+    "held": false,
+    "source": "use",
+    "error": 0.19892072736266997,
+    "note": "T50 against the run without stress: +56%. 20000 runs, mark 0.030. The base case itself is about 0.01 off, because facts are read again (E1).",
+    "direct": false
+   },
+   {
+    "claim": "compactor foresight 90% | plain store",
+    "prediction": "T50 231, late hazard 0.00367",
+    "observed": "T50 847, late hazard 0.00086, curve error 0.489 (sim above); claims that change: none",
+    "held": false,
+    "source": "use",
+    "error": 0.4890584862723751,
+    "note": "T50 against the run without stress: +259%. 20000 runs, mark 0.030. The base case itself is about 0.01 off, because facts are read again (E1).",
+    "direct": false
+   },
+   {
+    "claim": "refresh on access | plain store",
+    "prediction": "T50 231, late hazard 0.00367",
+    "observed": "T50 239, late hazard 0.00374, curve error 0.015 (within the mark); claims that change: none",
+    "held": true,
+    "source": "use",
+    "error": 0.014797338161322449,
+    "note": "T50 against the run without stress: +1%. 20000 runs, mark 0.030. The base case itself is about 0.01 off, because facts are read again (E1).",
+    "direct": false
+   },
+   {
+    "claim": "false belief 5% | plain store",
+    "prediction": "T50 231, late hazard 0.00367",
+    "observed": "T50 193, late hazard 0.00487, curve error 0.090 (sim below); claims that change: none",
+    "held": false,
+    "source": "use",
+    "error": 0.0899834460448754,
+    "note": "T50 against the run without stress: -18%. 20000 runs, mark 0.030. The base case itself is about 0.01 off, because facts are read again (E1).",
+    "direct": false
+   },
+   {
+    "claim": "false belief 20% | plain store",
+    "prediction": "T50 231, late hazard 0.00367",
+    "observed": "T50 133, late hazard 0.00817, curve error 0.273 (sim below); claims that change: none",
+    "held": false,
+    "source": "use",
+    "error": 0.27323145191311093,
+    "note": "T50 against the run without stress: -44%. 20000 runs, mark 0.030. The base case itself is about 0.01 off, because facts are read again (E1).",
+    "direct": false
+   },
+   {
+    "claim": "key collisions 1% | plain store",
+    "prediction": "T50 231, late hazard 0.00367",
+    "observed": "T50 215, late hazard 0.00855, curve error 0.073 (sim below); claims that change: C2, C3",
+    "held": false,
+    "source": "use",
+    "error": 0.07255095178899909,
+    "note": "T50 against the run without stress: -9%. 20000 runs, mark 0.030. The base case itself is about 0.01 off, because facts are read again (E1).",
+    "direct": false
+   },
+   {
+    "claim": "none | perfect store",
+    "prediction": "T50 >5000, late hazard 0.00000",
+    "observed": "T50 >5000, late hazard 0.00000, curve error 0.000 (within the mark); claims that change: none",
+    "held": true,
+    "source": "spec",
+    "error": 0.0,
+    "note": "base case. ",
+    "direct": false
+   },
+   {
+    "claim": "correlated losses | perfect store",
+    "prediction": "T50 >5000, late hazard 0.00000",
+    "observed": "T50 >5000, late hazard 0.00000, curve error 0.000 (within the mark); claims that change: none",
+    "held": true,
+    "source": "use",
+    "error": 0.0,
+    "note": "",
+    "direct": false
+   },
+   {
+    "claim": "bursty tokens | perfect store",
+    "prediction": "T50 >5000, late hazard 0.00000",
+    "observed": "T50 >5000, late hazard 0.00000, curve error 0.000 (within the mark); claims that change: none",
+    "held": true,
+    "source": "use",
+    "error": 0.0,
+    "note": "",
+    "direct": false
+   },
+   {
+    "claim": "stuck retries (5%) | perfect store",
+    "prediction": "T50 >5000, late hazard 0.00000",
+    "observed": "T50 >5000, late hazard 0.00000, curve error 0.000 (within the mark); claims that change: none",
+    "held": true,
+    "source": "use",
+    "error": 0.0,
+    "note": "",
+    "direct": false
+   },
+   {
+    "claim": "compactor foresight 50% | perfect store",
+    "prediction": "T50 >5000, late hazard 0.00000",
+    "observed": "T50 >5000, late hazard 0.00000, curve error 0.000 (within the mark); claims that change: none",
+    "held": true,
+    "source": "use",
+    "error": 0.0,
+    "note": "",
+    "direct": false
+   },
+   {
+    "claim": "compactor foresight 90% | perfect store",
+    "prediction": "T50 >5000, late hazard 0.00000",
+    "observed": "T50 >5000, late hazard 0.00000, curve error 0.000 (within the mark); claims that change: none",
+    "held": true,
+    "source": "use",
+    "error": 0.0,
+    "note": "",
+    "direct": false
+   },
+   {
+    "claim": "refresh on access | perfect store",
+    "prediction": "T50 >5000, late hazard 0.00000",
+    "observed": "T50 >5000, late hazard 0.00000, curve error 0.000 (within the mark); claims that change: none",
+    "held": true,
+    "source": "use",
+    "error": 0.0,
+    "note": "",
+    "direct": false
+   },
+   {
+    "claim": "false belief 5% | perfect store",
+    "prediction": "T50 >5000, late hazard 0.00000",
+    "observed": "T50 611, late hazard 0.00124, curve error 0.999 (sim below); claims that change: C1, C4",
+    "held": false,
+    "source": "use",
+    "error": 0.9991666666666666,
+    "note": "",
+    "direct": false
+   },
+   {
+    "claim": "false belief 20% | perfect store",
+    "prediction": "T50 >5000, late hazard 0.00000",
+    "observed": "T50 190, late hazard 0.00503, curve error 1.000 (sim below); claims that change: C1, C4",
+    "held": false,
+    "source": "use",
+    "error": 1.0,
+    "note": "",
+    "direct": false
+   },
+   {
+    "claim": "key collisions 1% | perfect store",
+    "prediction": "T50 >5000, late hazard 0.00000",
+    "observed": "T50 549, late hazard 0.00550, curve error 1.000 (sim below); claims that change: C1, C2, C3, C4",
+    "held": false,
+    "source": "use",
+    "error": 1.0,
+    "note": "",
+    "direct": false
+   },
+   {
+    "claim": "none | verified",
+    "prediction": "T50 >5000, late hazard 0.00000",
+    "observed": "T50 >5000, late hazard 0.00000, curve error 0.000 (within the mark); claims that change: none",
+    "held": true,
+    "source": "spec",
+    "error": 6.116818472845509e-06,
+    "note": "base case. ",
+    "direct": false
+   },
+   {
+    "claim": "correlated losses | verified",
+    "prediction": "T50 >5000, late hazard 0.00000",
+    "observed": "T50 >5000, late hazard 0.00000, curve error 0.000 (within the mark); claims that change: none",
+    "held": true,
+    "source": "use",
+    "error": 6.116818472845509e-06,
+    "note": "",
+    "direct": false
+   },
+   {
+    "claim": "bursty tokens | verified",
+    "prediction": "T50 >5000, late hazard 0.00000",
+    "observed": "T50 >5000, late hazard 0.00000, curve error 0.000 (within the mark); claims that change: none",
+    "held": true,
+    "source": "use",
+    "error": 6.116818472845509e-06,
+    "note": "",
+    "direct": false
+   },
+   {
+    "claim": "stuck retries (5%) | verified",
+    "prediction": "T50 >5000, late hazard 0.00000",
+    "observed": "T50 2724, late hazard 0.00025, curve error 0.727 (sim below); claims that change: C1, C4",
+    "held": false,
+    "source": "use",
+    "error": 0.7274938831816846,
+    "note": "",
+    "direct": false
+   },
+   {
+    "claim": "compactor foresight 50% | verified",
+    "prediction": "T50 >5000, late hazard 0.00000",
+    "observed": "T50 >5000, late hazard 0.00000, curve error 0.000 (within the mark); claims that change: none",
+    "held": true,
+    "source": "use",
+    "error": 6.116818472845509e-06,
+    "note": "",
+    "direct": false
+   },
+   {
+    "claim": "compactor foresight 90% | verified",
+    "prediction": "T50 >5000, late hazard 0.00000",
+    "observed": "T50 >5000, late hazard 0.00000, curve error 0.000 (within the mark); claims that change: none",
+    "held": true,
+    "source": "use",
+    "error": 6.116818472845509e-06,
+    "note": "",
+    "direct": false
+   },
+   {
+    "claim": "refresh on access | verified",
+    "prediction": "T50 >5000, late hazard 0.00000",
+    "observed": "T50 >5000, late hazard 0.00000, curve error 0.000 (within the mark); claims that change: none",
+    "held": true,
+    "source": "use",
+    "error": 6.116818472845509e-06,
+    "note": "",
+    "direct": false
+   },
+   {
+    "claim": "false belief 5% | verified",
+    "prediction": "T50 >5000, late hazard 0.00000",
+    "observed": "T50 >5000, late hazard 0.00000, curve error 0.000 (within the mark); claims that change: none",
+    "held": true,
+    "source": "use",
+    "error": 6.116818472845509e-06,
+    "note": "",
+    "direct": false
+   },
+   {
+    "claim": "false belief 20% | verified",
+    "prediction": "T50 >5000, late hazard 0.00000",
+    "observed": "T50 >5000, late hazard 0.00000, curve error 0.000 (within the mark); claims that change: none",
+    "held": true,
+    "source": "use",
+    "error": 6.116818472845509e-06,
+    "note": "",
+    "direct": false
+   },
+   {
+    "claim": "key collisions 1% | verified",
+    "prediction": "T50 >5000, late hazard 0.00000",
+    "observed": "T50 >5000, late hazard 0.00000, curve error 0.045 (sim below); claims that change: C2",
+    "held": false,
+    "source": "use",
+    "error": 0.04499388318197817,
+    "note": "",
+    "direct": false
+   },
+   {
+    "claim": "false belief b: replace q by (1-b)q",
+    "prediction": "plain store, b=0.2",
+    "observed": "curve error 0.008 (mark 0.030)",
+    "held": true,
+    "source": "ext",
+    "error": 0.007673332872701444,
+    "note": "",
+    "direct": false
+   },
+   {
+    "claim": "foresight f: replace r by r+f(1-r)",
+    "prediction": "plain store, f=0.5",
+    "observed": "curve error 0.010",
+    "held": true,
+    "source": "ext",
+    "error": 0.010003597170438805,
+    "note": "",
+    "direct": false
+   },
+   {
+    "claim": "foresight f: replace r by r+f(1-r)",
+    "prediction": "plain store, f=0.9",
+    "observed": "curve error 0.004",
+    "held": true,
+    "source": "ext",
+    "error": 0.004121365083241013,
+    "note": "",
+    "direct": false
+   },
+   {
+    "claim": "refresh on access lowers the hazard",
+    "prediction": "true for every silent error rate",
+    "observed": "u=0: 0.078 -> 0.065, u=0.5: 0.078 -> 0.073, u=1: 0.078 -> 0.081",
+    "held": false,
+    "source": "ext",
+    "error": null,
+    "note": "A wrong value that is written back stays wrong for later reads.",
+    "direct": false
+   },
+   {
+    "claim": "dependent steps (new facts inherit errors)",
+    "prediction": "share of wrong steps as for independent steps",
+    "observed": "amplification by reads per step: 0.2: x1.2, 0.6: x2.5, 0.9: x7.0, 1.2: x41.3, 1.8: x53.9",
+    "held": false,
+    "source": "use",
+    "error": 52.894650655021834,
+    "note": "C3 holds here: the error rate grows with time when a step reads one fact or more on average (rho >= 1). A6 hides this because the run stops at the first error.",
+    "direct": false
+   }
+  ],
+  "dependent_amplification": {
+   "0.1": 1.192612137203166,
+   "0.3": 2.4657846715328473,
+   "0.45": 6.987112504353884,
+   "0.6": 41.346338856226616,
+   "0.9": 53.894650655021834
+  },
+  "claims": {
+   "plain store | none": {
+    "C1": "True",
+    "C2": "False",
+    "C3": "False",
+    "C4": "yes"
+   },
+   "plain store | correlated losses": {
+    "C1": "True",
+    "C2": "False",
+    "C3": "False",
+    "C4": "yes"
+   },
+   "plain store | bursty tokens": {
+    "C1": "True",
+    "C2": "False",
+    "C3": "False",
+    "C4": "yes"
+   },
+   "plain store | stuck retries (5%)": {
+    "C1": "True",
+    "C2": "False",
+    "C3": "False",
+    "C4": "yes"
+   },
+   "plain store | compactor foresight 50%": {
+    "C1": "True",
+    "C2": "False",
+    "C3": "False",
+    "C4": "yes"
+   },
+   "plain store | compactor foresight 90%": {
+    "C1": "True",
+    "C2": "False",
+    "C3": "False",
+    "C4": "yes"
+   },
+   "plain store | refresh on access": {
+    "C1": "True",
+    "C2": "False",
+    "C3": "False",
+    "C4": "yes"
+   },
+   "plain store | false belief 5%": {
+    "C1": "True",
+    "C2": "False",
+    "C3": "False",
+    "C4": "yes"
+   },
+   "plain store | false belief 20%": {
+    "C1": "True",
+    "C2": "False",
+    "C3": "False",
+    "C4": "yes"
+   },
+   "plain store | key collisions 1%": {
+    "C1": "True",
+    "C2": "True",
+    "C3": "True",
+    "C4": "yes"
+   },
+   "perfect store | none": {
+    "C1": "False",
+    "C2": "False",
+    "C3": "False",
+    "C4": "no, P=1.00"
+   },
+   "perfect store | correlated losses": {
+    "C1": "False",
+    "C2": "False",
+    "C3": "False",
+    "C4": "no, P=1.00"
+   },
+   "perfect store | bursty tokens": {
+    "C1": "False",
+    "C2": "False",
+    "C3": "False",
+    "C4": "no, P=1.00"
+   },
+   "perfect store | stuck retries (5%)": {
+    "C1": "False",
+    "C2": "False",
+    "C3": "False",
+    "C4": "no, P=1.00"
+   },
+   "perfect store | compactor foresight 50%": {
+    "C1": "False",
+    "C2": "False",
+    "C3": "False",
+    "C4": "no, P=1.00"
+   },
+   "perfect store | compactor foresight 90%": {
+    "C1": "False",
+    "C2": "False",
+    "C3": "False",
+    "C4": "no, P=1.00"
+   },
+   "perfect store | refresh on access": {
+    "C1": "False",
+    "C2": "False",
+    "C3": "False",
+    "C4": "no, P=1.00"
+   },
+   "perfect store | false belief 5%": {
+    "C1": "True",
+    "C2": "False",
+    "C3": "False",
+    "C4": "yes"
+   },
+   "perfect store | false belief 20%": {
+    "C1": "True",
+    "C2": "False",
+    "C3": "False",
+    "C4": "yes"
+   },
+   "perfect store | key collisions 1%": {
+    "C1": "True",
+    "C2": "True",
+    "C3": "True",
+    "C4": "yes"
+   },
+   "verified | none": {
+    "C1": "False",
+    "C2": "False",
+    "C3": "False",
+    "C4": "no, P=1.00"
+   },
+   "verified | correlated losses": {
+    "C1": "False",
+    "C2": "False",
+    "C3": "False",
+    "C4": "no, P=1.00"
+   },
+   "verified | bursty tokens": {
+    "C1": "False",
+    "C2": "False",
+    "C3": "False",
+    "C4": "no, P=1.00"
+   },
+   "verified | stuck retries (5%)": {
+    "C1": "True",
+    "C2": "False",
+    "C3": "False",
+    "C4": "yes"
+   },
+   "verified | compactor foresight 50%": {
+    "C1": "False",
+    "C2": "False",
+    "C3": "False",
+    "C4": "no, P=1.00"
+   },
+   "verified | compactor foresight 90%": {
+    "C1": "False",
+    "C2": "False",
+    "C3": "False",
+    "C4": "no, P=1.00"
+   },
+   "verified | refresh on access": {
+    "C1": "False",
+    "C2": "False",
+    "C3": "False",
+    "C4": "no, P=1.00"
+   },
+   "verified | false belief 5%": {
+    "C1": "False",
+    "C2": "False",
+    "C3": "False",
+    "C4": "no, P=1.00"
+   },
+   "verified | false belief 20%": {
+    "C1": "False",
+    "C2": "False",
+    "C3": "False",
+    "C4": "no, P=1.00"
+   },
+   "verified | key collisions 1%": {
+    "C1": "False",
+    "C2": "True",
+    "C3": "False",
+    "C4": "no, P=0.95"
+   }
+  },
+  "max_over_window": 0.0023762704812473998,
+  "held": {
+   "spec": [
+    3,
+    3
+   ],
+   "spec6": [
+    0,
+    0
+   ],
+   "use": [
+    15,
+    28
+   ],
+   "ext": [
+    3,
+    4
+   ]
+  },
+  "failed": [
+   "[use] correlated losses | plain store: T50 231, late hazard 0.00367",
+   "[use] bursty tokens | plain store: T50 231, late hazard 0.00367",
+   "[use] compactor foresight 50% | plain store: T50 231, late hazard 0.00367",
+   "[use] compactor foresight 90% | plain store: T50 231, late hazard 0.00367",
+   "[use] false belief 5% | plain store: T50 231, late hazard 0.00367",
+   "[use] false belief 20% | plain store: T50 231, late hazard 0.00367",
+   "[use] key collisions 1% | plain store: T50 231, late hazard 0.00367",
+   "[use] false belief 5% | perfect store: T50 >5000, late hazard 0.00000",
+   "[use] false belief 20% | perfect store: T50 >5000, late hazard 0.00000",
+   "[use] key collisions 1% | perfect store: T50 >5000, late hazard 0.00000",
+   "[use] stuck retries (5%) | verified: T50 >5000, late hazard 0.00000",
+   "[use] key collisions 1% | verified: T50 >5000, late hazard 0.00000",
+   "[ext] refresh on access lowers the hazard: true for every silent error rate",
+   "[use] dependent steps (new facts inherit errors): share of wrong steps as for independent steps"
+  ]
+ },
+ "E9": {
+  "title": "Harness by horizon map.",
+  "seconds": 83.0,
+  "checks": [
+   {
+    "claim": "hazard curve predicts T50",
+    "prediction": "343 cells, 7 harnesses",
+    "observed": "median error 3.6%, 95% quantile 12%, worst 20%; 97% inside the 95% interval; mean log ratio +0.006",
+    "held": true,
+    "source": "spec",
+    "error": 0.19999999999999996,
+    "note": "Sampling noise alone gives a median error of 3.6%, so this median measures the number of runs, not the formula. Mean shift by harness in standard errors: BIDX +0.7, GREP +1.6, GREP+V -2.4, HIER +1.8, IDX +0.8, SUM +4.0. SUM lives longer than predicted, because success so far selects intact facts (E1).",
+    "direct": false
+   },
+   {
+    "claim": "T4 harness effect larger than model effect",
+    "prediction": "adding a store beats a model with half the loss and half the baseline error, everywhere",
+    "observed": "true in 56% of the cells (56% with the noise-free formula and GREP only); true in all cells with eps <= 0.002",
+    "held": false,
+    "source": "spec",
+    "error": 0.4444444444444444,
+    "note": "The harness wins when memory failures dominate. The model wins when the baseline error per step is larger than the memory hazard. The percentage depends on the grid of cells and on the step (one halving).",
+    "direct": false
+   },
+   {
+    "claim": "T4 as share of variance of log T50 (SUM, IDX, BIDX, HIER, GREP)",
+    "prediction": "harness share is the largest",
+    "observed": "eps >= 0.008: harness 0.01, loss 0.01, eps 0.92; eps <= 0.002: harness 0.39, loss 0.47, eps 0.08",
+    "held": false,
+    "source": "spec",
+    "error": null,
+    "note": "",
+    "direct": false
+   },
+   {
+    "claim": "the index class matters",
+    "prediction": "horizons of IDX, BIDX, HIER, GREP differ",
+    "observed": "more than 25% apart in 16% of the cells; largest factor 2.1 at 1-r=0.0125, eps=0.0005",
+    "held": null,
+    "source": "info",
+    "error": null,
+    "note": "The choice of index matters only for runs long enough to fill the store.",
+    "direct": false
+   },
+   {
+    "claim": "one change at a time, eps = 0.0002",
+    "prediction": "best harness change beats best model change",
+    "observed": "best harness x10.04, best model x1.62. harness: remove the store x0.30; harness: window x2 x2.05; harness: trigger 0.8 -> 0.4 x0.44; harness: reload and summary x2 x0.87; harness: rebuild from the log x1.49; harness: 3 attempts, no checks x1.20; harness: 3 attempts, 90% checks x10.04; same, a check costs 1 step of tokens x5.66; same, a check costs 4 steps of tokens x3.48; model: loss 1-r halved x1.62; model: corrupt share halved x1.37; model: wrong keys halved x1.13; model: baseline error halved x1.03",
+    "held": true,
+    "source": "ext",
+    "error": 0.0,
+    "note": "Checks have no false alarms here, so their gain is an upper estimate.",
+    "direct": false
+   },
+   {
+    "claim": "one change at a time, eps = 0.01",
+    "prediction": "best harness change beats best model change",
+    "observed": "best harness x9.02, best model x1.66. harness: remove the store x0.69; harness: window x2 x1.05; harness: trigger 0.8 -> 0.4 x0.79; harness: reload and summary x2 x0.98; harness: rebuild from the log x1.00; harness: 3 attempts, no checks x0.98; harness: 3 attempts, 90% checks x9.02; same, a check costs 1 step of tokens x7.73; same, a check costs 4 steps of tokens x6.10; model: loss 1-r halved x1.08; model: corrupt share halved x1.00; model: wrong keys halved x1.02; model: baseline error halved x1.66",
+    "held": true,
+    "source": "ext",
+    "error": 0.0,
+    "note": "Checks have no false alarms here, so their gain is an upper estimate.",
+    "direct": false
+   }
+  ],
+  "variance_share": {
+   "eps >= 0.008": {
+    "harness": 0.013928330534981362,
+    "loss": 0.011348500400022438,
+    "eps": 0.9228462497038316
+   },
+   "eps <= 0.002": {
+    "harness": 0.3917655757769727,
+    "loss": 0.4722650478375988,
+    "eps": 0.07868600547807753
+   }
+  },
+  "max_over_window": 0.001298799679393193,
+  "held": {
+   "spec": [
+    1,
+    3
+   ],
+   "spec6": [
+    0,
+    0
+   ],
+   "use": [
+    0,
+    0
+   ],
+   "ext": [
+    2,
+    2
+   ]
+  },
+  "failed": [
+   "[spec] T4 harness effect larger than model effect: adding a store beats a model with half the loss and half the baseline error, everywhere",
+   "[spec] T4 as share of variance of log T50 (SUM, IDX, BIDX, HIER, GREP): harness share is the largest"
+  ]
+ },
+ "E10": {
+  "title": "V1 to V4: eviction from a full summary. Number of compactions against volume.",
+  "seconds": 1.5,
+  "checks": [
+   {
+    "claim": "V1 mean recall does not depend on the number of compactions",
+    "prediction": "C/N = 0.294 for 1 to 240 compactions",
+    "observed": "from 0.2941 to 0.2941",
+    "held": true,
+    "source": "spec",
+    "error": 0.0,
+    "note": "",
+    "direct": true
+   },
+   {
+    "claim": "V2, V3 recall of an old fact",
+    "prediction": "(C/(C+x))^m, x=X/m new facts per compaction",
+    "observed": "max error 0.0014; falls from 0.293 (1 compaction) to 0.093 (240)",
+    "held": true,
+    "source": "spec",
+    "error": 0.001357192682640937,
+    "note": "",
+    "direct": false
+   },
+   {
+    "claim": "V4 bound",
+    "prediction": "survival >= exp(-X/C) = 0.0907",
+    "observed": "smallest 0.0927 +- 0.0013",
+    "held": true,
+    "source": "spec",
+    "error": null,
+    "note": "",
+    "direct": false
+   },
+   {
+    "claim": "T6 idle compactions cost nothing",
+    "prediction": "same recall after 0 and 40 idle compactions",
+    "observed": "0.294 and 0.294",
+    "held": true,
+    "source": "spec",
+    "error": null,
+    "note": "",
+    "direct": true
+   },
+   {
+    "claim": "V1 and T6 when rewriting itself loses 2% of the facts",
+    "prediction": "still independent of the number of compactions",
+    "observed": "mean recall 0.294 (1) to 0.146 (240 compactions); idle: 0.294 to 0.131 after 40",
+    "held": false,
+    "source": "use",
+    "error": 0.14836470588235295,
+    "note": "V1 to V4 assume that eviction is the only loss. With a small loss per rewrite the number of compactions matters again, at fixed information. It shows only when a compaction brings fewer new facts than a rewrite loses (x < 2 here), because until then the freed slots are refilled. So a cadence experiment can miss this loss. The idle experiment shows it at once.",
+    "direct": false
+   }
+  ],
+  "max_over_window": 0.0,
+  "held": {
+   "spec": [
+    4,
+    4
+   ],
+   "spec6": [
+    0,
+    0
+   ],
+   "use": [
+    0,
+    1
+   ],
+   "ext": [
+    0,
+    0
+   ]
+  },
+  "failed": [
+   "[use] V1 and T6 when rewriting itself loses 2% of the facts: still independent of the number of compactions"
   ]
  }
 }
