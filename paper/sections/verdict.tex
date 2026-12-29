@@ -5,7 +5,7 @@
 \toprule
 claim & verdict & holds if & fails if \\
 \midrule
-C1 forgetting & conditional & there is no store and $N>c_\sigma$ & $N\le c_\sigma$, or a store with good lookup. The loss depends mainly on the amount of information and less on the number of compactions. \\
+C1 forgetting & conditional & there is no store and $N>c_\sigma$ & $N\le c_\sigma$, or a store with good lookup. The loss depends mainly on the amount of information and less on the number of compactions. Haiku also lost many facts at once below this limit (\cref{sec:loss}). \\
 C2 lookup decay & conditional & the agent selects from a flat, bounded or hierarchical index or by vector similarity, or keys collide; slow for a tree over topics & search with a distinct key that the agent knows; Opus also made no error with a flat index of 128 files \\
 C3 acceleration & false in the model with constant lookup success; not decided by our runs & lookup success falls with $n$, or steps reuse on average more than about one earlier result without checks (simulation, \cref{sec:sim}) & otherwise the failure rate rises at first and then levels off (\cref{thm:lag}); if facts from the whole history are needed, this can take longer than the run. In our runs of 24 steps the rate was still rising (\cref{tab:hazard}) \\
 C4 finite limit & true, but for another reason & there is any constant failure rate, with or without memory loss & the harness has no hard stop, every fact stays reachable with a success per try that does not fall, and errors are all detected and retried without a cap, or are outvoted \\

@@ -3,7 +3,7 @@ Agents on long tasks compact their context: they replace the transcript by a sum
 A common expectation is that such agents forget more with each compaction, find the right memory less often, and therefore have a limited horizon.
 We split this conjecture into four claims and test them with proofs in Lean~4, a simulator that does not use the formulas, and experiments with Claude Haiku 5.5, Sonnet 5.6 and Opus 5.6.
 Each claim holds for some harnesses and fails for others with the same model.
-(i)~Forgetting depends more on the amount of information than on the number of compactions. What matters is how many facts are still valid compared with how many the summary can hold.
+(i)~With the same information, more compactions did not clearly remove more facts. The main factor is how many facts are still valid compared with how many the summary can hold. However, Haiku also lost many facts in single compactions, in part when there were no more facts to keep than an earlier summary had held.
 (ii)~In the model, access to old facts with an external store falls to a constant level and not to zero. The success rate of the lookups mainly sets this level.
 (iii)~Lookups in a flat index got less reliable as the store grew for Haiku and probably for Sonnet, but not for Opus with up to 128 files. When Haiku copied the matching index line before it chose one of 128 files, its success was \rHaikuQuoteLast{} instead of \rHaikuNameLast{}.
 (iv)~Every agent with a constant failure rate per step has a finite horizon, even if its memory is perfect. Independent retries remove this limit only if all errors are detected or outvoted and the needed facts stay reachable.
