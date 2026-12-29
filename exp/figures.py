@@ -125,6 +125,63 @@ def ladder_fig():
     fig.tight_layout(); fig.savefig(FIG / "claude_ladder.pdf"); plt.close(fig)
 
 
+def scaling_fig():
+    """Share of live facts in the summary for several budgets. Lines: min(1, C(b)/N) with C(b) scaled from 1500 characters."""
+    import scaling as Z
+    pred = json.loads((HERE / "pred" / "scaling.json").read_text())
+    ms = [m for m in MODELS if m in pred]
+    fig, axs = plt.subplots(1, len(ms), figsize=(6.5, 2.5), sharey=True, squeeze=False)
+    sty = {600: (S.ORANGE, "^"), 1500: (S.BLUE, "o"), 3000: (S.AQUA, "D")}
+    for ax, m in zip(axs[0], ms):
+        for b, (c, mk) in sty.items():
+            g = Z.table(m, f"c{b}")
+            if not g:
+                continue
+            by = {}
+            for (s, K), (n, h) in g.items():
+                by.setdefault(K, []).append(dict(seed=s, n=n, y=h / n))
+            Ks = [K for K in sorted(by) if K not in (3, 10, 14, 28)]
+            e = np.array([cluster_ci(by[K], lambda r: r["y"]) for K in Ks]); N = [np.mean([r["n"] for r in by[K]]) for K in Ks]
+            ax.errorbar(N, e[:, 0], yerr=np.maximum(0, [e[:, 0] - e[:, 1], e[:, 2] - e[:, 0]]), ls="none", marker=mk, color=c, mec="white", mew=0.7, elinewidth=1, label=f"{b} characters")
+            C = pred[m]["c1500"]["least_squares"] * b / 1500; x = np.geomspace(7, 215, 200)
+            ax.plot(x, np.minimum(1, C / x), color=c, lw=1.2, ls="-" if b == 1500 else "--")
+        ax.set_xscale("log"); ax.set_xticks([8, 25, 50, 100, 200], ["8", "25", "50", "100", "200"]); ax.minorticks_off(); ax.set_ylim(0, 1.05)
+        ax.set_title(S.MODEL_LABEL[m]); ax.set_xlabel("live facts so far, N")
+    axs[0][0].set_ylabel("share of facts in summary")
+    h, l = axs[0][0].get_legend_handles_labels()
+    fig.legend(h, l, ncol=3, loc="upper center", bbox_to_anchor=(0.5, 1.07))
+    fig.tight_layout(); fig.savefig(FIG / "claude_scaling.pdf"); plt.close(fig)
+
+
+def mechanism_fig():
+    import fit as F
+    H = "claude-haiku-5-5"
+    fig, axs = plt.subplots(1, 3, figsize=(6.5, 2.4), gridspec_kw=dict(width_ratios=[1, 1, 1]))
+    ax = axs[0]
+    L = json.loads((HERE / "results" / "losses.json").read_text())
+    names = [(m, f"{m} c1500") for m in MODELS if f"{m} c1500" in L]
+    for i, (m, k) in enumerate(names):
+        t = L[k]; n = t["compactions"]
+        a, b = (t["dropped"] + t["new_dropped"]) / n, (t["cut"] + t["new_cut"]) / n
+        ax.bar(i, a, width=0.55, color=S.BLUE, label="left out by the model" if i == 0 else None)
+        ax.bar(i, b, width=0.55, bottom=a + (0.03 if a and b else 0), color=S.ORANGE, label="cut off by the harness" if i == 0 else None)
+    ax.set_xticks(range(len(names)), [S.MODEL_LABEL[m].replace(" ", "\n") for m, _ in names]); ax.set_ylabel("facts lost per compaction"); ax.set_title("(a) how facts leave"); ax.legend(loc="upper right"); ax.grid(axis="x", visible=False)
+    ax = axs[1]
+    for tag, lab, c, mk in (("c1500", "too long: cut", S.ORANGE, "^"), ("a1500", "too long: sent back", S.AQUA, "D")):
+        r = F.summary_rows(H, tag)
+        if r:
+            ks = [1, 2, 4, 8, 16, 24, 32]
+            line(ax, ks, [[x for x in r if x["K"] == K] for K in ks], c, mk, lab, f=lambda x: x["in_state"])
+    ax.set_xscale("log", base=2); ax.set_xticks([1, 2, 4, 8, 16, 32], ["1", "2", "4", "8", "16", "32"]); ax.set_title("(b) Haiku 5.5, limit rule"); ax.set_xlabel("compactions, K"); ax.set_ylabel("share of facts in summary"); ax.set_ylim(0, 1.03); ax.legend(loc="lower left")
+    ax = axs[2]
+    for i, m in enumerate(MODELS):
+        r = [x for x in load(f"probe_{m}_c1500*.jsonl") if x["arm"] == "SUM" and x["in_state"]]
+        ks = sorted({x["K"] for x in r})
+        line(ax, ks, [[x for x in r if x["K"] == K] for K in ks], S.MODEL_COLOR[m], "osD"[i], S.MODEL_LABEL[m])
+    ax.set_xscale("log", base=2); ax.set_xticks([1, 2, 4, 8, 16, 32], ["1", "2", "4", "8", "16", "32"]); ax.set_title("(c) reading a held value"); ax.set_xlabel("compactions, K"); ax.set_ylabel("share correct if in summary"); ax.set_ylim(0, 1.03); ax.legend(loc="lower left")
+    fig.tight_layout(); fig.savefig(FIG / "claude_mechanism.pdf"); plt.close(fig)
+
+
 def e2e_fig():
     res = [(m, json.loads(p.read_text()), json.loads((HERE / "pred" / f"{m}.json").read_text())) for m in MODELS if (p := HERE / "results" / f"e2e_{m}.json").exists()]
     cells = [(m, a, r[a], pr["arms"][a]) for m, r, pr in res for a in ("SUM", "IDX", "GREP", "FULL") if a in r]
@@ -152,6 +209,6 @@ def e2e_fig():
 
 
 if __name__ == "__main__":
-    for f in (probe_fig, isolation_fig, routing_fig, ladder_fig, e2e_fig):
+    for f in (probe_fig, isolation_fig, routing_fig, ladder_fig, scaling_fig, mechanism_fig, e2e_fig):
         if len(sys.argv) < 2 or f.__name__[:-4] in sys.argv[1:]:
             f(); print("wrote", f.__name__)

@@ -14,3 +14,10 @@ Outcomes are in `exp/results/` and in the paper, misses included.
    (The runs were started a few minutes before this line was written. No output had been read.)
 3. **End-to-end jobs** (`pred/<model>.json`, method in `predict.py`): survival curves for SUM, IDX, GREP and FULL
    on seeds that were not used for calibration.
+
+## Change log
+
+- `pred/claude-haiku-5-5.json` was recomputed while the end-to-end runs were still in progress and before any of them
+  had written a result file. Reason: the Haiku probe files came from processes that had started before the presence check was fixed
+  (`holds` in `harness.py`), so `in_state` was wrong for dense summaries. This enters the read rate and the lookup curves.
+  Predicted survival after 8 steps, old and new: SUM 0.148 and 0.139, IDX 0.290 and 0.270, GREP 0.294 and 0.234, FULL 0.269 and 0.269.

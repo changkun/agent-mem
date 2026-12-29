@@ -12,7 +12,7 @@ Usage: python run_extra.py cadence --model M --seeds 0-3
 Writes exp/data/<experiment>_<model><suffix>.jsonl
 """
 import argparse, asyncio, json, random, re
-from llm import LLM
+from llm import LLM, Refused
 from world import World
 import harness as H
 from run_probe import OUT
@@ -47,7 +47,11 @@ async def cadence(llm, a, seed):
     w = World(seed, 32); w.seed = seed
     async def one(c):
         chunks = ["\n".join(w.segments[i:i + c]) for i in range(0, 32, c)]
-        s = (await recursive(llm, a, chunks, str(seed)))[-1]
+        try:
+            s = (await recursive(llm, a, chunks, str(seed)))[-1]
+        except Refused:
+            print(f"refused: {a.model} seed {seed} c={c}")
+            return []
         return await ask(llm, a, s, "memory", w, 32, dict(exp="cadence", model=a.model, seed=seed, c=c, compactions=32 // c, words=H.Budget(a.budget).name))
     return sum(await asyncio.gather(*[one(c) for c in (1, 2, 4, 8, 16, 32)]), [])
 
