@@ -1,0 +1,260 @@
+{
+ "Haiku": {
+  "rate": {
+   "2-8": 0.045700541190619365,
+   "9-16": 0.03880392604428213,
+   "17-32": 0.03855582794740361
+  },
+  "dispersion": 16.693951507065993,
+  "compactions": 310,
+  "lost": 765,
+  "fail": 516,
+  "unnoticed": 18,
+  "IDX": {
+   "gaps": 113,
+   "filled": 87,
+   "cells": {
+    "1": {
+     "A": 0.9875,
+     "observed": 0.9375,
+     "predicted": 0.9966695887467824
+    },
+    "2": {
+     "A": 0.975,
+     "observed": 0.9875,
+     "predicted": 0.9935704678196509
+    },
+    "4": {
+     "A": 0.925,
+     "observed": 0.925,
+     "predicted": 0.9808479169626946
+    },
+    "8": {
+     "A": 0.6625,
+     "observed": 0.8875,
+     "predicted": 0.9160469933443685
+    },
+    "16": {
+     "A": 0.5125,
+     "observed": 0.8625,
+     "predicted": 0.8758625672103513
+    },
+    "32": {
+     "A": 0.4375,
+     "observed": 0.8875,
+     "predicted": 0.8559458732851855
+    }
+   }
+  },
+  "GREP": {
+   "gaps": 113,
+   "filled": 83,
+   "cells": {
+    "1": {
+     "A": 0.9875,
+     "observed": 0.975,
+     "predicted": 0.9964344710866084
+    },
+    "2": {
+     "A": 0.975,
+     "observed": 0.9625,
+     "predicted": 0.992489905543391
+    },
+    "4": {
+     "A": 0.925,
+     "observed": 0.9375,
+     "predicted": 0.9783455613732066
+    },
+    "8": {
+     "A": 0.6625,
+     "observed": 0.875,
+     "predicted": 0.9027835735928642
+    },
+    "16": {
+     "A": 0.5125,
+     "observed": 0.8375,
+     "predicted": 0.8593055303362108
+    },
+    "32": {
+     "A": 0.4375,
+     "observed": 0.7875,
+     "predicted": 0.8375047891742137
+    }
+   }
+  }
+ },
+ "Sonnet": {
+  "rate": {
+   "2-8": 0.007476635514018692,
+   "9-16": 0.005836575875486381,
+   "17-32": 0.008716323296354992
+  },
+  "dispersion": 31.221859269882195,
+  "compactions": 86,
+  "lost": 57,
+  "fail": 24,
+  "unnoticed": 0,
+  "IDX": {
+   "gaps": 6,
+   "filled": 6,
+   "cells": {
+    "1": {
+     "A": 1.0,
+     "observed": 1.0,
+     "predicted": 1.0
+    },
+    "2": {
+     "A": 1.0,
+     "observed": 1.0,
+     "predicted": 1.0
+    },
+    "4": {
+     "A": 1.0,
+     "observed": 1.0,
+     "predicted": 1.0
+    },
+    "8": {
+     "A": 0.9583333333333334,
+     "observed": 1.0,
+     "predicted": 1.0
+    },
+    "16": {
+     "A": 0.8333333333333334,
+     "observed": 1.0,
+     "predicted": 1.0
+    },
+    "32": {
+     "A": 0.875,
+     "observed": 1.0,
+     "predicted": 1.0
+    }
+   }
+  },
+  "GREP": {
+   "gaps": 6,
+   "filled": 6,
+   "cells": {
+    "1": {
+     "A": 1.0,
+     "observed": 1.0,
+     "predicted": 1.0
+    },
+    "2": {
+     "A": 1.0,
+     "observed": 1.0,
+     "predicted": 1.0
+    },
+    "4": {
+     "A": 1.0,
+     "observed": 1.0,
+     "predicted": 1.0
+    },
+    "8": {
+     "A": 0.9583333333333334,
+     "observed": 1.0,
+     "predicted": 1.0
+    },
+    "16": {
+     "A": 0.8333333333333334,
+     "observed": 1.0,
+     "predicted": 1.0
+    },
+    "32": {
+     "A": 0.875,
+     "observed": 1.0,
+     "predicted": 1.0
+    }
+   }
+  }
+ },
+ "Opus": {
+  "rate": {
+   "2-8": 0.0,
+   "9-16": 0.0,
+   "17-32": 0.00021791239921551536
+  },
+  "dispersion": 0.980851066659346,
+  "compactions": 62,
+  "lost": 1,
+  "fail": 1,
+  "unnoticed": 0,
+  "IDX": {
+   "gaps": 0,
+   "filled": 0,
+   "cells": {}
+  },
+  "GREP": {
+   "gaps": 0,
+   "filled": 0,
+   "cells": {}
+  }
+ },
+ "steps": {
+  "Haiku SUM": {
+   "runs": 20,
+   "union_bound_4": 0.6499999999999999,
+   "product_4": 0.6859,
+   "observed_4": 0.75,
+   "upper_4": 0.8,
+   "product_8": 0.31220453249999996,
+   "observed_8": 0.5,
+   "run_var_ratio": 2.3712955983872317,
+   "p_value": 0.001
+  },
+  "Haiku IDX": {
+   "runs": 20,
+   "union_bound_4": 0.8999999999999999,
+   "product_4": 0.9025,
+   "observed_4": 0.95,
+   "upper_4": 0.95,
+   "product_8": 0.6577137968749999,
+   "observed_8": 0.75,
+   "run_var_ratio": 1.627500385663599,
+   "p_value": 0.03675
+  },
+  "Haiku GREP": {
+   "runs": 20,
+   "union_bound_4": 0.75,
+   "product_4": 0.7695,
+   "observed_4": 0.75,
+   "upper_4": 0.9,
+   "product_8": 0.53127241875,
+   "observed_8": 0.65,
+   "run_var_ratio": 1.228367781200244,
+   "p_value": 0.21625
+  },
+  "Haiku FULL": {
+   "runs": 20,
+   "union_bound_4": 0.7999999999999999,
+   "product_4": 0.8075,
+   "observed_4": 0.85,
+   "upper_4": 0.85,
+   "product_8": 0.4919189062499999,
+   "observed_8": 0.6,
+   "run_var_ratio": 0.7890404358126647,
+   "p_value": 0.734
+  },
+  "Sonnet SUM": {
+   "runs": 5,
+   "union_bound_4": 1.0,
+   "product_4": 1.0,
+   "observed_4": 1.0,
+   "upper_4": 1.0,
+   "product_8": 1.0,
+   "observed_8": 1.0,
+   "run_var_ratio": 1.9513706055443694,
+   "p_value": 0.101
+  },
+  "Sonnet GREP": {
+   "runs": 5,
+   "union_bound_4": 1.0,
+   "product_4": 1.0,
+   "observed_4": 1.0,
+   "upper_4": 1.0,
+   "product_8": 1.0,
+   "observed_8": 1.0,
+   "run_var_ratio": 7.012522361359565,
+   "p_value": 0.00025
+  }
+ }
+}

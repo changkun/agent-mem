@@ -217,6 +217,14 @@ v = [(g == t, x["n_lookups"] > 0) for x in r for g, t, h in zip(x["got"], x["tru
 out["grepMissing"], out["grepRecovered"] = str(len(v)), pct(np.mean([a for a, _ in v]))
 v = [g == t for x in F.load(f"e2e_{H}_IDX.jsonl") for g, t, h in zip(x["got"], x["truth"], x["held"]) if not h]
 out["idxMissing"], out["idxRecovered"] = str(len(v)), pct(np.mean(v))
+a = R("assumptions.json"); z = a["Haiku"]; cells = [c for x in ("IDX", "GREP") for c in z[x]["cells"].values()]
+out.update(asDisp=f"{z['dispersion']:.0f}", asDispSonnet=f"{a['Sonnet']['dispersion']:.0f}", asComp=str(z["compactions"]), asFail=str(z["fail"]), asUnnoticed=str(z["unnoticed"]), asBeta=pct(z["unnoticed"] / z["fail"]),
+           asErr=f"{100 * max(abs(c['observed'] - c['predicted']) for c in cells):.0f}", asRateA=f"{100 * z['rate']['2-8']:.1f}\\%", asRateB=f"{100 * z['rate']['9-16']:.1f}\\%", asRateC=f"{100 * z['rate']['17-32']:.1f}\\%")
+for x, n in (("IDX", "Idx"), ("GREP", "Grep")):
+    out[f"asQ{n}"], out[f"asGaps"] = pct(z[x]["filled"] / z[x]["gaps"]), str(z[x]["gaps"])
+    out[f"asObs{n}"], out[f"asPred{n}"] = pct(z[x]["cells"]["32"]["observed"]), pct(z[x]["cells"]["32"]["predicted"])
+for x, n in (("SUM", "Sum"), ("IDX", "Idx"), ("GREP", "Grep"), ("FULL", "Full")):
+    v = a["steps"][f"Haiku {x}"]; out[f"asProd{n}"], out[f"asSurv{n}"] = pct(v["product_8"]), pct(v["observed_8"])
 et = R("env_text.json"); z = et["claude-haiku-5-5_a1500"]
 out.update(envAsk=str(z["with_setup_text"]), envAskAll=str(z["summaries"]), envAskRuns=str(len(z["runs_affected"])), envAskHeld=f2(z["unaffected_runs"]["held_32"]),
            envAskLoss=f"{100 * z['unaffected_runs']['loss_per_compaction']:.1f}\\%", envOther=str(sum(v["with_setup_text"] for k, v in et.items() if k != "claude-haiku-5-5_a1500")),
