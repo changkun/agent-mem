@@ -234,6 +234,16 @@ for K, w in (("24", "TwentyFour"), ("32", "ThirtyTwo")):
     out[f"lsAsk{w}"], out[f"lsCut{w}"] = f2(cm[K]["all"]["shorten"]), f2(cm[K]["all"]["delete"])
 for n, w in (("no_declined", "NoDecl"), ("no_client", "NoClient")):
     out[f"lsAsk{w}"], out[f"lsCut{w}"] = f2(cm["32"][n]["shorten"]), f2(cm["32"][n]["delete"])
+cf = R("check_facts.json"); rd = cf["read"]; nm = cf["read_by_name"]; bx = cf["bidx"]; ca = cf["cadence_answers"]
+for k, v in cf["probe"].items():
+    m, arm = k.split()
+    for K, w in (("4", "Four"), ("8", "Eight"), ("16", "Sixteen"), ("32", "Thirtytwo")):
+        if K in v:
+            out[f"cf{m}{arm}{w}"] = pct(v[K][0])
+rot = [v for v in cf["rot"].values() if v > 0]
+out.update(cfReadFailed=str(rd["failed"]), cfReadUnknown=str(rd["unknown"]), cfReadWrong=str(rd["wrong"]), cfNameExact=pct(nm["exact setting name"][0] / nm["exact setting name"][1]), cfNameShort=pct(nm["setting name shortened"][0] / nm["setting name shortened"][1]),
+           cfBidxMissing=str(bx["missing"]), cfBidxNoLookup=str(bx["no_lookup"]), cfBidxWrong=str(bx["wrong_without_lookup"]), cfCadSixteen=pct(ca["16"]), cfCadThirtytwo=pct(ca["32"]), cfCadSingle=str(cf["cadence_single_lowest"]),
+           cfSixHeld=pct(cf["c600_k8"]["held"]), cfSixOk=pct(cf["c600_k8"]["ok"]), cfRotRest=pct(sum(rot) / len(rot)))
 et = R("env_text.json"); z = et["claude-haiku-5-5_a1500"]
 out.update(envAsk=str(z["with_setup_text"]), envAskAll=str(z["summaries"]), envAskRuns=str(len(z["runs_affected"])), envAskHeld=f2(z["unaffected_runs"]["held_32"]),
            envAskLoss=f"{100 * z['unaffected_runs']['loss_per_compaction']:.1f}\\%", envOther=str(sum(v["with_setup_text"] for k, v in et.items() if k != "claude-haiku-5-5_a1500")),

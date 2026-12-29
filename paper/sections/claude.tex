@@ -3,7 +3,7 @@
 \subsection{Setup}
 \paragraph{Task.} The agent works through a synthetic operations log. The log is divided into segments of about 1000 tokens, and the context is compacted after each segment.
 A segment assigns 8 new values to settings of 2 services, for example ``\texttt{fraud-worker-ap: ttl\_seconds is now 32066}'', and contains 16 unrelated lines.
-Service names are easy to confuse. A third of the values are recorded under an alias or a pronoun instead of the full service name, and later segments change some values.
+Service names are easy to confuse. A quarter of the values are recorded in other words: the line describes the setting instead of naming it (``pool size'' for \texttt{pool\_size}), or it replaces the service name by a pronoun. Later segments change some values.
 A fact is the current value of one setting. After $K$ compactions we ask the agent for facts of every age. After 32 compactions there are about 190 facts.
 We say that a summary \emph{holds} a fact if the value appears in its text.
 
@@ -16,9 +16,10 @@ We say that a summary \emph{holds} a fact if the value appears in its text.
 \item \harness{Bidx} has a single note of at most 1500 characters. The model decides how much of it to use for facts and how much for pointers to files.
 \item \harness{Rebuild} writes one summary from the complete raw log when the question is asked.
 \end{itemize}
-The harnesses with a store allow 4 lookups per question.
+The harnesses with a store allow 4 lookups per question (6 per step in the complete runs of \cref{sec:e2e}, where each step needs two values).
 
 \paragraph{Models.} We ran Haiku 5.5 (\nHaikuSeeds{} independent runs), Sonnet 5.6 (\nSonnetSeeds{} runs) and Opus 5.6 (\nOpusSeeds{} runs). Unless stated otherwise, the reasoning effort is low. \Cref{sec:effort} repeats the main experiment at higher effort. Intervals are 95\% bootstrap intervals over runs.
+Some experiments use fewer runs: compactions without new facts 6, 3 and 2 (Haiku, Sonnet, Opus), different numbers of compactions 6 and 3, full log 4, 4 and 3, choice of files 3, 1 and 1 logs, and complete runs 20, 5 and 4 per harness.
 With 2 or 3 runs these intervals are only a rough guide. The experiments used \calls{} model calls, which cost about \usd{} USD at list price.
 
 \paragraph{Predictions.} Before most of the follow-up experiments we committed numerical predictions to the repository. \Cref{tab:predictions} lists them with the outcomes. The following subsections give the details.
@@ -61,15 +62,18 @@ Step \firstHaikuSUM{} for Haiku and step \firstSonnetSUM{} for Sonnet. (\Cref{se
 \subsection{Forgetting depends on the model and on the harness}
 \begin{figure}[t]\centering
 \includegraphics[width=\textwidth]{figures/claude_probe}
-\caption{Share of correct answers against the number of compactions. All harnesses are asked the same questions. Bands are 95\% bootstrap intervals over runs.}\label{fig:probe}
+\caption{Share of correct answers against the number of compactions. \harness{Full}, \harness{Sum} and \harness{Rebuild} answer up to 40 questions per run, and the harnesses with a store answer the first 8 of them (6 for Opus). Bands are 95\% bootstrap intervals over runs. For Sonnet, \harness{Sum}, \harness{Idx} and \harness{Grep} have only one run at $K=32$, so there is no band.}\label{fig:probe}
 \end{figure}
-\Cref{fig:probe} shows the main result. After 32 compactions, an agent that has only a summary answers \rHaikuSUM{} of the questions correctly with Haiku 5.5, \rSonnetSUM{} with Sonnet 5.6 and \rOpusSUM{} with Opus 5.6.
-If Haiku 5.5 also has a store, it answers \rHaikuIDX{} correctly with \harness{Idx} and \rHaikuGREP{} with \harness{Grep}.
-In this experiment, adding a store and changing the model therefore have effects of similar size.
-The two effects depend on each other. For Opus the harness makes almost no difference, because its summary still holds nearly all facts after 32 compactions.
+\Cref{fig:probe} shows the main result. After 16 compactions, the last checkpoint that all runs reached, an agent that has only a summary answers \cfHaikuSUMSixteen{} of the questions correctly with Haiku 5.5, \cfSonnetSUMSixteen{} with Sonnet 5.6 and \cfOpusSUMSixteen{} with Opus 5.6. After 32 compactions the values are \rHaikuSUM{}, \rSonnetSUM{} and \rOpusSUM{}. The value for Sonnet comes from a single run, because the provider refused the other two (\cref{sec:capacity}).
+If Haiku 5.5 also has a store, it answers \cfHaikuIDXSixteen{} (\harness{Idx}) and \cfHaikuGREPSixteen{} (\harness{Grep}) correctly after 16 compactions, and \rHaikuIDX{} and \rHaikuGREP{} after 32.
+In this experiment, a store and a stronger model both improve the result clearly. We have too few runs of Sonnet and Opus to compare the size of the two effects.
+For Opus the harness makes almost no difference, because its summary still holds nearly all facts after 32 compactions.
 
-\harness{Bidx} is the weakest harness with a store for Haiku and Sonnet. Its facts and its pointers compete for the same 1500 characters, as \cref{thm:address}(b) describes.
-\harness{Rebuild} is worse than the recursive summary for Haiku (\rHaikuREBUILD{} against \rHaikuSUM{}).
+With \harness{Idx} the result of Haiku stays between \cfHaikuIDXSixteen{} and \cfHaikuIDXFour{} from 4 to 32 compactions. With \harness{Grep} it falls from \cfHaikuGREPFour{} to \cfHaikuGREPThirtytwo{}. Our runs are therefore too short to confirm the constant level that \cref{thm:floor} predicts for \harness{Grep}.
+
+\harness{Bidx} is the weakest harness with a store for Haiku and Sonnet, and for Haiku it is even worse than a summary alone. After 32 compactions, the notes of Haiku named at most 6 files, and for \cfBidxNoLookup{} of the \cfBidxMissing{} missing values Haiku did not open any file.
+
+For Haiku, \harness{Rebuild} is better than the recursive summary after 8 and 16 compactions (\cfHaikuREBUILDEight{} against \cfHaikuSUMEight{}, and \cfHaikuREBUILDSixteen{} against \cfHaikuSUMSixteen{}) and much worse after 32 (\rHaikuREBUILD{} against \rHaikuSUM{}). With the full log in the context, Haiku answers \rHaikuFULL{} correctly after 32 segments. This is more than from a summary and less than with \harness{Idx} or \harness{Grep}.
 
 \subsection{How many facts a summary holds}\label{sec:capacity}
 \begin{figure}[t]\centering
