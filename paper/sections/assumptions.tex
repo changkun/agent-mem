@@ -52,7 +52,12 @@ measure success from the context instead of the share of facts held (\cref{thm:w
 
 \subsection{The main results from weaker assumptions}
 Consider one access to a fact. Let $A$ be the probability that the agent answers correctly from its context. Let $E$ be the probability that it uses a wrong value and does not notice. In the remaining cases it notices a gap and looks the fact up, with success $q$. Then $S=A+q\,(1-A-E)$.
-This is a case distinction and not an assumption. It does not say how $A$ changes with the number of compactions.
+This is a case distinction and not an assumption. It does not say how $A$ changes with the number of compactions (\cref{fig:weak}a).
+
+\begin{figure}[t]\centering
+\includegraphics[width=\textwidth]{figures/theory_weak}
+\caption{(a) The cases of one access in the weaker version of the theory. (b, c) Two sets of ten runs with the same failure rate in every step: two of ten runs fail in each step (orange). If the errors are spread out, no run is free of errors. If they are always in the same runs, eight of ten runs are. The failure rate per step alone therefore does not determine the success of whole runs (\cref{thm:weakrun}).}\label{fig:weak}
+\end{figure}
 
 \begin{theorem}[One access \Lid{W1}]\label{thm:weakaccess}
 If at most a share $\beta$ of the accesses that the context fails to answer goes unnoticed, $E\le\beta(1-A)$, and a lookup succeeds with probability at least $q$, then
@@ -82,7 +87,7 @@ Let $u_t$ be the probability that step $t$ fails, not conditioned on the earlier
 If runs differ in quality, steps are independent given the quality, and every step succeeds at least as often in a better run, then $P(T)\ge\prod_{t<T}(1-u_t)$.
 There are runs in which every step fails with the same probability $u>0$ and still $P(T)=1-u$ for every $T$.
 \end{theorem}
-The last statement shows which assumption cannot be dropped. A failure rate that is positive for each single step does not imply a finite horizon, because the same few runs may contain all failures. A finite horizon for every target is equivalent to $\sum_t h_t=\infty$ for the rates $h_t$ \emph{given that all earlier steps succeeded} (\cref{thm:dichotomy}). This condition is necessary and sufficient, so it cannot be weakened.
+The last statement shows which assumption cannot be dropped. A failure rate that is positive for each single step does not imply a finite horizon, because the same few runs may contain all failures (\cref{fig:weak}c). A finite horizon for every target is equivalent to $\sum_t h_t=\infty$ for the rates $h_t$ \emph{given that all earlier steps succeeded} (\cref{thm:dichotomy}). This condition is necessary and sufficient, so it cannot be weakened.
 
 \begin{theorem}[Dependent retries \Lid{W5}]\label{thm:weakretry}
 \Cref{thm:log} also holds if the tries of a step depend on each other, as long as each try fails with probability at most $\varphi<1$ given that the earlier tries of this step failed.

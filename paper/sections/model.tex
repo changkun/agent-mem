@@ -55,8 +55,35 @@ $n$ & files in the store & \\
 
 A \emph{cycle} is the work between two compactions. One cycle has about $B'/g$ steps.
 Two counters grow during a run, and they must be kept apart: the age $k$ of a fact and the size $n$ of the store.
-A third quantity, the total amount of information seen so far, grows as well.
+A third quantity, the total amount of information seen so far, grows as well. \Cref{fig:timeline} shows all three in an example.
 The conjecture speaks of ``more compactions'' and does not say which of the three is meant.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[font=\footnotesize,>=Stealth,
+  fact/.style={circle,draw=black!50,minimum size=3.2mm,inner sep=0pt},
+  file/.style={draw=black!50,minimum width=4.6mm,minimum height=6mm,inner sep=0pt,font=\scriptsize}]
+\definecolor{fA}{HTML}{257DE0}\definecolor{fB}{HTML}{F47230}\definecolor{fC}{HTML}{00B894}\definecolor{fD}{HTML}{6A4CE2}
+\foreach \c/\x in {1/0,2/3.3,3/6.6,4/9.9} {
+  \node[font=\scriptsize] at (\x,1.55) {after compaction \c};
+  \draw[black!55,rounded corners=2pt,fill=blue!5] (\x-1.05,0.72) rectangle (\x+1.05,1.28);
+}
+\foreach \x in {0,3.3,6.6} \draw[->,black!60] (\x+1.15,1.0) -- node[above,font=\scriptsize]{3 new} (\x+2.15,1.0);
+\foreach \x/\f in {-0.75/fA,-0.25/fA,0.25/fA} \node[fact,fill=\f] at (\x,1) {};
+\foreach \x/\f in {2.55/fA,3.05/fA,3.55/fB,4.05/fB} \node[fact,fill=\f] at (\x,1) {};
+\foreach \x/\f in {5.85/fA,6.35/fB,6.85/fC,7.35/fC} \node[fact,fill=\f] at (\x,1) {};
+\foreach \x/\f in {9.15/fB,9.65/fC,10.15/fD,10.65/fD} \node[fact,fill=\f] at (\x,1) {};
+\foreach \x/\f/\l in {0/fA/1} \node[file,fill=\f!45] at (\x,0.05) {\l};
+\foreach \x/\f/\l in {3.0/fA/1,3.6/fB/2} \node[file,fill=\f!45] at (\x,0.05) {\l};
+\foreach \x/\f/\l in {6.0/fA/1,6.6/fB/2,7.2/fC/3} \node[file,fill=\f!45] at (\x,0.05) {\l};
+\foreach \x/\f/\l in {9.0/fA/1,9.6/fB/2,10.2/fC/3,10.8/fD/4} \node[file,fill=\f!45] at (\x,0.05) {\l};
+\node[anchor=east] at (-1.3,1) {summary}; \node[anchor=east] at (-1.3,0.05) {store};
+\node[anchor=east] at (-1.3,-0.6) {age $k$ of the blue facts}; \node[anchor=east] at (-1.3,-1.0) {files in the store, $n$}; \node[anchor=east] at (-1.3,-1.4) {facts seen, $N$};
+\foreach \c/\x/\N in {1/0/3,2/3.3/6,3/6.6/9,4/9.9/12} { \node at (\x,-0.6) {\c}; \node at (\x,-1.0) {\c}; \node at (\x,-1.4) {\N}; }
+\end{tikzpicture}
+\caption{What happens over several compactions. Each cycle brings three new facts (one colour per cycle), and the summary has room for four. After the fourth compaction no blue fact is left in the summary, but the store still has the file of the first cycle. An agent can then use a blue fact only if a lookup finds file 1.}
+\label{fig:timeline}
+\end{figure}
 
 \subsection{Facts}
 A task needs facts: a value, a decision, a path. At each compaction a fact that is intact in the summary stays intact with
@@ -65,7 +92,35 @@ With a recursive compactor, dropped and wrong are absorbing states of the summar
 If a fact is dropped, the agent looks it up. A lookup returns the right value with probability $q$,
 a wrong value that is accepted with probability $s$ (a \emph{silent error}), and nothing with probability $1-q-s$ (a \emph{detected miss}).
 If a fact is wrong in the summary, the agent uses it without a lookup.
-Let $S(k)$ be the probability that one access to a fact of age $k$ gives the right value.
+Let $S(k)$ be the probability that one access to a fact of age $k$ gives the right value. \Cref{fig:access} summarises these cases.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[font=\footnotesize,>=Stealth,
+  st/.style={draw=black!55,rounded corners=2pt,align=center,minimum width=27mm,minimum height=8mm},
+  res/.style={rounded corners=2pt,align=center,minimum width=38mm,minimum height=6.5mm},
+  good/.style={res,fill=blue!18},bad/.style={res,fill=orange!35},gap/.style={res,fill=black!12}]
+\node[st,fill=blue!10] (in) at (0,0) {intact\\in the summary};
+\node[st] (mis) at (0,-1.9) {missing\\from the summary};
+\node[st,fill=orange!15] (wr) at (0,-3.8) {wrong or outdated\\in the summary};
+\draw[->] (in.170) to[out=170,in=190,looseness=3.2] node[left,align=right]{stays intact\\$r$} (in.190);
+\draw[->] (in) -- node[right]{dropped, $a$} (mis);
+\draw[->] ($(in.south west)+(3mm,0)$) to[out=-125,in=125] node[left,xshift=-1mm]{changed, $x$} ($(wr.north west)+(3mm,0)$);
+\node[st,fill=black!3] (look) at (4.0,-1.9) {lookup\\in the store};
+\node[good] (o1) at (9.2,0) {right value};
+\node[good] (o2) at (9.2,-0.95) {right value};
+\node[gap] (o3) at (9.2,-1.9) {nothing found, noticed};
+\node[bad] (o4) at (9.2,-2.85) {wrong value, not noticed};
+\node[bad] (o5) at (9.2,-3.8) {wrong value, not noticed};
+\draw[->] (in) -- (o1); \draw[->] (wr) -- (o5); \draw[->] (mis) -- (look);
+\draw[->] (look.20) to[out=0,in=180] node[pos=.55,fill=white,inner sep=1.5pt]{$q$} (o2.west);
+\draw[->] (look.east) -- node[pos=.5,fill=white,inner sep=1.5pt,font=\scriptsize]{$1-q-s$} (o3.west);
+\draw[->] (look.-20) to[out=0,in=180] node[pos=.55,fill=white,inner sep=1.5pt]{$s$} (o4.west);
+\node[font=\scriptsize\itshape] at (0,0.85) {what compactions do}; \node[font=\scriptsize\itshape] at (4.0,0.85) {what the agent does}; \node[font=\scriptsize\itshape] at (9.2,0.85) {what the step gets};
+\end{tikzpicture}
+\caption{The model for one fact. Left: at each compaction an intact fact stays intact, is dropped, or is changed. Right: what happens when a step needs the fact. $S(k)$ is the total probability of the two blue outcomes after $k$ compactions.}
+\label{fig:access}
+\end{figure}
 
 \subsection{Runs}
 Let $h_t$ be the probability that step $t$ fails, given that all earlier steps succeeded. The probability that a run of $T$ steps succeeds is
