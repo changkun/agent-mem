@@ -63,3 +63,17 @@ The figures show the simulations for retries and verification (\cref{fig:simveri
 \includegraphics[width=.95\textwidth]{figures/sim_e7_feedback}
 \caption{Left: compactions per step ($\kappa$ in the text, $y$ in the panel) against the lookup tokens per step. They rise but stay below the bound. Right: compactions per finished step against the number of facts that the step needs, divided by the limit $D_c=B'/(c_{\mathrm f}(1-r))$ for facts of $c_{\mathrm f}$ tokens.}\label{fig:simfeedback}
 \end{figure}
+
+\section{Results for other length limits}\label{app:budgets}
+\begin{table}[tbp]\centering\small
+\begin{tabular}{@{}lllccc@{}}
+\toprule
+ & & & \multicolumn{3}{c}{correct answers (runs)} \\
+\cmidrule(l){4-6}
+model & limit of the summary & harness & $K=8$ & $K=16$ & $K=32$ \\
+\midrule
+\budgetRows
+\bottomrule
+\end{tabular}
+\caption{Share of correct answers for every length limit that we ran, at low effort. Missing runs were refused by the provider. Opus answered all questions correctly at 200 words with every harness except \harness{Full}. \harness{Full} has no summary and does not depend on the limit. A limit of 200 words is weak: the summaries grew to several thousand characters (\cref{sec:claude}).}\label{tab:budgets}
+\end{table}

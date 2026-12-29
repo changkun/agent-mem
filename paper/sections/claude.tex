@@ -76,7 +76,15 @@ With \harness{Idx} the result of Haiku stays between \cfHaikuIDXSixteen{} and \c
 
 \harness{Bidx} is the weakest harness with a store for Haiku and Sonnet, and for Haiku it is even worse than a summary alone. After 32 compactions, the notes of Haiku named at most 6 files, and for \cfBidxNoLookup{} of the \cfBidxMissing{} missing values Haiku did not open any file.
 
-For Haiku, \harness{Rebuild} is better than the recursive summary after 8 and 16 compactions (\cfHaikuREBUILDEight{} against \cfHaikuSUMEight{}, and \cfHaikuREBUILDSixteen{} against \cfHaikuSUMSixteen{}) and much worse after 32 (\rHaikuREBUILD{} against \rHaikuSUM{}). With the full log in the context, Haiku answers \rHaikuFULL{} correctly after 32 segments. This is more than from a summary and less than with \harness{Idx} or \harness{Grep}.
+For Haiku, \harness{Rebuild} is better than the recursive summary after 8 and 16 compactions (\cfHaikuREBUILDEight{} against \cfHaikuSUMEight{}, and \cfHaikuREBUILDSixteen{} against \cfHaikuSUMSixteen{}) and much worse after 32 (\rHaikuREBUILD{} against \rHaikuSUM{}). With the full log in the context, Haiku answers \rHaikuFULL{} correctly after 32 segments. This is more than from a summary of 1500 characters. On the 80 questions that all harnesses answered, \harness{Full} reaches \bpGrepFullB{}, \harness{Grep} \bpGrepFullA{} and \harness{Idx} \bpIdxFullA{}. Neither difference from \harness{Full} is reliable (95\% intervals \bpGrepFullCi{} and \bpIdxFullCi{}).
+
+\paragraph{The advantage of a store depends on the length limit of the summary.} All results above use a limit of 1500 characters. With 3000 characters, Haiku answers \baHaikuThirtySUMEight{}, \baHaikuThirtySUMSixteen{} and \baHaikuThirtySUMThirtytwo{} of the questions correctly from the summary alone after 8, 16 and 32 compactions.
+On the same questions we see no reliable difference from a summary of 1500 characters with a store: \bpIdxB{} for the longer summary against \bpIdxA{} for \harness{Idx} (interval of the difference \bpIdxCi{}) and \bpGrepA{} for \harness{Grep} (\bpGrepCi{}).
+The harnesses also use different amounts of context. The index of Haiku has about \blIndex{} characters after 32 compactions, in addition to the summary. For this task and up to 32 compactions, a longer summary is therefore a possible alternative to a store. We did not compare the harnesses at equal context size.
+
+In our first experiment the limit was 200 words. We replaced it because a word limit does not limit the models: they wrote many facts without spaces, and after 32 compactions the summaries had about \blHaikuWords{} (Haiku), \blSonnetWords{} (Sonnet) and \blOpusWords{} (Opus) characters. \Cref{tab:budgets} in the appendix lists all results.
+There, Sonnet and Opus answered every question correctly from the summary alone. For Haiku a store still helped: \bpWordsIdxA{} (\harness{Idx}) and \bpWordsGrepA{} (\harness{Grep}) against \bpWordsIdxB{} on the same questions.
+Two observations at 1500 characters were not repeated. With \harness{Idx} the result of Haiku fell from \baHaikuWordsIDXEight{} to \baHaikuWordsIDXThirtytwo{} between 8 and 32 compactions, and \harness{Bidx} was good for Sonnet (\baSonnetWordsBIDXThirtytwo{}).
 
 \subsection{How many facts a summary holds}\label{sec:capacity}
 \begin{figure}[tbp]\centering
@@ -85,7 +93,7 @@ For Haiku, \harness{Rebuild} is better than the recursive summary after 8 and 16
 \end{figure}
 \paragraph{The capacity is reached gradually.} The models begin with readable text and switch to a denser notation each time the length limit is reached.
 With 1500 characters, the final summaries of Opus 5.6 hold \peakOpus{} facts on average, and almost no fact is lost.
-Haiku 5.5 starts to lose facts when there are about 40 of them, although its summaries hold up to \peakHaiku{} facts later in the run.
+Haiku 5.5 starts to lose facts when there are about 40 of them, although the largest summary of a run holds \peakHaiku{} facts on average, and \blMaxPeak{} in the best run.
 The capacity $c_\sigma$ in the theory is thus a limit that a model approaches during the run. It is not available from the start.
 
 \paragraph{The capacity is roughly proportional to the length limit.} We estimated $c_\sigma$ from the runs with 1500 characters and predicted the capacity for 600 and 3000 characters in proportion (first row of \cref{tab:predictions}).

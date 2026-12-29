@@ -274,6 +274,41 @@ out["effortRows"] = "\n".join(rows)
 for e in ("low", "medium", "high", "xhigh"):
     rt = F.load(f"routing_{H}_name.jsonl" if e == "low" else f"routing_{H}_{e}_name.jsonl")
     out[f"efHaiku{e.title()}Route"] = f2(np.mean([r["idx_ok"] for r in rt if r["n"] == 128]))
+# checks added after the adversarial review
+rb = json.loads((HERE / "results" / "robustness.json").read_text())
+KW = {"8": "Eight", "16": "Sixteen", "32": "Thirtytwo"}
+for k, v in rb["accuracy"].items():
+    m, b, a = k.split()
+    for K, w in KW.items():
+        if K in v:
+            out[f"ba{m}{ {'c600': 'Six', 'c1500': 'Fifteen', 'c3000': 'Thirty', 'w200': 'Words'}[b]}{a}{w}"] = f2(v[K]["mean"])
+LIM = {"c600": "600 characters", "c1500": "1500 characters", "c3000": "3000 characters", "w200": "200 words"}
+tb = []
+for m, b, arms in (("Haiku", "c600", ("SUM",)), ("Haiku", "c1500", ("SUM", "IDX", "GREP", "BIDX", "REBUILD")), ("Haiku", "c3000", ("SUM",)), ("Haiku", "w200", ("SUM", "IDX", "GREP", "BIDX", "REBUILD")),
+                   ("Sonnet", "c1500", ("SUM", "IDX", "GREP", "BIDX", "REBUILD")), ("Sonnet", "w200", ("SUM", "IDX", "GREP", "BIDX", "REBUILD"))):
+    for a in arms:
+        v = rb["accuracy"][f"{m} {b} {a}"]
+        cell2 = lambda K: f"{v[K]['mean']:.2f} ({v[K]['runs']})" if K in v else "--"
+        tb.append(f"{m} & {LIM[b]} & \\harness{{{a.title()}}} & " + " & ".join(cell2(K) for K in KW) + r" \\")
+out["budgetRows"] = "\n".join(tb)
+for k, t in (("IDX1500-SUM3000", "Idx"), ("GREP1500-SUM3000", "Grep"), ("GREP-FULL", "GrepFull"), ("IDX-FULL", "IdxFull"), ("w200 IDX-SUM", "WordsIdx"), ("w200 GREP-SUM", "WordsGrep")):
+    v = rb["paired"][k]
+    out[f"bp{t}A"], out[f"bp{t}B"], out[f"bp{t}Ci"] = f2(v["a"]), f2(v["b"]), f"${v['ci'][0]:.2f}$ to ${v['ci'][1]:.2f}$"
+L = rb["length"]
+out["blIndex"], out["blHaikuWords"], out["blSonnetWords"], out["blOpusWords"] = (str(round(x, -2)) for x in (L["Haiku c1500"]["index"], L["Haiku w200"]["summary"], L["Sonnet w200"]["summary"], L["Opus w200"]["summary"]))
+for k, v in rb["hazard"].items():
+    m, a = k.split(); z = f"hz{m}{a.title()}"
+    for w, x in zip(("A", "B", "C", "D"), v["quarters"]):
+        out[z + w] = f2(x)
+    out[z + "Rise"], out[z + "Ci"] = f"{v['rise']:+.2f}", f"${v['ci'][0]:.2f}$ to ${v['ci'][1]:.2f}$"
+q = rb["losses"]["Haiku"]
+out["blLost"], out["blBelow"], out["blBelowPct"], out["blMaxPeak"] = str(q["lost"]), str(q["below_earlier_peak"]), pct(q["below_earlier_peak"] / q["lost"]), str(q["max_peak"])
+c = rb["choice"]
+for m in ("Haiku", "Sonnet", "Opus"):
+    out[f"ch{m}Names"] = pct(c[f"{m} name"]["names_setting"])
+out["chGuess"], out["chWrong"] = str(c["Haiku name"]["wrong_first3_or_last"]), str(c["Haiku name"]["wrong"])
+out["chOneName"], out["chOneQuote"], out["chOneAll"] = str(c["Haiku name"]["one_file"][0]), str(c["Haiku quote"]["one_file"][0]), str(c["Haiku quote"]["one_file"][1])
+out["chRuleFirst"], out["chRuleLast"] = f2(c["rule"]["4"][0]), f2(c["rule"]["128"][0])
 eff = json.loads((HERE / "results" / "effort.json").read_text())
 # per-run comparisons for Haiku (5 runs with the same logs at every level)
 EL = ("low", "medium", "high", "xhigh")
