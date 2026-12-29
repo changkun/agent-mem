@@ -27,13 +27,14 @@ packaging and has no effect on the proofs.
 | `AgentMem/Horizon.lean` | H1 to H7: from step failure rates to the length of a run |
 | `AgentMem/Policy.lean` | P1 to P5: when to compact, how much to verify, cost of lookups |
 | `AgentMem/Eviction.lean` | V1 to V4: retention derived from summary capacity and inflow |
+| `AgentMem/Weak.lean` | W1 to W5: the main results from weaker assumptions (no independence, no constant rate, any compactor) |
 | `AgentMem/Audit.lean` | links between the files, counterexamples, concrete instances, axiom check |
 | `AUDIT.txt` | saved build output of `Audit.lean` |
 
 ## Checks
 
 - No `sorry`, no added axiom, no `native_decide`.
-- `#print axioms` on all 141 theorems shows only `propext`, `Classical.choice`, `Quot.sound`.
+- `#print axioms` on all 157 theorems shows only `propext`, `Classical.choice`, `Quot.sound`.
 - The last command of `Audit.lean` checks every declaration of the project, helpers included, and
   fails the build if another axiom is used. It was tested with a planted `sorry` and a planted
   axiom. Both were caught.

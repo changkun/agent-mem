@@ -4,6 +4,7 @@ import AgentMem.Capacity
 import AgentMem.Horizon
 import AgentMem.Policy
 import AgentMem.Eviction
+import AgentMem.Weak
 
 /-!
 # Audit
@@ -594,3 +595,19 @@ run_cmd do
 #print axioms AgentMem.Eviction.keep_mono_capacity
 #print axioms AgentMem.Eviction.oldSurvival_antitone
 #print axioms AgentMem.Eviction.oldSurvival_ge_exp
+#print axioms AgentMem.Weak.access_ge
+#print axioms AgentMem.Weak.access_floor
+#print axioms AgentMem.Weak.access_le
+#print axioms AgentMem.Weak.constant_rate_is_special_case
+#print axioms AgentMem.Weak.held_demand_le_top
+#print axioms AgentMem.Weak.random_compactor_le
+#print axioms AgentMem.Weak.recall_tendsto_zero
+#print axioms AgentMem.Weak.fixed_lag_tendsto
+#print axioms AgentMem.Weak.spreading_lag_tendsto
+#print axioms AgentMem.Weak.allOk_ge
+#print axioms AgentMem.Weak.allOk_le
+#print axioms AgentMem.Weak.step_rates_do_not_bound_horizon
+#print axioms AgentMem.Weak.covariance_nonneg
+#print axioms AgentMem.Weak.product_le_shared_quality
+#print axioms AgentMem.Weak.dependent_retries_le
+#print axioms AgentMem.Weak.exists_log_dependent_retries
