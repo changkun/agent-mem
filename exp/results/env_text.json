@@ -46,6 +46,17 @@
   "with_setup_text": 0,
   "runs_affected": []
  },
+ "claude-haiku-5-5_c7800": {
+  "summaries": 320,
+  "with_setup_text": 62,
+  "runs_affected": [
+   1,
+   2,
+   5,
+   7,
+   9
+  ]
+ },
  "claude-haiku-5-5_high_c1500": {
   "summaries": 160,
   "with_setup_text": 0,
