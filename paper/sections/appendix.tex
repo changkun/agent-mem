@@ -46,19 +46,20 @@ The rule ``above $L^*$, compacting more often lowers the failure rate'' was wron
 The logarithmic retry theorem needs independent tries without a cap; we had not stated that a cap or a shared fault restores the limit.
 
 \section{Further simulation results}\label{app:sim}
+The figures show the simulations for retries and verification (\cref{fig:simverify}; \cref{thm:silent,thm:log}), for the best cycle length (\cref{fig:simsqrt}; \cref{thm:sqrt}), for wrong results that are stored and used again (\cref{fig:simcontam}; \cref{thm:contam}), and for lookups that fill the context (\cref{fig:simfeedback}).
 \begin{figure}[ht]\centering
 \includegraphics[width=.95\textwidth]{figures/sim_e4_verification}
-\caption{Left: survival of runs with and without verification. Only full detection with retries that are independent and unlimited keeps survival at one. Right: retries stop helping at $q/(q+s)$.}
+\caption{Left: survival of runs with and without verification. Only full detection with retries that are independent and unlimited keeps survival at one. Right: success of a step against the number of tries. It cannot exceed $q/(q+s)$.}\label{fig:simverify}
 \end{figure}
 \begin{figure}[ht]\centering
 \includegraphics[width=.95\textwidth]{figures/sim_e5_sqrt_law}
-\caption{Left: failure rate per step against cycle length; lines are \cref{thm:sqrt}, and black ticks mark the best length estimated from the simulated points. Right: best cycle length against the slope of context rot. The square-root law breaks when one compaction loses many facts.}
+\caption{Left: failure rate per step against cycle length; lines are \cref{thm:sqrt}, and black ticks mark the best length estimated from the simulated points. Right: best cycle length against the slope of context rot. The square-root law gives a cycle that is too long when one compaction loses many facts. The shifted law is $\sqrt{2\ell/(r\lambda)}-\frac{1-r}{r}\cdot(\text{mean lag})$.}\label{fig:simsqrt}
 \end{figure}
 \begin{figure}[ht]\centering
 \includegraphics[width=.95\textwidth]{figures/sim_e6_contamination}
-\caption{Left: share of wrong facts in the steady state against the verification rate. With only 40 facts, chance removes all errors slightly below the threshold. Right: if steps read the whole log, old errors decay as a power of the log length and not exponentially.}
+\caption{Left: share of wrong facts in the steady state against the verification rate. With only 40 facts, chance removes all errors slightly below the threshold. Right: if steps read the whole log, old errors decay as a power of the log length and not exponentially.}\label{fig:simcontam}
 \end{figure}
 \begin{figure}[ht]\centering
 \includegraphics[width=.95\textwidth]{figures/sim_e7_feedback}
-\caption{Left: lookups raise the compaction rate, but below the bound. Right: the compactions needed by one step rise steeply once the step needs more facts than the limit allows.}
+\caption{Left: compactions per step ($\kappa$ in the text, $y$ in the panel) against the lookup tokens per step. They rise but stay below the bound. Right: compactions per finished step against the number of facts that the step needs, divided by the limit $D_c=B'/(c_{\mathrm f}(1-r))$ for facts of $c_{\mathrm f}$ tokens.}\label{fig:simfeedback}
 \end{figure}
