@@ -7,6 +7,7 @@ How long can an agent run if its memory lives outside the context window?
 The project tests this conjecture: agents forget more with every compaction, find the right memory less often,
 and therefore have a limit on long horizons. Each claim holds for some harnesses and fails for others with the same model,
 so every result is stated for a combination of model, harness and workload.
+Section 6 of the paper lists which assumptions are realistic and which results follow from weaker ones.
 
 | claim | verdict |
 |---|---|
@@ -34,8 +35,9 @@ python3 sim/run_all.py                           # simulation results and figure
 cd exp && ./run_calibration.sh                   # calls Claude models through the `claude` CLI, costs money
 python3 exp/make_numbers.py                      # numbers used in the paper, from the stored data
 python3 exp/figures.py                           # figures of the Claude section
+python3 paper/theory_figures.py                  # figures of the theory section, computed from the formulas
 cd paper && latexmk -pdf main.tex
 ```
 
 The raw answers of the models are in `exp/data/`. The analysis scripts work on these files without new calls,
-except `losses.py`, which needs the local call cache (its result is stored in `exp/results/losses.json`).
+except `losses.py`, `loss_stages.py` and `regrade.py`, which need the local call cache (their results are stored in `exp/results/` and `exp/data/`).

@@ -17,7 +17,7 @@ The conjecture combines four claims:
 \item \emph{Finite limit.} For a given setup there is a horizon beyond which success is unlikely.
 \end{enumerate}
 
-We test them with four methods: proofs in Lean~4, a simulator that does not use the formulas, experiments on Claude models, and numerical predictions that were committed before the follow-up experiments.
+We test them with four methods: proofs in Lean~4, a simulator that does not use the formulas, experiments on Claude models, and numerical predictions that were committed before we saw the results of most follow-up experiments.
 
 \paragraph{Main result.} None of the four claims holds for agents in general. Each is true for some harnesses and false for others with the same model.
 The claims therefore have to be stated for a combination of model, harness and workload. The workload sets how many facts are needed, how old they are when they are needed, and how distinct their names are.
@@ -29,6 +29,7 @@ The claims therefore have to be stated for a combination of model, harness and w
 \item \textbf{Whether lookups get worse with a growing store depends on the index and on how the model uses it.} With the same index and the same model, asking for a copy of the matching index line before the choice raised the success with 128 files from \rHaikuNameLast{} to \rHaikuQuoteLast{}.
 \item \textbf{A finite horizon does not show that an agent forgets.} Any constant failure rate per step gives a finite horizon. In principle, independent retries with full error detection, or majority votes, remove the limit with $O(\log t)$ tries at step $t$, if the needed facts stay reachable.
 \item \textbf{Asking the model to shorten an over-long summary helped Sonnet but not Haiku.} When a summary is longer than the limit, the harness can delete its end or ask the model to shorten it. Sonnet 5.6 lost no facts when it shortened the summary itself. Haiku 5.5 held more facts after 12 compactions with this rule (\rAskTwelve{} against \rCutTwelve{}), but the advantage was gone after 24 compactions (\cref{sec:loss}).
+\item \textbf{The main results do not need the strongest assumptions of the model.} Several assumptions, such as independent facts and a constant loss rate, disagree with the Claude runs. The lower limit of access success, the limit of a summary without a store, and the condition for a finite horizon also follow from weaker assumptions (\cref{sec:assume}).
 \end{enumerate}
 
-\Cref{sec:verdict} gives the verdict on each claim, and \cref{sec:design} turns the theory into a procedure for harness design.
+\Cref{sec:model,sec:theory} contain the model and the theorems; \cref{fig:timeline,fig:access,fig:map} give an overview. \Cref{sec:verdict} gives the verdict on each claim, and \cref{sec:design} turns the theory into a procedure for harness design.
