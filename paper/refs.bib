@@ -1,0 +1,468 @@
+% References for the paper. Every entry was checked against its own page
+% (arXiv abstract, publisher or DOI record, proceedings page, or official post).
+% What each work shows, and which claim it bears on, is in docs/LITERATURE.md.
+
+% ---------------------------------------------------------------------------
+% Context degradation
+% ---------------------------------------------------------------------------
+
+@article{liu2024lost,
+  title     = {Lost in the Middle: How Language Models Use Long Contexts},
+  author    = {Liu, Nelson F. and Lin, Kevin and Hewitt, John and Paranjape, Ashwin and Bevilacqua, Michele and Petroni, Fabio and Liang, Percy},
+  journal   = {Transactions of the Association for Computational Linguistics},
+  volume    = {12},
+  pages     = {157--173},
+  year      = {2024},
+  publisher = {MIT Press},
+  doi       = {10.1162/tacl_a_00638},
+  url       = {https://arxiv.org/abs/2307.03172}
+}
+
+@inproceedings{hsieh2024ruler,
+  title     = {{RULER}: What's the Real Context Size of Your Long-Context Language Models?},
+  author    = {Hsieh, Cheng-Ping and Sun, Simeng and Kriman, Samuel and Acharya, Shantanu and Rekesh, Dima and Jia, Fei and Zhang, Yang and Ginsburg, Boris},
+  booktitle = {Conference on Language Modeling (COLM)},
+  year      = {2024},
+  url       = {https://arxiv.org/abs/2404.06654}
+}
+
+@techreport{hong2025contextrot,
+  title       = {Context Rot: How Increasing Input Tokens Impacts {LLM} Performance},
+  author      = {Hong, Kelly and Troynikov, Anton and Huber, Jeff},
+  institution = {Chroma},
+  type        = {Technical report},
+  month       = jul,
+  year        = {2025},
+  url         = {https://www.trychroma.com/research/context-rot}
+}
+
+@inproceedings{laban2026lost,
+  title     = {{LLMs} Get Lost In Multi-Turn Conversation},
+  author    = {Laban, Philippe and Hayashi, Hiroaki and Zhou, Yingbo and Neville, Jennifer},
+  booktitle = {International Conference on Learning Representations (ICLR)},
+  year      = {2026},
+  url       = {https://arxiv.org/abs/2505.06120}
+}
+
+% ---------------------------------------------------------------------------
+% Agent memory systems and context engineering
+% ---------------------------------------------------------------------------
+
+@misc{packer2023memgpt,
+  title         = {{MemGPT}: Towards {LLMs} as Operating Systems},
+  author        = {Packer, Charles and Wooders, Sarah and Lin, Kevin and Fang, Vivian and Patil, Shishir G. and Stoica, Ion and Gonzalez, Joseph E.},
+  year          = {2023},
+  eprint        = {2310.08560},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2310.08560}
+}
+
+@inproceedings{yu2026memagent,
+  title     = {{MemAgent}: Reshaping Long-Context {LLM} with Multi-Conv {RL}-based Memory Agent},
+  author    = {Yu, Hongli and Chen, Tinghong and Feng, Jiangtao and Chen, Jiangjie and Dai, Weinan and Yu, Qiying and Zhang, Ya-Qin and Ma, Wei-Ying and Liu, Jingjing and Wang, Mingxuan and Zhou, Hao},
+  booktitle = {International Conference on Learning Representations (ICLR)},
+  year      = {2026},
+  url       = {https://arxiv.org/abs/2507.02259}
+}
+
+@inproceedings{zhang2026ace,
+  title     = {Agentic Context Engineering: Evolving Contexts for Self-Improving Language Models},
+  author    = {Zhang, Qizheng and Hu, Changran and Upasani, Shubhangi and Ma, Boyuan and Hong, Fenglu and Kamanuru, Vamsidhar and Rainton, Jay and Wu, Chen and Ji, Mengmeng and Li, Hanchen and Thakker, Urmish and Zou, James and Olukotun, Kunle},
+  booktitle = {International Conference on Learning Representations (ICLR)},
+  year      = {2026},
+  url       = {https://arxiv.org/abs/2510.04618}
+}
+
+@misc{wu2021books,
+  title         = {Recursively Summarizing Books with Human Feedback},
+  author        = {Wu, Jeff and Ouyang, Long and Ziegler, Daniel M. and Stiennon, Nisan and Lowe, Ryan and Leike, Jan and Christiano, Paul},
+  year          = {2021},
+  eprint        = {2109.10862},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2109.10862}
+}
+
+@misc{rajasekaran2025context,
+  title        = {Effective Context Engineering for {AI} Agents},
+  author       = {Rajasekaran, Prithvi and Dixon, Ethan and Ryan, Carly and Hadfield, Jeremy},
+  howpublished = {Anthropic Engineering Blog},
+  month        = sep,
+  year         = {2025},
+  url          = {https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents}
+}
+
+% ---------------------------------------------------------------------------
+% Long-term memory benchmarks
+% ---------------------------------------------------------------------------
+
+@inproceedings{maharana2024locomo,
+  title     = {Evaluating Very Long-Term Conversational Memory of {LLM} Agents},
+  author    = {Maharana, Adyasha and Lee, Dong-Ho and Tulyakov, Sergey and Bansal, Mohit and Barbieri, Francesco and Fang, Yuwei},
+  booktitle = {Proceedings of the 62nd Annual Meeting of the Association for Computational Linguistics (Volume 1: Long Papers)},
+  pages     = {13851--13870},
+  address   = {Bangkok, Thailand},
+  year      = {2024},
+  doi       = {10.18653/v1/2024.acl-long.747},
+  url       = {https://arxiv.org/abs/2402.17753}
+}
+
+@inproceedings{wu2025longmemeval,
+  title     = {{LongMemEval}: Benchmarking Chat Assistants on Long-Term Interactive Memory},
+  author    = {Wu, Di and Wang, Hongwei and Yu, Wenhao and Zhang, Yuwei and Chang, Kai-Wei and Yu, Dong},
+  booktitle = {International Conference on Learning Representations (ICLR)},
+  year      = {2025},
+  url       = {https://arxiv.org/abs/2410.10813}
+}
+
+@inproceedings{shao2026scale,
+  title     = {When Stored Evidence Stops Being Usable: Scale-Conditioned Evaluation of Agent Memory},
+  author    = {Shao, Jiaqi and Lu, Yiyi and Zhang, Yunzhen and Luo, Bing},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS), Evaluations and Datasets Track},
+  year      = {2026},
+  url       = {https://arxiv.org/abs/2605.07313}
+}
+
+% ---------------------------------------------------------------------------
+% Long-horizon reliability
+% ---------------------------------------------------------------------------
+
+@inproceedings{kwa2025horizon,
+  title     = {Measuring {AI} Ability to Complete Long Software Tasks},
+  author    = {Kwa, Thomas and West, Ben and Becker, Joel and Deng, Amy and Garcia, Katharyn and Hasin, Max and Jawhar, Sami and Kinniment, Megan and Rush, Nate and Von Arx, Sydney and Bloom, Ryan and Broadley, Thomas and Du, Haoxing and Goodrich, Brian and Jurkovic, Nikola and Miles, Luke Harold and Nix, Seraphina and Lin, Tao and Painter, Chris and Parikh, Neev and Rein, David and Sato, Lucas Jun Koba and Wijk, Hjalmar and Ziegler, Daniel M. and Barnes, Elizabeth and Chan, Lawrence},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
+  year      = {2025},
+  url       = {https://arxiv.org/abs/2503.14499}
+}
+
+@inproceedings{dziri2023faith,
+  title     = {Faith and Fate: Limits of Transformers on Compositionality},
+  author    = {Dziri, Nouha and Lu, Ximing and Sclar, Melanie and Li, Xiang Lorraine and Jiang, Liwei and Lin, Bill Yuchen and Welleck, Sean and West, Peter and Bhagavatula, Chandra and Le Bras, Ronan and Hwang, Jena and Sanyal, Soumya and Ren, Xiang and Ettinger, Allyson and Harchaoui, Zaid and Choi, Yejin},
+  booktitle = {Advances in Neural Information Processing Systems},
+  volume    = {36},
+  pages     = {70293--70332},
+  year      = {2023},
+  doi       = {10.52202/075280-3081},
+  url       = {https://proceedings.neurips.cc/paper_files/paper/2023/hash/deb3c28192f979302c157cb653c15e90-Abstract-Conference.html}
+}
+
+@misc{meyerson2025million,
+  title         = {Solving a Million-Step {LLM} Task with Zero Errors},
+  author        = {Meyerson, Elliot and Paolo, Giuseppe and Dailey, Roberto and Shahrzad, Hormoz and Francon, Olivier and Hayes, Conor F. and Qiu, Xin and Hodjat, Babak and Miikkulainen, Risto},
+  year          = {2025},
+  eprint        = {2511.09030},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2511.09030}
+}
+
+@misc{ord2025halflife,
+  title         = {Is there a half-life for the success rates of {AI} agents?},
+  author        = {Ord, Toby},
+  year          = {2025},
+  eprint        = {2505.05115},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2505.05115}
+}
+
+@misc{ord2026hazard,
+  title        = {Hazard Rates for {AI} Agents Decline as a Task Goes On},
+  author       = {Ord, Toby},
+  howpublished = {Personal website, 4 February 2026},
+  month        = feb,
+  year         = {2026},
+  url          = {https://tobyord.com/writing/hazard-rates-for-ai-agents-decline}
+}
+
+@misc{zhao2026hazards,
+  title         = {Within-task hazards of {AI} agents: what time-horizon curves, repeated runs and step-level outcomes can identify},
+  author        = {Zhao, Ruiqi},
+  year          = {2026},
+  eprint        = {2611.32415},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2611.32415}
+}
+
+@inproceedings{sinha2026illusion,
+  title     = {The Illusion of Diminishing Returns: Measuring Long Horizon Execution in {LLMs}},
+  author    = {Sinha, Akshit and Arun, Arvindh and Goel, Shashwat and Staab, Steffen and Geiping, Jonas},
+  booktitle = {International Conference on Learning Representations (ICLR)},
+  year      = {2026},
+  url       = {https://arxiv.org/abs/2509.09677}
+}
+
+@misc{wang2026dependable,
+  title         = {Dependable Long-Horizon {LLM} Agents: A Trajectory-Centered Empirical Study of Where Errors Enter and Which Controls Reach Them},
+  author        = {Wang, Shaohuang and Wen, Jinghao and Zhang, Xulei and Jiao, Xun},
+  year          = {2026},
+  eprint        = {2611.13254},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2611.13254}
+}
+
+% ---------------------------------------------------------------------------
+% Formal models of agent memory, compaction and horizon (closest prior work)
+% ---------------------------------------------------------------------------
+
+@misc{tirmazi2026compaction,
+  title         = {Context Compaction Theory},
+  author        = {Tirmazi, Hayder and Markelon, Sam and Bishop, Allison and Mitzenmacher, Michael},
+  year          = {2026},
+  eprint        = {2608.01326},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2608.01326}
+}
+
+@misc{colaco2026keep,
+  title         = {What to Keep, What to Forget: A Rate--Distortion View of Memory Compaction in {LLMs} and Agents},
+  author        = {Colaco, Ashwin Gerard and Lahjouji, Nada},
+  year          = {2026},
+  eprint        = {2607.08032},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2607.08032}
+}
+
+@misc{zou2026decision,
+  title         = {Remember the Decision, Not the Description: A Rate-Distortion Framework for Agent Memory},
+  author        = {Zou, Mingxi and Guo, Zhihan and Liang, Langzhang and Wang, Zhuo and Wang, Qifan and Wen, Qingsong and King, Irwin and Qu, Lizhen and Xu, Zenglin},
+  year          = {2026},
+  eprint        = {2605.10870},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2605.10870}
+}
+
+@misc{guo2026filtering,
+  title         = {Agent Memory as Rate-Limited Filtering: Explicit State Outlasts Long Context Beyond a Reader-Dependent Horizon},
+  author        = {Guo, Tianhao and Guo, Chongyao},
+  year          = {2026},
+  eprint        = {2611.02361},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2611.02361}
+}
+
+@misc{zhao2026harnessing,
+  title         = {Harnessing {LLMs} as Agents: What Does It Cost?},
+  author        = {Zhao, Zelin and Guo, Xinyu and Zhang, Jingyuan and Zhang, Yuxuan and Chen, Yongxin},
+  year          = {2026},
+  eprint        = {2610.02488},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2610.02488}
+}
+
+@misc{chaves2026window,
+  title        = {Finding the Optimal Context Window for Coding Agents: A Case Study},
+  author       = {Chaves, Rogerio},
+  howpublished = {LangWatch Research},
+  month        = aug,
+  year         = {2026},
+  url          = {https://langwatch.ai/research/finding-the-optimal-context-window}
+}
+
+@misc{lam2026governing,
+  title         = {Governing Evolving Memory in {LLM} Agents: Risks, Mechanisms, and the Stability and Safety Governed Memory ({SSGM}) Framework},
+  author        = {Lam, Chingkwun and Li, Jiaxin and Zhang, Lingfei and Zhao, Kuo},
+  year          = {2026},
+  eprint        = {2603.11768},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2603.11768}
+}
+
+@misc{mason2026paging,
+  title         = {The Missing Memory Hierarchy: Demand Paging for {LLM} Context Windows},
+  author        = {Mason, Tony},
+  year          = {2026},
+  eprint        = {2603.09023},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2603.09023}
+}
+
+% ---------------------------------------------------------------------------
+% Measurements of compaction and of harness effects
+% ---------------------------------------------------------------------------
+
+@inproceedings{zerhoudi2026cliff,
+  title     = {The Compaction Cliff in Long-Running {AI} Agent Memory},
+  author    = {Zerhoudi, Saber and Mitrovic, Jelena and Granitzer, Michael},
+  booktitle = {Proceedings of the 35th ACM International Conference on Information and Knowledge Management (CIKM)},
+  year      = {2026},
+  doi       = {10.1145/3799682.3840567},
+  url       = {https://arxiv.org/abs/2608.22752}
+}
+
+@misc{zahn2026facts,
+  title         = {Facts as First Class Objects: Knowledge Objects for Persistent {LLM} Memory},
+  author        = {Zahn, Oliver and Chana, Simran},
+  year          = {2026},
+  eprint        = {2603.17781},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2603.17781}
+}
+
+@misc{salle2026friendly,
+  title         = {Benchmarks Are Surprisingly Compaction-Friendly},
+  author        = {Salle, Jeanne and Bhatnagar, Hardik and Bethge, Matthias and Abdelnabi, Sahar and Andriushchenko, Maksym},
+  year          = {2026},
+  eprint        = {2610.31778},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2610.31778}
+}
+
+@techreport{belcak2026long,
+  title         = {You don't need long context},
+  author        = {Belcak, Peter and Muralidharan, Saurav and Jiang, Jindong and Fu, Yonggan and Byeon, Wonmin and Ye, Hanrong and Angilly, Ryan and Taghibakhshi, Ali and Liu, Shih-Yang and Ouyang, Siru and Heinrich, Greg and Molchanov, Pavlo},
+  institution   = {arXiv},
+  type          = {Technical report},
+  number        = {arXiv:2611.05306},
+  year          = {2026},
+  eprint        = {2611.05306},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2611.05306}
+}
+
+@misc{saha2026delivery,
+  title         = {Delivery, Not Storage: Cue-Anchored Working Memory as a Harness Property for Coding Agents},
+  author        = {Saha, Swapnanil},
+  year          = {2026},
+  eprint        = {2607.20972},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2607.20972}
+}
+
+@misc{sen2026grep,
+  title         = {Is Grep All You Need? How Agent Harnesses Reshape Agentic Search},
+  author        = {Sen, Sahil and Kasturi, Akhil and Lumer, Elias and Gulati, Anmol and Subbiah, Vamse Kumar},
+  year          = {2026},
+  eprint        = {2605.15184},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2605.15184}
+}
+
+@misc{zhang2026harness,
+  title         = {Stop Comparing {LLM} Agents Without Disclosing the Harness},
+  author        = {Zhang, Yunbei and Wang, Janet and Ge, Yingqiang and Xu, Weijie and Hamm, Jihun and Reddy, Chandan K.},
+  year          = {2026},
+  eprint        = {2605.23950},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2605.23950}
+}
+
+% ---------------------------------------------------------------------------
+% Retrieval limits and knowledge conflicts
+% ---------------------------------------------------------------------------
+
+@inproceedings{weller2026limits,
+  title     = {On the Theoretical Limitations of Embedding-Based Retrieval},
+  author    = {Weller, Orion and Boratko, Michael and Naim, Iftekhar and Lee, Jinhyuk},
+  booktitle = {International Conference on Learning Representations (ICLR)},
+  year      = {2026},
+  url       = {https://arxiv.org/abs/2508.21038}
+}
+
+@misc{xu2024conflicts,
+  title         = {Knowledge Conflicts for {LLMs}: A Survey},
+  author        = {Xu, Rongwu and Qi, Zehan and Guo, Zhijiang and Wang, Cunxiang and Wang, Hongru and Zhang, Yue and Xu, Wei},
+  year          = {2024},
+  eprint        = {2403.08319},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2403.08319}
+}
+
+% ---------------------------------------------------------------------------
+% Classical results
+% ---------------------------------------------------------------------------
+
+@article{denning1968working,
+  title   = {The working set model for program behavior},
+  author  = {Denning, Peter J.},
+  journal = {Communications of the ACM},
+  volume  = {11},
+  number  = {5},
+  pages   = {323--333},
+  month   = may,
+  year    = {1968},
+  doi     = {10.1145/363095.363141},
+  url     = {https://doi.org/10.1145/363095.363141}
+}
+
+@article{young1974checkpoint,
+  title   = {A first order approximation to the optimum checkpoint interval},
+  author  = {Young, John W.},
+  journal = {Communications of the ACM},
+  volume  = {17},
+  number  = {9},
+  pages   = {530--531},
+  month   = sep,
+  year    = {1974},
+  doi     = {10.1145/361147.361115},
+  url     = {https://doi.org/10.1145/361147.361115}
+}
+
+@article{daly2006checkpoint,
+  title   = {A higher order estimate of the optimum checkpoint interval for restart dumps},
+  author  = {Daly, J. T.},
+  journal = {Future Generation Computer Systems},
+  volume  = {22},
+  number  = {3},
+  pages   = {303--312},
+  month   = feb,
+  year    = {2006},
+  doi     = {10.1016/j.future.2004.11.016},
+  url     = {https://doi.org/10.1016/j.future.2004.11.016}
+}
+
+@article{wickelgren1974fragility,
+  title   = {Single-trace fragility theory of memory dynamics},
+  author  = {Wickelgren, Wayne A.},
+  journal = {Memory \& Cognition},
+  volume  = {2},
+  number  = {4},
+  pages   = {775--780},
+  month   = jul,
+  year    = {1974},
+  doi     = {10.3758/BF03198154},
+  url     = {https://doi.org/10.3758/BF03198154}
+}
+
+@article{anderson1997artifactual,
+  title   = {Artifactual power curves in forgetting},
+  author  = {Anderson, Richard B. and Tweney, Ryan D.},
+  journal = {Memory \& Cognition},
+  volume  = {25},
+  number  = {5},
+  pages   = {724--730},
+  month   = sep,
+  year    = {1997},
+  doi     = {10.3758/BF03211315},
+  url     = {https://doi.org/10.3758/BF03211315}
+}
+
+@book{cover2005elements,
+  title     = {Elements of Information Theory},
+  author    = {Cover, Thomas M. and Thomas, Joy A.},
+  publisher = {Wiley},
+  year      = {2005},
+  doi       = {10.1002/047174882X},
+  url       = {https://doi.org/10.1002/047174882X}
+}
+
+@incollection{vonneumann1956probabilistic,
+  title     = {Probabilistic Logics and the Synthesis of Reliable Organisms From Unreliable Components},
+  author    = {von Neumann, J.},
+  booktitle = {Automata Studies (AM-34)},
+  publisher = {Princeton University Press},
+  pages     = {43--98},
+  year      = {1956},
+  doi       = {10.1515/9781400882618-003},
+  url       = {https://doi.org/10.1515/9781400882618-003}
+}
+
+@article{pastorsatorras2001epidemic,
+  title   = {Epidemic Spreading in Scale-Free Networks},
+  author  = {Pastor-Satorras, Romualdo and Vespignani, Alessandro},
+  journal = {Physical Review Letters},
+  volume  = {86},
+  number  = {14},
+  pages   = {3200--3203},
+  month   = apr,
+  year    = {2001},
+  doi     = {10.1103/PhysRevLett.86.3200},
+  url     = {https://doi.org/10.1103/PhysRevLett.86.3200}
+}

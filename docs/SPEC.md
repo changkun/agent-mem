@@ -107,6 +107,18 @@ h_t = failure probability of step t given success so far. P(T) = prod_{t<T} (1-h
   m_t attempts with f^(m_t) <= 1/(t+2)^2, i.e. m_t = O(log t), give P(T) >= 1/2 for all T.
   So the limit is not fundamental: verification converts it into a log cost.
 
+### Eviction (Lean: AgentMem/Eviction.lean), added after the first Claude pilot
+R1 treats r as given. Here r is derived from the harness. The summary holds at most C facts
+(C grows with sigma). Compaction j brings n_j new facts; at most C of the facts present are kept, uniformly.
+- V1 (conservation) facts held after K compactions = min(C, sum_j n_j). Mean recall over all facts depends on
+  how much was seen, not on how many compactions happened.
+- V2 a given fact in a full summary survives one compaction with r = C/(C+x) = 1/(1+x/C), x = new facts per compaction.
+- V3 (cadence) for the same volume of new facts, an old fact survives more, smaller compactions with lower
+  probability than fewer, larger ones. This is the part of C1 that holds.
+- V4 the cadence effect is bounded: survival >= exp(-x/C) for any number of compactions.
+So "more compactions" and "more information per summary token" must be separated. Experiments `cadence`
+(same information, different number of compactions) and `idle` (more compactions, no new information) do this.
+
 ### Policy (Lean: AgentMem/Policy.lean)
 - P1 (square-root law) Context rot: hazard grows with fill, slope beta_rot per step in the cycle; each
   compaction costs loss ell. Mean hazard h(L) = h0 + beta_rot L/2 + ell/L >= h0 + sqrt(2 beta_rot ell),
@@ -139,4 +151,29 @@ h_t = failure probability of step t given success so far. P(T) = prod_{t<T} (1-h
 - T2 With a store, success falls to a floor and stays there (R2).
 - T3 Routing by index decays with n; search by content does not (K4/K5).
 - T4 Harness effect is larger than model effect.
-- T5 Parameters fitted on probe data predict end-to-end survival on new runs.
+- T5 Mean recall at a fixed amount of information does not depend on the number of compactions (V1).
+- T6 Compactions that bring no new information cost little (V1 with n_j = 0).
+- T7 Parameters fitted on probe data predict end-to-end survival on new runs.
+
+## 6. Corrections found by the formalisation
+
+The sections above keep the first version of the claims. The Lean work showed that several were wrong or
+incomplete. The paper uses the corrected forms.
+
+| id | first version | corrected |
+|---|---|---|
+| R2 | limit is qt | needs r < 1; if q falls with n, the floor falls with it (limit q_inf*a/(a+x)) |
+| R5, T1 | mixture decelerates | strict only if two classes differ; must be measured on the summary alone, because S(k) with a store decelerates even for identical facts |
+| R7, C3 | hazard does not grow | hazard rises at every compaction but converges; unbounded growth fails |
+| K2 | (B'+e/2)^2/(2eg) | the first cycle has the full budget: B/g + (B'-e/2)^2/(2eg) |
+| K3 | reach <= Jm/n | only for a target spread over all files; for recent targets an index of the newest Jm files reaches 1-omega^(Jm) for every n |
+| K4 | n^(-gamma) | exact when n is a power of b, else within a factor p; with one lookup per step the run succeeds with (T!)^(-gamma), so the horizon is short, not "polynomial" |
+| K5 | for every n | key length must grow like log n, and the agent must know the exact key |
+| H4 | h_t >= c t for all t | impossible for all t since h_t <= 1; holds for t < T |
+| H6 | bound q/(q+s) | with s > 0 no retry schedule passes T <= ln(1/tau)(q+s)/s |
+| H7 | verification removes the limit | only with no silent errors, independent attempts and no cap on attempts |
+| C4 | finite horizon | fix tau: with summable hazard and limit p the horizon is infinite for tau <= p and finite for tau > p |
+| P1 | constant ell | optimum moves if the loss per compaction depends on L; L must be feasible (L <= B'/g) |
+| P2 | L > L*: compact more often helps | for L1 < L2 the shorter cycle is better iff L*^2 < L1*L2 |
+| P5 | collapse needs sigma+I+R >= B | lookups alone can stall a harness; no stall iff g + M*l/(delta+l) < B' |
+| table | horizon ln(1/tau)/h_inf | approximation for small h; exact for constant h is ln(1/tau)/(-ln(1-h)) |

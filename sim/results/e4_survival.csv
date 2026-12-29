@@ -1,0 +1,401 @@
+arm,T,P,theory
+no verification,10,0.78875,0.817073
+no verification,11,0.75875,0.800731
+no verification,12,0.74375,0.784717
+no verification,13,0.73625,0.769022
+no verification,14,0.72,0.753642
+no verification,16,0.68375,0.723798
+no verification,17,0.66625,0.709322
+no verification,19,0.63125,0.681233
+no verification,21,0.6025,0.654256
+no verification,23,0.5675,0.628347
+no verification,26,0.53125,0.591395
+no verification,28,0.505,0.559848
+no verification,31,0.46125,0.517098
+no verification,34,0.43375,0.478931
+no verification,38,0.395,0.433866
+no verification,42,0.37,0.394263
+no verification,46,0.34125,0.359155
+no verification,51,0.3025,0.313966
+no verification,56,0.25625,0.272781
+no verification,62,0.2175,0.232594
+no verification,68,0.20125,0.199906
+no verification,75,0.15875,0.1634
+no verification,83,0.12125,0.130253
+no verification,91,0.1025,0.105544
+no verification,100,0.08375,0.080449
+no verification,110,0.06875,0.0608544
+no verification,122,0.0425,0.0426878
+no verification,134,0.03125,0.0304951
+no verification,147,0.02125,0.020589
+no verification,162,0.0175,0.0133577
+no verification,179,0.01,0.00818377
+no verification,197,0.00625,0.00477437
+no verification,217,0.005,0.00264099
+no verification,239,0.0025,0.00138128
+no verification,263,0.00125,0.000683149
+no verification,290,0,0.000312073
+no verification,319,0,0.000130479
+no verification,351,0,5.10386e-05
+no verification,387,0,1.75494e-05
+no verification,426,0,5.59433e-06
+no verification,469,0,1.57853e-06
+no verification,516,0,3.92506e-07
+no verification,568,0,8.46488e-08
+no verification,626,0,1.53276e-08
+no verification,689,0,2.40718e-09
+no verification,759,0,3.03435e-10
+no verification,835,0,3.24388e-11
+no verification,920,0,2.6353e-12
+no verification,1013,0,1.71361e-13
+no verification,1115,0,8.38127e-15
+no verification,1228,0,3.00184e-16
+no verification,1352,0,7.76634e-18
+no verification,1488,0,1.40483e-19
+no verification,1639,0,1.64092e-21
+no verification,1804,0,1.27484e-23
+no verification,1986,0,5.98061e-26
+no verification,2187,0,1.58528e-28
+no verification,2408,0,2.34337e-31
+no verification,2651,0,1.81159e-34
+no verification,2919,0,6.6989e-38
+no verification,3214,0,1.13434e-41
+no verification,3539,0,7.74993e-46
+no verification,3896,0,2.10297e-50
+no verification,4290,0,1.88904e-55
+no verification,4723,0,5.35423e-61
+no verification,5200,0,4.21103e-67
+no verification,5725,0,8.0593e-74
+no verification,6303,0,3.163e-81
+no verification,6940,0,2.21259e-89
+no verification,7641,0,2.35709e-98
+no verification,8413,0,3.0636e-108
+no verification,9262,0,4.14774e-119
+no verification,10198,0,4.2708e-131
+no verification,11228,0,2.78987e-144
+no verification,12362,0,8.42719e-159
+no verification,13610,0,8.81028e-175
+no verification,14985,0,2.22472e-192
+no verification,16499,0,9.09583e-212
+no verification,18165,0,4.22276e-233
+no verification,20000,0,1.37127e-256
+"v=1, 3 attempts",10,1,0.99992
+"v=1, 3 attempts",11,1,0.999912
+"v=1, 3 attempts",12,1,0.999904
+"v=1, 3 attempts",13,1,0.999896
+"v=1, 3 attempts",14,1,0.999888
+"v=1, 3 attempts",16,1,0.999872
+"v=1, 3 attempts",17,1,0.999864
+"v=1, 3 attempts",19,1,0.999848
+"v=1, 3 attempts",21,1,0.999832
+"v=1, 3 attempts",23,1,0.999816
+"v=1, 3 attempts",26,1,0.999792
+"v=1, 3 attempts",28,0.99875,0.998482
+"v=1, 3 attempts",31,0.99625,0.99677
+"v=1, 3 attempts",34,0.99375,0.995308
+"v=1, 3 attempts",38,0.9925,0.993666
+"v=1, 3 attempts",42,0.99,0.992303
+"v=1, 3 attempts",46,0.98875,0.99116
+"v=1, 3 attempts",51,0.98625,0.988146
+"v=1, 3 attempts",56,0.98,0.984598
+"v=1, 3 attempts",62,0.9775,0.98118
+"v=1, 3 attempts",68,0.9725,0.97847
+"v=1, 3 attempts",75,0.96875,0.973138
+"v=1, 3 attempts",83,0.96375,0.967401
+"v=1, 3 attempts",91,0.9575,0.963112
+"v=1, 3 attempts",100,0.9475,0.954885
+"v=1, 3 attempts",110,0.9425,0.948359
+"v=1, 3 attempts",122,0.93,0.93804
+"v=1, 3 attempts",134,0.915,0.929885
+"v=1, 3 attempts",147,0.9075,0.91872
+"v=1, 3 attempts",162,0.89625,0.906807
+"v=1, 3 attempts",179,0.88375,0.894014
+"v=1, 3 attempts",197,0.87125,0.880785
+"v=1, 3 attempts",217,0.86375,0.865832
+"v=1, 3 attempts",239,0.84375,0.849063
+"v=1, 3 attempts",263,0.8325,0.8308
+"v=1, 3 attempts",290,0.815,0.810948
+"v=1, 3 attempts",319,0.79,0.791311
+"v=1, 3 attempts",351,0.75875,0.768796
+"v=1, 3 attempts",387,0.73625,0.745636
+"v=1, 3 attempts",426,0.71875,0.720843
+"v=1, 3 attempts",469,0.69125,0.694377
+"v=1, 3 attempts",516,0.6625,0.665542
+"v=1, 3 attempts",568,0.6325,0.635901
+"v=1, 3 attempts",626,0.5975,0.604179
+"v=1, 3 attempts",689,0.5725,0.571738
+"v=1, 3 attempts",759,0.53,0.538103
+"v=1, 3 attempts",835,0.495,0.503103
+"v=1, 3 attempts",920,0.45625,0.466997
+"v=1, 3 attempts",1013,0.405,0.430936
+"v=1, 3 attempts",1115,0.365,0.393868
+"v=1, 3 attempts",1228,0.3275,0.356832
+"v=1, 3 attempts",1352,0.28875,0.320272
+"v=1, 3 attempts",1488,0.2625,0.28394
+"v=1, 3 attempts",1639,0.22875,0.248846
+"v=1, 3 attempts",1804,0.19375,0.215291
+"v=1, 3 attempts",1986,0.16625,0.183619
+"v=1, 3 attempts",2187,0.14375,0.154023
+"v=1, 3 attempts",2408,0.11875,0.126842
+"v=1, 3 attempts",2651,0.10125,0.102622
+"v=1, 3 attempts",2919,0.08625,0.0810778
+"v=1, 3 attempts",3214,0.065,0.0626217
+"v=1, 3 attempts",3539,0.05,0.0471148
+"v=1, 3 attempts",3896,0.03875,0.0344617
+"v=1, 3 attempts",4290,0.03,0.0244225
+"v=1, 3 attempts",4723,0.02375,0.0166916
+"v=1, 3 attempts",5200,0.01375,0.0109925
+"v=1, 3 attempts",5725,0.01,0.00694005
+"v=1, 3 attempts",6303,0.00625,0.00418468
+"v=1, 3 attempts",6940,0.00375,0.00239522
+"v=1, 3 attempts",7641,0.0025,0.00129518
+"v=1, 3 attempts",8413,0.00125,0.000658747
+"v=1, 3 attempts",9262,0.00125,0.000313167
+"v=1, 3 attempts",10198,0.00125,0.000137917
+"v=1, 3 attempts",11228,0.00125,5.59386e-05
+"v=1, 3 attempts",12362,0.00125,2.0715e-05
+"v=1, 3 attempts",13610,0.00125,6.94471e-06
+"v=1, 3 attempts",14985,0.00125,2.08197e-06
+"v=1, 3 attempts",16499,0.00125,5.52549e-07
+"v=1, 3 attempts",18165,0.00125,1.28409e-07
+"v=1, 3 attempts",20000,0,2.57589e-08
+"v=0.95, log attempts",10,0.99,0.989482
+"v=0.95, log attempts",11,0.9875,0.988473
+"v=0.95, log attempts",12,0.98625,0.987465
+"v=0.95, log attempts",13,0.985,0.986459
+"v=0.95, log attempts",14,0.985,0.985453
+"v=0.95, log attempts",16,0.98375,0.983445
+"v=0.95, log attempts",17,0.98375,0.982443
+"v=0.95, log attempts",19,0.97875,0.980441
+"v=0.95, log attempts",21,0.975,0.978443
+"v=0.95, log attempts",23,0.97375,0.976449
+"v=0.95, log attempts",26,0.9675,0.973466
+"v=0.95, log attempts",28,0.9675,0.971044
+"v=0.95, log attempts",31,0.9625,0.967508
+"v=0.95, log attempts",34,0.96,0.964067
+"v=0.95, log attempts",38,0.9575,0.959601
+"v=0.95, log attempts",42,0.95125,0.955255
+"v=0.95, log attempts",46,0.9475,0.951
+"v=0.95, log attempts",51,0.9425,0.945188
+"v=0.95, log attempts",56,0.94,0.939233
+"v=0.95, log attempts",62,0.93125,0.932406
+"v=0.95, log attempts",68,0.9225,0.925855
+"v=0.95, log attempts",75,0.91375,0.917572
+"v=0.95, log attempts",83,0.90625,0.9083
+"v=0.95, log attempts",91,0.90375,0.899572
+"v=0.95, log attempts",100,0.89625,0.888766
+"v=0.95, log attempts",110,0.88125,0.877714
+"v=0.95, log attempts",122,0.8625,0.863835
+"v=0.95, log attempts",134,0.84125,0.850817
+"v=0.95, log attempts",147,0.8275,0.836188
+"v=0.95, log attempts",162,0.805,0.819868
+"v=0.95, log attempts",179,0.78625,0.801917
+"v=0.95, log attempts",197,0.76375,0.783375
+"v=0.95, log attempts",217,0.74125,0.76313
+"v=0.95, log attempts",239,0.72,0.741283
+"v=0.95, log attempts",263,0.7025,0.718061
+"v=0.95, log attempts",290,0.6775,0.692871
+"v=0.95, log attempts",319,0.655,0.667132
+"v=0.95, log attempts",351,0.63,0.639442
+"v=0.95, log attempts",387,0.6,0.610055
+"v=0.95, log attempts",426,0.565,0.579606
+"v=0.95, log attempts",469,0.53875,0.547771
+"v=0.95, log attempts",516,0.5125,0.514702
+"v=0.95, log attempts",568,0.48625,0.480661
+"v=0.95, log attempts",626,0.455,0.445287
+"v=0.95, log attempts",689,0.42,0.409862
+"v=0.95, log attempts",759,0.395,0.373884
+"v=0.95, log attempts",835,0.35375,0.338225
+"v=0.95, log attempts",920,0.3275,0.302433
+"v=0.95, log attempts",1013,0.26,0.267699
+"v=0.95, log attempts",1115,0.22625,0.234029
+"v=0.95, log attempts",1228,0.19125,0.201711
+"v=0.95, log attempts",1352,0.17,0.171375
+"v=0.95, log attempts",1488,0.14375,0.143232
+"v=0.95, log attempts",1639,0.1225,0.117436
+"v=0.95, log attempts",1804,0.0925,0.0945071
+"v=0.95, log attempts",1986,0.0675,0.0743881
+"v=0.95, log attempts",2187,0.05,0.0571066
+"v=0.95, log attempts",2408,0.03625,0.0426883
+"v=0.95, log attempts",2651,0.0225,0.0310162
+"v=0.95, log attempts",2919,0.01625,0.0217925
+"v=0.95, log attempts",3214,0.01125,0.0147824
+"v=0.95, log attempts",3539,0.00625,0.00963931
+"v=0.95, log attempts",3896,0.00625,0.00602606
+"v=0.95, log attempts",4290,0.00375,0.00358918
+"v=0.95, log attempts",4723,0.0025,0.00202937
+"v=0.95, log attempts",5200,0,0.00108342
+"v=0.95, log attempts",5725,0,0.000542975
+"v=0.95, log attempts",6303,0,0.000253829
+"v=0.95, log attempts",6940,0,0.000109782
+"v=0.95, log attempts",7641,0,4.36339e-05
+"v=0.95, log attempts",8413,0,1.58011e-05
+"v=0.95, log attempts",9262,0,5.17051e-06
+"v=0.95, log attempts",10198,0,1.50877e-06
+"v=0.95, log attempts",11228,0,3.89046e-07
+"v=0.95, log attempts",12362,0,8.74905e-08
+"v=0.95, log attempts",13610,0,1.69368e-08
+"v=0.95, log attempts",14985,0,2.77363e-09
+"v=0.95, log attempts",16499,0,3.78282e-10
+"v=0.95, log attempts",18165,0,4.22449e-11
+"v=0.95, log attempts",20000,0,3.77828e-12
+"v=1, log, 1% stuck",10,0.9975,0.999583
+"v=1, log, 1% stuck",11,0.9975,0.999583
+"v=1, log, 1% stuck",12,0.9975,0.999583
+"v=1, log, 1% stuck",13,0.9975,0.999583
+"v=1, log, 1% stuck",14,0.9975,0.999583
+"v=1, log, 1% stuck",16,0.9975,0.999583
+"v=1, log, 1% stuck",17,0.9975,0.999583
+"v=1, log, 1% stuck",19,0.9975,0.999583
+"v=1, log, 1% stuck",21,0.9975,0.999583
+"v=1, log, 1% stuck",23,0.9975,0.999583
+"v=1, log, 1% stuck",26,0.9975,0.999583
+"v=1, log, 1% stuck",28,0.9975,0.999573
+"v=1, log, 1% stuck",31,0.9975,0.999559
+"v=1, log, 1% stuck",34,0.9975,0.999547
+"v=1, log, 1% stuck",38,0.9975,0.999534
+"v=1, log, 1% stuck",42,0.99625,0.999531
+"v=1, log, 1% stuck",46,0.99625,0.999528
+"v=1, log, 1% stuck",51,0.99125,0.999521
+"v=1, log, 1% stuck",56,0.99125,0.999512
+"v=1, log, 1% stuck",62,0.99125,0.999504
+"v=1, log, 1% stuck",68,0.99125,0.9995
+"v=1, log, 1% stuck",75,0.99125,0.999496
+"v=1, log, 1% stuck",83,0.99,0.999492
+"v=1, log, 1% stuck",91,0.99,0.999488
+"v=1, log, 1% stuck",100,0.99,0.999482
+"v=1, log, 1% stuck",110,0.99,0.999477
+"v=1, log, 1% stuck",122,0.99,0.999475
+"v=1, log, 1% stuck",134,0.98875,0.999473
+"v=1, log, 1% stuck",147,0.9875,0.99947
+"v=1, log, 1% stuck",162,0.98625,0.999467
+"v=1, log, 1% stuck",179,0.985,0.999464
+"v=1, log, 1% stuck",197,0.98125,0.999462
+"v=1, log, 1% stuck",217,0.98,0.999461
+"v=1, log, 1% stuck",239,0.98,0.999459
+"v=1, log, 1% stuck",263,0.9775,0.999458
+"v=1, log, 1% stuck",290,0.97625,0.999456
+"v=1, log, 1% stuck",319,0.97625,0.999455
+"v=1, log, 1% stuck",351,0.975,0.999454
+"v=1, log, 1% stuck",387,0.9725,0.999454
+"v=1, log, 1% stuck",426,0.97,0.999453
+"v=1, log, 1% stuck",469,0.96875,0.999452
+"v=1, log, 1% stuck",516,0.96875,0.999451
+"v=1, log, 1% stuck",568,0.96125,0.999451
+"v=1, log, 1% stuck",626,0.95625,0.999451
+"v=1, log, 1% stuck",689,0.955,0.99945
+"v=1, log, 1% stuck",759,0.95,0.99945
+"v=1, log, 1% stuck",835,0.9425,0.999449
+"v=1, log, 1% stuck",920,0.94125,0.999449
+"v=1, log, 1% stuck",1013,0.93875,0.999449
+"v=1, log, 1% stuck",1115,0.9325,0.999449
+"v=1, log, 1% stuck",1228,0.9275,0.999449
+"v=1, log, 1% stuck",1352,0.915,0.999448
+"v=1, log, 1% stuck",1488,0.9,0.999448
+"v=1, log, 1% stuck",1639,0.89375,0.999448
+"v=1, log, 1% stuck",1804,0.885,0.999448
+"v=1, log, 1% stuck",1986,0.87,0.999448
+"v=1, log, 1% stuck",2187,0.8575,0.999448
+"v=1, log, 1% stuck",2408,0.84875,0.999448
+"v=1, log, 1% stuck",2651,0.8325,0.999448
+"v=1, log, 1% stuck",2919,0.82375,0.999448
+"v=1, log, 1% stuck",3214,0.80125,0.999447
+"v=1, log, 1% stuck",3539,0.77625,0.999447
+"v=1, log, 1% stuck",3896,0.75375,0.999447
+"v=1, log, 1% stuck",4290,0.73125,0.999447
+"v=1, log, 1% stuck",4723,0.70625,0.999447
+"v=1, log, 1% stuck",5200,0.68,0.999447
+"v=1, log, 1% stuck",5725,0.65625,0.999447
+"v=1, log, 1% stuck",6303,0.63125,0.999447
+"v=1, log, 1% stuck",6940,0.59625,0.999447
+"v=1, log, 1% stuck",7641,0.55875,0.999447
+"v=1, log, 1% stuck",8413,0.52625,0.999447
+"v=1, log, 1% stuck",9262,0.48625,0.999447
+"v=1, log, 1% stuck",10198,0.44875,0.999447
+"v=1, log, 1% stuck",11228,0.41625,0.999447
+"v=1, log, 1% stuck",12362,0.3875,0.999447
+"v=1, log, 1% stuck",13610,0.35375,0.999447
+"v=1, log, 1% stuck",14985,0.31125,0.999447
+"v=1, log, 1% stuck",16499,0.285,0.999447
+"v=1, log, 1% stuck",18165,0.25,0.999447
+"v=1, log, 1% stuck",20000,0.2225,0.999447
+"v=1, log attempts",10,1,0.999583
+"v=1, log attempts",11,1,0.999583
+"v=1, log attempts",12,1,0.999583
+"v=1, log attempts",13,1,0.999583
+"v=1, log attempts",14,1,0.999583
+"v=1, log attempts",16,1,0.999583
+"v=1, log attempts",17,1,0.999583
+"v=1, log attempts",19,1,0.999583
+"v=1, log attempts",21,1,0.999583
+"v=1, log attempts",23,1,0.999583
+"v=1, log attempts",26,1,0.999583
+"v=1, log attempts",28,1,0.999573
+"v=1, log attempts",31,1,0.999559
+"v=1, log attempts",34,1,0.999547
+"v=1, log attempts",38,1,0.999534
+"v=1, log attempts",42,1,0.999531
+"v=1, log attempts",46,1,0.999528
+"v=1, log attempts",51,1,0.999521
+"v=1, log attempts",56,1,0.999512
+"v=1, log attempts",62,1,0.999504
+"v=1, log attempts",68,1,0.9995
+"v=1, log attempts",75,1,0.999496
+"v=1, log attempts",83,1,0.999492
+"v=1, log attempts",91,1,0.999488
+"v=1, log attempts",100,1,0.999482
+"v=1, log attempts",110,1,0.999477
+"v=1, log attempts",122,1,0.999475
+"v=1, log attempts",134,1,0.999473
+"v=1, log attempts",147,1,0.99947
+"v=1, log attempts",162,1,0.999467
+"v=1, log attempts",179,1,0.999464
+"v=1, log attempts",197,1,0.999462
+"v=1, log attempts",217,1,0.999461
+"v=1, log attempts",239,1,0.999459
+"v=1, log attempts",263,1,0.999458
+"v=1, log attempts",290,1,0.999456
+"v=1, log attempts",319,1,0.999455
+"v=1, log attempts",351,1,0.999454
+"v=1, log attempts",387,1,0.999454
+"v=1, log attempts",426,1,0.999453
+"v=1, log attempts",469,1,0.999452
+"v=1, log attempts",516,1,0.999451
+"v=1, log attempts",568,1,0.999451
+"v=1, log attempts",626,1,0.999451
+"v=1, log attempts",689,1,0.99945
+"v=1, log attempts",759,1,0.99945
+"v=1, log attempts",835,1,0.999449
+"v=1, log attempts",920,1,0.999449
+"v=1, log attempts",1013,1,0.999449
+"v=1, log attempts",1115,1,0.999449
+"v=1, log attempts",1228,1,0.999449
+"v=1, log attempts",1352,1,0.999448
+"v=1, log attempts",1488,1,0.999448
+"v=1, log attempts",1639,1,0.999448
+"v=1, log attempts",1804,1,0.999448
+"v=1, log attempts",1986,1,0.999448
+"v=1, log attempts",2187,1,0.999448
+"v=1, log attempts",2408,1,0.999448
+"v=1, log attempts",2651,1,0.999448
+"v=1, log attempts",2919,1,0.999448
+"v=1, log attempts",3214,1,0.999447
+"v=1, log attempts",3539,1,0.999447
+"v=1, log attempts",3896,1,0.999447
+"v=1, log attempts",4290,1,0.999447
+"v=1, log attempts",4723,1,0.999447
+"v=1, log attempts",5200,1,0.999447
+"v=1, log attempts",5725,1,0.999447
+"v=1, log attempts",6303,1,0.999447
+"v=1, log attempts",6940,1,0.999447
+"v=1, log attempts",7641,1,0.999447
+"v=1, log attempts",8413,1,0.999447
+"v=1, log attempts",9262,1,0.999447
+"v=1, log attempts",10198,1,0.999447
+"v=1, log attempts",11228,1,0.999447
+"v=1, log attempts",12362,1,0.999447
+"v=1, log attempts",13610,1,0.999447
+"v=1, log attempts",14985,1,0.999447
+"v=1, log attempts",16499,1,0.999447
+"v=1, log attempts",18165,1,0.999447
+"v=1, log attempts",20000,1,0.999447
