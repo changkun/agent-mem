@@ -225,6 +225,7 @@ for x, n in (("IDX", "Idx"), ("GREP", "Grep")):
     out[f"asObs{n}"], out[f"asPred{n}"] = pct(z[x]["cells"]["32"]["observed"]), pct(z[x]["cells"]["32"]["predicted"])
 for x, n in (("SUM", "Sum"), ("IDX", "Idx"), ("GREP", "Grep"), ("FULL", "Full")):
     v = a["steps"][f"Haiku {x}"]; out[f"asProd{n}"], out[f"asSurv{n}"] = pct(v["product_8"]), pct(v["observed_8"])
+out["fullPredFixed"] = f2(R("full_corrected.json")["corrected"][2])
 et = R("env_text.json"); z = et["claude-haiku-5-5_a1500"]
 out.update(envAsk=str(z["with_setup_text"]), envAskAll=str(z["summaries"]), envAskRuns=str(len(z["runs_affected"])), envAskHeld=f2(z["unaffected_runs"]["held_32"]),
            envAskLoss=f"{100 * z['unaffected_runs']['loss_per_compaction']:.1f}\\%", envOther=str(sum(v["with_setup_text"] for k, v in et.items() if k != "claude-haiku-5-5_a1500")),

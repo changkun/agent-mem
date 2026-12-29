@@ -142,6 +142,7 @@ def parse_batch(text, n):
         i = int(m.group(1)) - 1
         if 0 <= i < n:
             v = m.group(2).strip().strip("*`")
+            v = re.sub(r"\s*\([^()]*\)\W*$", "", v)            # "28112 (seg_014 09:15:22)": drop a source note at the end
             res[i] = v.rsplit(":", 1)[-1].strip().strip("*`")  # some replies repeat the question
     return res
 

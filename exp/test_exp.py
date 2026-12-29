@@ -6,6 +6,7 @@ from world import World
 
 def test_parse_batch_forms():
     assert H.parse_batch("1: 42\n2. UNKNOWN\n3: ttl for x: 77", 3) == ["42", "UNKNOWN", "77"]
+    assert H.parse_batch("1: 28112 (seg_014 09:15:22)\n2: ttl (s) for x: 77 (updated).", 2) == ["28112", "77"]
 
 
 def test_grade():

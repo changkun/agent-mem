@@ -64,3 +64,9 @@ Outcomes are in `exp/results/` and in the paper, misses included.
    - Haiku, choice from an index of 128 files: both parts were wrong. With the file name only, 0.13 were right at `high` effort (0.06 at `low`).
      Copying the index line first raised this to 0.67 (0.66 at `low`). Haiku rarely reasons on this question, also at `high`
      (median output 8 tokens at both levels).
+
+## Errors found after the results were known
+
+- `pred/claude-haiku-5-5.json`, harness FULL: one reply after 32 segments was misread by `parse_batch` (28112 followed by a source note),
+  so the share of correct answers was 0.665 instead of 0.75. The committed prediction is unchanged. With the right value the predicted
+  share of correct steps in steps 17 to 24 is in `results/full_corrected.json`.
