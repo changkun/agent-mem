@@ -189,7 +189,7 @@ The runs at higher effort are still in progress. This section will be completed 
 \subsection{Which retention model fits the data}\label{sec:ladder}
 \begin{figure}[t]\centering
 \includegraphics[width=\textwidth]{figures/claude_ladder}
-\caption{(a) Prediction error of the retention models on runs that were not used for fitting. (b) Share of facts held by the summary in each single run.}\label{fig:ladder}
+\caption{(a) Prediction error of the retention models for Haiku and Sonnet on runs that were not used for fitting. (b) Share of facts held by the summary in each single run.}\label{fig:ladder}
 \end{figure}
 \begin{table}[t]\centering\small
 \begin{tabular}{@{}llccc@{}}
@@ -199,17 +199,17 @@ The runs at higher effort are still in progress. This section will be completed 
 \ladderRows
 \bottomrule
 \end{tabular}
-\caption{Prediction error (log loss, lower is better) of each retention model on a run that was not used for fitting. The models predict whether a live fact is in the 1500-character summary, at 14 checkpoints per run. Each model in the list was added to correct the largest error of the previous one.}\label{tab:ladder}
+\caption{Prediction error (log loss, lower is better) of each retention model on a run that was not used for fitting. The models predict whether a live fact is in the 1500-character summary, at 14 checkpoints per run. M0 to M3 extend the geometric law, and M4 to M8 start from a limited capacity. The rows ``constant'' and ``reference'' are computed on all runs.}\label{tab:ladder}
 \end{table}
-We searched for a retention model by hill climbing. We started from the geometric law $r^k$, looked for its largest error, added one mechanism that could correct it, and repeated this (\cref{tab:ladder}).
+We searched for a retention model by hill climbing. We started from the geometric law $r^k$, looked for its largest error, added one mechanism that could correct it, and repeated this (\cref{tab:ladder}). A second series starts from a limited capacity (M4).
 
-For Haiku the best model is M8. In this model the summary has a limited capacity that grows as the notation gets denser, facts above the capacity are dropped at random with a preference for older facts, and every rewrite loses a small share of the facts.
-A limited capacity alone (M4) predicts worse than the geometric law, because it does not take into account that older facts have gone through more compactions.
+For Haiku the best model is M8. In this model the summary has a limited capacity that grows as the notation gets denser, facts above the capacity are dropped at random, new facts more often than older ones, and every rewrite loses a small share of the facts. The preference against new facts agrees with the data: the harness deletes the end of an over-long text, and the model often writes new facts there.
+A limited capacity alone (M4, M5) predicts worse than the geometric law. It becomes competitive only when every rewrite also loses a small share of the facts (M6). The simple law $\min(1,c_\sigma/N)$ thus describes the trend of \cref{fig:scaling}, but for Haiku it is wrong by up to 19 percentage points.
 
 The improvement is modest. The log loss is \ladderHaikuNull{} if every fact gets the same probability, \ladderHaikuGeom{} for the geometric law and \ladderHaikuBest{} for M8.
 As a reference, we computed the log loss of a predictor that knows which share of the facts each run holds at each checkpoint, but not which facts. It reaches \ladderHaikuOracle{}. M8 closes \ladderShare{} of the gap between the constant probability and this reference.
 
-For Sonnet no model is better than a constant probability. One of its three runs lost many facts early and the other two did not (\cref{fig:ladder}b), and none of the models predicts which run this will be.
+For Sonnet and Opus no model is better than a constant probability, and for Sonnet the models with a capacity (M4 to M8) are about twice as bad as the geometric law. One of its three runs lost many facts early and the other two did not (\cref{fig:ladder}b), and none of the models predicts which run this will be.
 The differences between runs now limit the precision of the theory more than the shape of the retention curve does.
 
 \subsection{Predicting complete runs}\label{sec:e2e}
