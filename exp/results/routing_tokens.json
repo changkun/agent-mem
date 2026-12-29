@@ -7,6 +7,14 @@
   "n_short": 86,
   "right_short": 1
  },
+ "name_medium": {
+  "n": 90,
+  "median_tokens": 8,
+  "n_long": 10,
+  "right_long": 7,
+  "n_short": 80,
+  "right_short": 1
+ },
  "name_high": {
   "n": 90,
   "median_tokens": 8,
@@ -36,6 +44,14 @@
   "median_tokens": 797,
   "n_long": 90,
   "right_long": 60,
+  "n_short": 0,
+  "right_short": 0
+ },
+ "quote_xhigh": {
+  "n": 90,
+  "median_tokens": 1111,
+  "n_long": 90,
+  "right_long": 59,
   "n_short": 0,
   "right_short": 0
  }
