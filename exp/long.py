@@ -10,7 +10,9 @@ import harness as H
 from world import World
 
 HERE, M = pathlib.Path(__file__).parent, "claude-haiku-5-5"
-WIN = ((1, 24), (25, 48), (49, 72))
+LAST = 68                       # last step that all runs with a store reached within the spending limit; see the change log in PREDICTIONS.md
+WIN = ((1, 24), (25, 48), (49, LAST))
+BLOCKS = [(a, min(a + 11, LAST)) for a in range(1, LAST, 12)]
 RNG = np.random.default_rng(7)
 
 
@@ -30,7 +32,8 @@ def verdict(d):
 def runs(arm):
     d = defaultdict(dict)
     for r in F.load(f"e2e_{M}_{arm}_long*.jsonl"):
-        d[r["seed"]][r["t"]] = r
+        if r["t"] <= LAST:
+            d[r["seed"]][r["t"]] = r
     return d
 
 
@@ -55,12 +58,12 @@ def longer():
             continue
         ok = lambda r: not r.get("refused")
         W[arm] = w = by_window(D, lambda r: [not r["ok"]])
-        blocks = by_window(D, lambda r: [not r["ok"]], [(a, a + 11) for a in range(1, 72, 12)])
+        blocks = by_window(D, lambda r: [not r["ok"]], BLOCKS)
         clean = by_window(D, lambda r: [not r["ok"]] if not r["inherited"] else [])
         held = by_window(D, lambda r: [float(h) for h in r["held"]] if ok(r) else [])
         inside = by_window(D, lambda r: [right(r, i) for i in (0, 1) if r["held"][i]] if ok(r) else [])
         out_ = by_window(D, lambda r: [right(r, i) for i in (0, 1) if not r["held"][i]] if ok(r) else [])
-        out[arm] = dict(runs=len(w), seeds=sorted(D), wrong=[ci(x) for x in w.T], predicted=pred[arm]["fail"], change=(c := ci(w[:, 2] - w[:, 1])), verdict=verdict(c),
+        out[arm] = dict(runs=len(w), seeds=sorted(D), wrong=[ci(x) for x in w.T], predicted=[round(1 - float(np.mean(pred[arm]["step"][a - 1:b])), 3) for a, b in WIN], change=(c := ci(w[:, 2] - w[:, 1])), verdict=verdict(c),
                         blocks=[ci(x) for x in blocks.T], wrong_without_wrong_input=[ci(x) for x in clean.T], held=[ci(x) for x in held.T], right_if_held=[ci(x) for x in inside.T],
                         right_if_not_held=[ci(x) for x in out_.T], refused=sum(bool(r.get("refused")) for d in D.values() for r in d.values()),
                         unknown_among_wrong=[ci(x) for x in by_window(D, lambda r: [r["detected"]] if not r["ok"] else []).T],

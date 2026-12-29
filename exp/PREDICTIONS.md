@@ -72,6 +72,11 @@ Outcomes are in `exp/results/` and in the paper, misses included.
   (`holds` in `harness.py`), so `in_state` was wrong for dense summaries. This enters the read rate and the lookup curves.
   Predicted survival after 8 steps, old and new: SUM 0.148 and 0.139, IDX 0.290 and 0.270, GREP 0.294 and 0.234, FULL 0.269 and 0.269.
 
+- Prediction 7, last window: steps 49-68 instead of 49-72, for all harnesses. Reason: the experiments cost more than estimated, and the runs of IDX and GREP
+  stopped at the spending limit between steps 61 and 72. Step 68 is the last step that all 32 runs can reach within the limit. It was chosen from the cost
+  and the number of finished steps only, before any result of IDX or GREP was read. Seeds 516 to 519 are not run.
+  The predictions for steps 49-68 come from the same stored curves (`step` in `pred/long_claude-haiku-5-5.json`). The rule is unchanged.
+
 ## Outcomes
 
 1. **Capacity scales with the budget.** Sonnet, 600 characters: predicted 61, observed 65. Opus, 600: predicted at least 80, observed 80.
