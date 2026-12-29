@@ -33,6 +33,10 @@ Outcomes are in `exp/results/` and in the paper, misses included.
    - Sonnet, summary alone: with `high` effort the share of facts held after 16 compactions is not lower than with `low`,
      and refusals are not rarer, because the summaries are at least as dense.
 
+6. **Effort `xhigh`** (Haiku with SUM, IDX and GREP; Sonnet with SUM). Written before any result of the `medium`, `high` or `xhigh` runs was read.
+   - Compared with `high`, the share of facts held after 32 compactions (Haiku) and after 16 compactions (Sonnet) changes by less than 5 points.
+     The gain from more reasoning is used up at `high`, because the length limit does not move.
+
 ## Change log
 
 - `pred/claude-haiku-5-5.json` was recomputed while the end-to-end runs were still in progress and before any of them

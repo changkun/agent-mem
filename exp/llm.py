@@ -64,7 +64,7 @@ class LLM:
             *cmd, cwd=EMPTY, env=env, stdin=asyncio.subprocess.PIPE,
             stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE)
         try:
-            out, _ = await asyncio.wait_for(p.communicate(prompt.encode()), 400)
+            out, _ = await asyncio.wait_for(p.communicate(prompt.encode()), 900)
             d = json.loads(out)
         except (asyncio.TimeoutError, json.JSONDecodeError):
             if p.returncode is None:
