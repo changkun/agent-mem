@@ -217,6 +217,10 @@ v = [(g == t, x["n_lookups"] > 0) for x in r for g, t, h in zip(x["got"], x["tru
 out["grepMissing"], out["grepRecovered"] = str(len(v)), pct(np.mean([a for a, _ in v]))
 v = [g == t for x in F.load(f"e2e_{H}_IDX.jsonl") for g, t, h in zip(x["got"], x["truth"], x["held"]) if not h]
 out["idxMissing"], out["idxRecovered"] = str(len(v)), pct(np.mean(v))
+et = R("env_text.json"); z = et["claude-haiku-5-5_a1500"]
+out.update(envAsk=str(z["with_setup_text"]), envAskAll=str(z["summaries"]), envAskRuns=str(len(z["runs_affected"])), envAskHeld=f2(z["unaffected_runs"]["held_32"]),
+           envAskLoss=pct(z["unaffected_runs"]["loss_per_compaction"], 1), envOther=str(sum(v["with_setup_text"] for k, v in et.items() if k != "claude-haiku-5-5_a1500")),
+           envOtherAll=str(sum(v["summaries"] for k, v in et.items() if k != "claude-haiku-5-5_a1500")))
 from figures import effort_rows
 rows = []
 for m, seeds in ((H, range(5)), (SO, range(3))):

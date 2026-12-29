@@ -113,6 +113,7 @@ For Haiku we had predicted that this rule would halve the loss of older facts an
 Haiku lost \rAskLossRate{} of its older facts per compaction when it shortened the text itself, and \rHaikuLossRate{} when the harness deleted the end.
 The two rules lose facts at different times (\cref{fig:mechanism}b). After 12 compactions the summary held \rAskTwelve{} of the facts if the model shortened it and \rCutTwelve{} if the harness deleted the end. After 32 compactions the order was reversed: \rAskThirtytwo{} against \rCutThirtytwo{}.
 When Haiku has to shorten a summary that is already dense, it sometimes removes a large part of it at once. With this rule, the worst tenth of the compactions caused \rAskBurst{} of its losses.
+In \envAskRuns{} of the 10 runs with this rule, some summaries also contained text of the command-line client (\cref{sec:limits}). Without these runs, Haiku lost \envAskLoss{} of the older facts per compaction and held \envAskHeld{} of the facts after 32 compactions, which is still worse than with deletion.
 
 After this result we predicted that the rule would not help Sonnet either. This was also wrong. Sonnet lost no fact in 93 compactions when it shortened the text itself, compared with \sCutLossRate{} of the older facts per compaction when the harness deleted the end (\cref{fig:mechanism}c).
 Two of its three runs reached 32 compactions with all facts, and the third was refused by the provider at compaction 30.

@@ -1,0 +1,91 @@
+{
+ "claude-haiku-5-5_a1500": {
+  "summaries": 320,
+  "with_setup_text": 54,
+  "runs_affected": [
+   1,
+   3,
+   5,
+   7,
+   8
+  ],
+  "all_runs": {
+   "runs": 10,
+   "loss_per_compaction": 0.059470068694798824,
+   "held_32": 0.3500914975994811,
+   "n_32": 10
+  },
+  "unaffected_runs": {
+   "runs": 5,
+   "loss_per_compaction": 0.05504753282028067,
+   "held_32": 0.4111534620594332,
+   "n_32": 5
+  }
+ },
+ "claude-haiku-5-5_c1500_a": {
+  "summaries": 190,
+  "with_setup_text": 0,
+  "runs_affected": []
+ },
+ "claude-haiku-5-5_c1500_b": {
+  "summaries": 190,
+  "with_setup_text": 3,
+  "runs_affected": [
+   5
+  ]
+ },
+ "claude-haiku-5-5_c3000": {
+  "summaries": 320,
+  "with_setup_text": 6,
+  "runs_affected": [
+   7
+  ]
+ },
+ "claude-haiku-5-5_c600": {
+  "summaries": 320,
+  "with_setup_text": 0,
+  "runs_affected": []
+ },
+ "claude-haiku-5-5_w200": {
+  "summaries": 380,
+  "with_setup_text": 2,
+  "runs_affected": [
+   9
+  ]
+ },
+ "claude-opus-5-6_c1500": {
+  "summaries": 76,
+  "with_setup_text": 0,
+  "runs_affected": []
+ },
+ "claude-opus-5-6_c600": {
+  "summaries": 64,
+  "with_setup_text": 0,
+  "runs_affected": []
+ },
+ "claude-opus-5-6_w200": {
+  "summaries": 76,
+  "with_setup_text": 0,
+  "runs_affected": []
+ },
+ "claude-sonnet-5-6_a1500": {
+  "summaries": 96,
+  "with_setup_text": 0,
+  "runs_affected": []
+ },
+ "claude-sonnet-5-6_c1500": {
+  "summaries": 114,
+  "with_setup_text": 0,
+  "runs_affected": []
+ },
+ "claude-sonnet-5-6_c600": {
+  "summaries": 96,
+  "with_setup_text": 0,
+  "runs_affected": []
+ },
+ "claude-sonnet-5-6_w200": {
+  "summaries": 152,
+  "with_setup_text": 0,
+  "runs_affected": []
+ }
+}
