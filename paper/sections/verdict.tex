@@ -5,7 +5,7 @@
 \toprule
 claim & verdict & holds if & fails if \\
 \midrule
-C1 forgetting & conditional & there is no store and $N>c_\sigma$ & $N\le c_\sigma$, or a store with good lookup. The driver is information, not the count of compactions. \\
+C1 forgetting & conditional & there is no store and $N>c_\sigma$ & $N\le c_\sigma$, or a store with good lookup. The main driver is the amount of information, not the number of compactions. \\
 C2 lookup decay & conditional & the agent selects from a flat, bounded or hierarchical index or by vector similarity, or keys collide; slow for a tree over topics & search with a distinct key that the agent knows \\
 C3 acceleration & mostly false & lookup success falls with $n$, or steps reuse on average more than about one earlier result without checks (simulation, \cref{sec:sim}) & otherwise the failure rate rises at first and then levels off (\cref{thm:lag}); if facts from the whole history are needed, this can take longer than the run \\
 C4 finite limit & true, but for another reason & there is any constant failure rate, with or without memory loss & the harness has no hard stop, every fact stays reachable with a success per try that does not fall, and errors are all detected and retried without a cap, or are outvoted \\
@@ -23,7 +23,7 @@ The horizon moves when the harness changes. It disappears only if every needed f
 \paragraph{What the conjecture leaves out.}
 \begin{itemize}
 \item It treats three growing quantities as one: the number of compactions, the amount of information, and the size of the store.
-\item Compaction can also have a benefit, because a model may read a short context more reliably than a long one (\cref{thm:sqrt}). With the full transcript in the context, Haiku 5.5 answered \rRotLow{} of the questions correctly at \rRotLowTok{} thousand tokens and \rRotHigh{} at \rRotHighTok{} thousand. Sonnet 5.6 and Opus 5.6 did not get worse up to this size.
+\item Compaction could also have a benefit, because a model may read a short context more reliably than a long one (\cref{thm:sqrt}). We did not test this directly. With the full transcript in the context, Haiku 5.5 answered \rRotLow{} of the questions correctly at \rRotLowTok{} thousand tokens and \rRotHigh{} at \rRotHighTok{} thousand. Sonnet 5.6 and Opus 5.6 did not get worse up to this size.
 \item Steps also fail for reasons that have nothing to do with memory. This baseline failure rate alone gives a finite horizon.
 \item An agent that does not notice that a fact is missing does not look it up, however good the store is. We know this effect only from the simulation. In our experiments with \harness{Idx} and \harness{Grep}, Haiku 5.5 answered ``unknown'' without a lookup for \nNoTool{} of \nGaps{} missing facts. With \harness{Bidx} it made no lookup for \cfBidxNoLookup{} of \cfBidxMissing{} missing facts and gave a wrong value for \cfBidxWrong{} of them.
 \item A summary can keep a value but lose the name it belongs to. A denser summary holds more facts but is harder to read (\cref{sec:capacity}).

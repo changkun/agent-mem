@@ -42,7 +42,7 @@ Sonnet and Opus lose at most 5 percentage points in 28 compactions without new f
 Both lost nothing. (\Cref{sec:cadence}) & right \\
 \addlinespace
 With the full log in the context, Sonnet and Opus lose at most 10 percentage points between 16 and 144 thousand tokens. &
-Both answered everything correctly at 144 thousand tokens. (\Cref{sec:cadence}) & right \\
+Both answered all questions correctly at 144 thousand tokens. (\Cref{sec:cadence}) & right \\
 \addlinespace
 Opus chooses the right one of 128 files at least as often as Sonnet (\rSonnetNameLast{}). &
 It was right in all cases. (\Cref{sec:routing}) & right \\
@@ -133,19 +133,23 @@ A model can thus lose many facts at once for reasons that the capacity model doe
 \end{figure}
 In a normal run, the number of compactions and the amount of information grow together. Two experiments separate them.
 
-\paragraph{Compactions without new facts cost Haiku little and Sonnet and Opus nothing.} After 4 segments with facts we added 28 segments that contained none. For Haiku, the share of facts held by the summary fell from \rIdleStart{} to \rIdleEnd{}, which is \rIdleRate{} per compaction. A repetition with new calls ended at 0.92.
+\paragraph{Compactions without new facts cost Sonnet and Opus nothing, and Haiku a few facts.} After 4 segments with facts we added 28 segments that contained none. For Haiku, the share of facts held by the summary fell from \rIdleStart{} to \rIdleEnd{}. The loss came in a few steps and not at a constant rate: two of the six runs lost 29\% and 41\% of the facts, and two runs lost nothing. In an earlier set of six runs with the same logs, five lost nothing and one lost 41\% in a single compaction (mean 0.93).
 The summaries of Sonnet (\nIdleSonnet{} runs) and Opus (\nIdleOpus{} runs) still held every fact after the 28 additional compactions.
-The loss caused by rewriting alone therefore depends on the model. For Haiku it is small, but it adds up in long runs.
+Rewriting without new information is thus mostly harmless, but for Haiku one such compaction can remove many facts.
 
-\paragraph{The same information in more compactions was not forgotten more.} We processed the same 32 segments in 1, 2, 4, 8, 16 or 32 compactions. \Cref{thm:conserve} predicts the same share of facts for all of them.
+\paragraph{More compactions of the same information did not clearly remove more facts, but Haiku answered fewer questions after 32 of them.} We processed the same 32 segments in 1, 2, 4, 8, 16 or 32 compactions. \Cref{thm:conserve} predicts the same share of facts for all of them.
 For Sonnet the share was \cadSonnetTwo{} with 2 compactions, \cadSonnetFour{} with 4, \cadSonnetEight{} with 8 and \cadSonnetSixteen{} with 16, which agrees with the theorem. With a single compaction it was \cadSonnetOne{}.
 For Haiku it was \cadHaikuOne{} with 1 compaction, \cadHaikuTwo{} with 2, \cadHaikuSixteen{} with 16 and \cadHaikuThirtytwo{} with 32.
-In both models a single large compaction gave the lowest share, although the interval for Sonnet is wide. A likely reason is that a model does not reach its densest notation when it summarises a long text in one pass.
-This result contradicts the conjecture. It also shows that $c_\sigma$ is not constant, as our theorem assumes.
+A single large compaction gave the lowest share in \cfCadSingle{} of the six runs of Haiku and in one of the three runs of Sonnet. Three of the six single summaries of Haiku used less than two thirds of the allowed length, so the capacity $c_\sigma$ is not constant, as our theorem assumes.
+For Sonnet, the provider refused two of the three runs with 32 compactions, so we do not report that value.
 
-\paragraph{A long context without compaction is a problem for Haiku only.} With the full log in the context, Haiku answered \rRotLow{} of the questions correctly at \rRotLowTok{} thousand tokens, \rRotMid{} at \rRotMidTok{} thousand and \rRotHigh{} at \rRotHighTok{} thousand.
+The share of correct answers is less favourable for many compactions. Haiku answered \cfCadSixteen{} of the questions correctly after 16 compactions and \cfCadThirtytwo{} after 32, and the second value was lower in all six runs. The drop is larger than the drop in the share of facts held, because dense summaries are harder to use (\cref{sec:capacity}).
+For the facts held, this experiment does not support the conjecture. For the answers of Haiku, it agrees with the conjecture at the highest number of compactions.
+
+\paragraph{Haiku uses a long context less reliably.} With the full log in the context, Haiku answered \rRotLow{} of the questions correctly at \rRotLowTok{} thousand tokens, \rRotMid{} at \rRotMidTok{} thousand and \rRotHigh{} at \rRotHighTok{} thousand.
 Sonnet answered \rRotSonnetLow{}, \rRotSonnetMid{} and \rRotSonnetHigh{} at the same sizes, and Opus \rRotOpusLow{}, \rRotOpusMid{} and \rRotOpusHigh{}.
-Up to this size, an earlier compaction can thus improve the reading of the context for Haiku, but not for Sonnet and Opus.
+One of the four Haiku runs at \rRotHighTok{} thousand tokens answered ``unknown'' to all 40 questions. The other three were correct in \cfRotRest{} of the cases.
+We did not test whether an earlier compaction would help. In the main experiment, Haiku answered more questions correctly from the full log than from a summary of 1500 characters.
 
 \subsection{How often the agent finds the right file}\label{sec:routing}
 \begin{figure}[t]\centering
