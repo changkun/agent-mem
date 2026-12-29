@@ -280,6 +280,26 @@ When the summary did not hold a needed value, Haiku still reported the right val
 With \harness{Sum}, Opus answered every question correctly, and refusals ended 2 of its 4 runs, at steps 20 and 23.
 With \harness{Grep}, Opus finished 3 of 4 runs without an error. In the fourth run its search returned an outdated value, because the log recorded the newer value in other words. This is a silent error in the sense of \cref{thm:silent}. The summary held the right value in this step, but the agent preferred the result of its search. The only wrong step of Sonnet with \harness{Grep} before a refusal has the same cause. A store can therefore also add errors.
 
+\paragraph{The failure rate was still rising at the end of the runs.} \Cref{tab:hazard} shows the share of wrong steps in each quarter of the runs. For Haiku with \harness{Sum}, \harness{Idx} and \harness{Full} it was higher in the last quarter than in the third. Only with \harness{Grep} did it stop rising.
+The theory predicts such a rise at first and a constant level later (\cref{thm:lag}). Runs of 24 steps cannot decide whether this level exists. They agree with the conjecture that the failure rate grows, for as long as we observed.
+\begin{table}[tbp]\centering\small
+\begin{tabular}{@{}llccccc@{}}
+\toprule
+ & & \multicolumn{4}{c}{share of wrong steps} & change from third to last \\
+\cmidrule(lr){3-6}
+model & harness (runs) & 1--6 & 7--12 & 13--18 & 19--24 & quarter (95\% interval) \\
+\midrule
+Haiku & \harness{Sum} (20) & \hzHaikuSumA & \hzHaikuSumB & \hzHaikuSumC & \hzHaikuSumD & \hzHaikuSumRise{} (\hzHaikuSumCi) \\
+Haiku & \harness{Idx} (20) & \hzHaikuIdxA & \hzHaikuIdxB & \hzHaikuIdxC & \hzHaikuIdxD & \hzHaikuIdxRise{} (\hzHaikuIdxCi) \\
+Haiku & \harness{Grep} (20) & \hzHaikuGrepA & \hzHaikuGrepB & \hzHaikuGrepC & \hzHaikuGrepD & \hzHaikuGrepRise{} (\hzHaikuGrepCi) \\
+Haiku & \harness{Full} (20) & \hzHaikuFullA & \hzHaikuFullB & \hzHaikuFullC & \hzHaikuFullD & \hzHaikuFullRise{} (\hzHaikuFullCi) \\
+Sonnet & \harness{Sum} (5) & \hzSonnetSumA & \hzSonnetSumB & \hzSonnetSumC & \hzSonnetSumD & \hzSonnetSumRise{} (\hzSonnetSumCi) \\
+Sonnet & \harness{Grep} (5) & \hzSonnetGrepA & \hzSonnetGrepB & \hzSonnetGrepC & \hzSonnetGrepD & \hzSonnetGrepRise{} (\hzSonnetGrepCi) \\
+\bottomrule
+\end{tabular}
+\caption{Share of wrong steps in each quarter of the complete runs. For Sonnet, steps after a refusal count as wrong.}\label{tab:hazard}
+\end{table}
+
 \paragraph{The theory predicted the first error too early.} For Haiku, the predicted median of the first error was step \pfirstHaikuSUM{} with every harness. We observed step \firstHaikuSUM{} with \harness{Sum}, \firstHaikuFULL{} with \harness{Full}, \firstHaikuGREP{} with \harness{Grep} and \firstHaikuIDX{} with \harness{Idx}. For Sonnet with \harness{Sum} the prediction was step \pfirstSonnetSUM{} and the observation step \firstSonnetSUM{}.
 In all five cases the predicted curve in \cref{fig:e2e} leaves the 95\% band around the observed curve.
 The time of the first error depends strongly on the failure rate in the first steps, and the theory overestimated this rate. For Haiku with \harness{Full}, it predicted a share of correct steps of \fullPredA{}, \fullPredB{} and \fullPredC{} in the first, second and last 8 steps, and we observed \fullObsA{}, \fullObsB{} and \fullObsC{}.
