@@ -170,7 +170,7 @@ for m in (H, SO, OP):
     if f.exists():
         for a, x in json.loads(f.read_text()).items():
             k = f"{SHORT[m]}{a}"
-            out[f"ee{k}Ok"], out[f"ee{k}Med"], out[f"ee{k}N"] = pct(x["steps_ok"]), f"{x['median_first']:.0f}", str(x["n_runs"])
+            out[f"ee{k}Ok"], out[f"ee{k}Med"], out[f"ee{k}N"] = pct(x["steps_ok"]), f"{x['median_first']:g}", str(x["n_runs"])
             for n, w in (("theory", "T"), ("geom", "G"), ("const", "C")):
                 y = x["models"][n]
                 out[f"ee{k}{w}ll"], out[f"ee{k}{w}gap"], out[f"ee{k}{w}med"], out[f"ee{k}{w}ok"] = f2(y["logloss"]), f2(y["max_gap"]), str(y["median_first"]), pct(y["mean_pred"])
@@ -292,9 +292,9 @@ for m in (H, SO, OP):
         simple = min(x["models"][n]["logloss"] for n in (("const",) if a == "FULL" else ("geom", "const")))
         tag = SHORT[m] + a
         out["ok" + tag], out["pok" + tag] = pct(x["steps_ok"]), pct(t["mean_pred"])
-        out["first" + tag], out["pfirst" + tag] = f"{x['median_first']:.0f}", str(t["median_first"])
+        out["first" + tag], out["pfirst" + tag] = f"{x['median_first']:g}", str(t["median_first"])
         name = {"SUM": "Sum", "IDX": "Idx", "GREP": "Grep", "FULL": "Full"}[a]
-        ee.append(f"{ {H: 'Haiku 5.5', SO: 'Sonnet 5.6', OP: 'Opus 5.6'}[m] } & \\harness{{{name}}} ({x['n_runs']}) & {pct(x['steps_ok'])} & {pct(t['mean_pred'])} & {x['median_first']:.0f} & {t['median_first']} & {f2(t['logloss'])} & {f2(simple)} \\\\")
+        ee.append(f"{ {H: 'Haiku 5.5', SO: 'Sonnet 5.6', OP: 'Opus 5.6'}[m] } & \\harness{{{name}}} ({x['n_runs']}) & {pct(x['steps_ok'])} & {pct(t['mean_pred'])} & {x['median_first']:g} & {t['median_first']} & {f2(t['logloss'])} & {f2(simple)} \\\\")
 out["eeRows"] = "\n".join(ee)
 if (HERE / "results" / "spend.json").exists():
     s = R("spend.json"); out["usd"] = f"{s['usd']:.0f}"; out["calls"] = f"{s['calls']:,}".replace(",", "\\,")

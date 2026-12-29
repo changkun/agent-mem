@@ -27,7 +27,7 @@ for f in sorted(glob.glob(str(HERE / "data" / "state_*.jsonl"))):
     R = [json.loads(l) for l in open(f)]; name = pathlib.Path(f).stem[6:]
     hit = [r for r in R if PAT.search(r.get("summary") or "")]
     bad = sorted({r["seed"] for r in hit}); every = sorted({r["seed"] for r in R})
-    out[name] = dict(summaries=len(R), with_setup_text=len(hit), runs_affected=bad)
+    out[name] = dict(summaries=sum(bool(r.get("summary")) for r in R), with_setup_text=len(hit), runs_affected=bad)
     if name.endswith("a1500") and bad:
         out[name].update(all_runs=loss(R, every), unaffected_runs=loss(R, [s for s in every if s not in bad]))
     print(name, out[name])

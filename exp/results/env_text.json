@@ -23,12 +23,12 @@
   }
  },
  "claude-haiku-5-5_c1500_a": {
-  "summaries": 190,
+  "summaries": 160,
   "with_setup_text": 0,
   "runs_affected": []
  },
  "claude-haiku-5-5_c1500_b": {
-  "summaries": 190,
+  "summaries": 160,
   "with_setup_text": 3,
   "runs_affected": [
    5
@@ -46,45 +46,65 @@
   "with_setup_text": 0,
   "runs_affected": []
  },
+ "claude-haiku-5-5_high_c1500": {
+  "summaries": 160,
+  "with_setup_text": 0,
+  "runs_affected": []
+ },
+ "claude-haiku-5-5_medium_c1500": {
+  "summaries": 160,
+  "with_setup_text": 0,
+  "runs_affected": []
+ },
  "claude-haiku-5-5_w200": {
-  "summaries": 380,
+  "summaries": 320,
   "with_setup_text": 2,
   "runs_affected": [
    9
   ]
  },
  "claude-opus-5-6_c1500": {
-  "summaries": 76,
-  "with_setup_text": 0,
-  "runs_affected": []
- },
- "claude-opus-5-6_c600": {
   "summaries": 64,
   "with_setup_text": 0,
   "runs_affected": []
  },
+ "claude-opus-5-6_c600": {
+  "summaries": 43,
+  "with_setup_text": 0,
+  "runs_affected": []
+ },
  "claude-opus-5-6_w200": {
-  "summaries": 76,
+  "summaries": 64,
   "with_setup_text": 0,
   "runs_affected": []
  },
  "claude-sonnet-5-6_a1500": {
-  "summaries": 96,
+  "summaries": 93,
   "with_setup_text": 0,
   "runs_affected": []
  },
  "claude-sonnet-5-6_c1500": {
-  "summaries": 114,
+  "summaries": 89,
   "with_setup_text": 0,
   "runs_affected": []
  },
  "claude-sonnet-5-6_c600": {
-  "summaries": 96,
+  "summaries": 41,
+  "with_setup_text": 0,
+  "runs_affected": []
+ },
+ "claude-sonnet-5-6_high_c1500": {
+  "summaries": 94,
   "with_setup_text": 0,
   "runs_affected": []
  },
  "claude-sonnet-5-6_w200": {
-  "summaries": 152,
+  "summaries": 128,
+  "with_setup_text": 0,
+  "runs_affected": []
+ },
+ "claude-sonnet-5-6_xhigh_c1500": {
+  "summaries": 95,
   "with_setup_text": 0,
   "runs_affected": []
  }
