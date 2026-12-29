@@ -3,7 +3,8 @@
 \paragraph{Overlap with prior theory.} Several of our ingredients are known, and we claim no priority for them.
 \Citet{tirmazi2026compaction} model one compaction as a game and show that the needed summary budget equals a one-way communication complexity.
 \Citet{guo2026filtering} prove the bound of \cref{thm:fano} and show that a store of bounded capacity forgets on a time scale set by capacity and insertion rate.
-\Citet{colaco2026keep} give a Fano bound for repeated summaries.
+\Citet{colaco2026keep} give a Fano bound for repeated summaries. They also ran the comparison that is closest to ours: a small model reads a document with twelve facts and either overwrites its summary at each compaction or keeps all text in an archive and retrieves from it. The archive holds recall near 0.95 at every compaction frequency. The summary gives 0.33 to 0.56 and is worst at the highest frequency.
+This agrees with our result that access with a store does not fall to zero. It speaks against our claim that the number of compactions matters little, because twelve facts are few and more frequent compactions still lost more of them. The paper does not say whether the document was the same at every frequency. Our experiments differ in that they vary the number of facts, the type of lookup, the length limit and the model.
 \Citet{zou2026decision} define distortion by the loss in decision quality, so they allow more forgetting than a count of recalled facts does.
 \Citet{chaves2026window} find an interior optimum for the compaction threshold in token cost; \cref{thm:sqrt} is the same law for failure rate.
 \Citet{zhao2026harnessing} derive a square-root interval for verification and a logarithmic number of checks.
@@ -26,7 +27,7 @@ Accuracy falls with context length \citep{liu2024lost,hsieh2024ruler,hong2025con
 \Citet{ord2025halflife} found that a constant hazard fits time-horizon data. He later revised this: the hazard falls as a task goes on \citep{ord2026hazard}. Both results speak against an accelerating failure rate. Neither shows how the hazard changes within one task, because a mixture of tasks with different constant hazards gives the same falling curve \citep{zhao2026hazards}.
 
 \paragraph{Harness studies.}
-\Citet{zhang2026harness} cross three models with three harnesses and attribute 7.8 times more variance to the harness than to the model.
+\Citet{zhang2026harness} cross three models with three harnesses on 100 tasks and attribute 7.8 times more variance to the harness than to the model. They chose models of similar quality and do not claim that the ratio is universal.
 \Citet{saha2026delivery} report that agents did not look up stored facts on their own, a direct violation of A3.
 \Citet{packer2023memgpt} introduced the paging design that our \harness{Idx} and \harness{Grep} classes describe, and \citet{rajasekaran2025context} is a provider guide to the design choices in \cref{tab:harness}.
 \Citet{sen2026grep} and \citet{shao2026scale} compare search methods as the store grows, with results that depend on the harness.
