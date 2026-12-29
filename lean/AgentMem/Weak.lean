@@ -85,6 +85,17 @@ theorem random_compactor_le {Ω : Type*} [Fintype Ω] {μ : Ω → ℝ} (hμ : �
   calc ∑ ω, μ ω * ∑ i ∈ H ω, p i ≤ ∑ ω, μ ω * (C * c) := sum_le_sum fun ω _ => mul_le_mul_of_nonneg_left (h ω) (hμ ω)
     _ = C * c := by rw [← sum_mul, hμ1, one_mul]
 
+/-- W2 for a compactor with information. The need probabilities `p ω i` may depend on everything the compactor knows (`ω`).
+If none of them is above `c`, the bound `C * c` still holds. -/
+theorem informed_compactor_le {Ω : Type*} [Fintype Ω] {μ : Ω → ℝ} (hμ : ∀ ω, 0 ≤ μ ω) (hμ1 : ∑ ω, μ ω = 1)
+    {p : Ω → ι → ℝ} {H : Ω → Finset ι} {C : ℕ} {c : ℝ} (hc : 0 ≤ c) (hH : ∀ ω, #(H ω) ≤ C) (hp : ∀ ω i, p ω i ≤ c) :
+    ∑ ω, μ ω * ∑ i ∈ H ω, p ω i ≤ C * c := by
+  have h : ∀ ω, ∑ i ∈ H ω, p ω i ≤ C * c := fun ω => by
+    refine (sum_le_card_nsmul _ _ c fun i _ => hp ω i).trans ?_
+    rw [nsmul_eq_mul]; exact mul_le_mul_of_nonneg_right (by exact_mod_cast hH ω) hc
+  calc ∑ ω, μ ω * ∑ i ∈ H ω, p ω i ≤ ∑ ω, μ ω * (C * c) := sum_le_sum fun ω _ => mul_le_mul_of_nonneg_left (h ω) (hμ ω)
+    _ = C * c := by rw [← sum_mul, hμ1, one_mul]
+
 /-- W2, consequence. If the demand spreads over more and more facts, recall from any summary of fixed capacity tends to 0. -/
 theorem recall_tendsto_zero {p : ℕ → ι → ℝ} {H : ℕ → Finset ι} {C : ℕ} {c : ℕ → ℝ} (hc : Tendsto c atTop (𝓝 0))
     (h0 : ∀ n i, 0 ≤ p n i) (hp : ∀ n i, p n i ≤ c n) (hH : ∀ n, #(H n) ≤ C) :

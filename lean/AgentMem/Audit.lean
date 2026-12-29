@@ -601,6 +601,7 @@ run_cmd do
 #print axioms AgentMem.Weak.constant_rate_is_special_case
 #print axioms AgentMem.Weak.held_demand_le_top
 #print axioms AgentMem.Weak.random_compactor_le
+#print axioms AgentMem.Weak.informed_compactor_le
 #print axioms AgentMem.Weak.recall_tendsto_zero
 #print axioms AgentMem.Weak.fixed_lag_tendsto
 #print axioms AgentMem.Weak.spreading_lag_tendsto

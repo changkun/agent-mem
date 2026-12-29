@@ -1,8 +1,8 @@
 \section{Lean formalisation}\label{app:lean}
 
-The proofs use Lean 4.37.1 and Mathlib. The project contains 157 theorems. \texttt{\#print axioms} shows only the three standard axioms
+The proofs use Lean 4.37.1 and Mathlib. The project contains 158 theorems. \texttt{\#print axioms} shows only the three standard axioms
 (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}). There is no \texttt{sorry} and no added axiom.
-An independent reviewer read each statement against the text, planted a \texttt{sorry} and a false axiom to test the check, and applied each main theorem to concrete numbers to rule out empty hypotheses.
+A second AI agent, which had not written the proofs, read each statement against the text, planted a \texttt{sorry} and a false axiom to test the check, and applied each main theorem to concrete numbers to rule out empty hypotheses.
 \Cref{tab:lean} maps the text to the files in \texttt{lean/AgentMem}.
 
 \begin{table}[tbp]\centering\small
@@ -27,7 +27,7 @@ text & tag & Lean theorem \\
 \cref{thm:sqrt} & P1, P2 & \lean{meanHazard\_ge}, \lean{meanHazard\_eq\_iff}, \lean{meanHazard\_lt\_iff} \\
 \cref{thm:contam} & P3, P4 & \lean{contamination\_le\_max}, \lean{exists\_pos\_fixed\_iff}, \lean{corruption\_persists} \\
 \cref{thm:weakaccess} & W1 & \lean{access\_ge}, \lean{access\_floor}, \lean{access\_le}, \lean{constant\_rate\_is\_special\_case} \\
-\cref{thm:weakcap} & W2 & \lean{held\_demand\_le\_top}, \lean{random\_compactor\_le}, \lean{recall\_tendsto\_zero} \\
+\cref{thm:weakcap} & W2 & \lean{held\_demand\_le\_top}, \lean{random\_compactor\_le}, \lean{informed\_compactor\_le}, \lean{recall\_tendsto\_zero} \\
 \cref{thm:weaklag} & W3 & \lean{fixed\_lag\_tendsto}, \lean{spreading\_lag\_tendsto} \\
 \cref{thm:weakrun} & W4 & \lean{allOk\_ge}, \lean{allOk\_le}, \lean{step\_rates\_do\_not\_bound\_horizon}, \lean{product\_le\_shared\_quality} \\
 \cref{thm:weakretry} & W5 & \lean{dependent\_retries\_le}, \lean{exists\_log\_dependent\_retries} \\

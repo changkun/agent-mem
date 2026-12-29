@@ -34,7 +34,7 @@ packaging and has no effect on the proofs.
 ## Checks
 
 - No `sorry`, no added axiom, no `native_decide`.
-- `#print axioms` on all 157 theorems shows only `propext`, `Classical.choice`, `Quot.sound`.
+- `#print axioms` on all 158 theorems shows only `propext`, `Classical.choice`, `Quot.sound`.
 - The last command of `Audit.lean` checks every declaration of the project, helpers included, and
   fails the build if another axiom is used. It was tested with a planted `sorry` and a planted
   axiom. Both were caught.
