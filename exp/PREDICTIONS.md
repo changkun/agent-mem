@@ -107,6 +107,27 @@ Outcomes are in `exp/results/` and in the paper, misses included.
    - Sonnet after 16 compactions: right. 1.00 at `high` and `xhigh`. Haiku after 32 compactions: right. 0.69 at `xhigh`, 0.71 at `high`.
      Correct answers from the summary alone were 0.54 at `xhigh` and 0.36 at `high`, with large differences between runs.
    - Not predicted: with the file name only, Haiku was right in 0.63 of the cases at `xhigh` (0.13 at `high`), because it reasons before it answers.
+7. **Longer runs** (`results/long.json`, steps 49 to 68 instead of 49 to 72, see the change log).
+   - Decision rule: **undecided**. The share of wrong steps with a store rose by 0.04 (-0.029 to 0.105) from steps 25-48 to steps 49-68.
+     The upper end is just above the threshold of 0.10. From steps 1-24 to steps 25-48 it had risen by 0.18 (0.13 to 0.22).
+   - Wrong steps in the last period, predicted and observed: SUM 0.92 and 0.91, IDX 0.35 and 0.39, GREP 0.28 and 0.38.
+     With constant lookup success: IDX 0.38, GREP 0.36, which is closer.
+8. **Equal amount of context.**
+   - SUM at 7800 characters answers at least 0.90: wrong. 0.74 on all questions, 0.71 on the questions of the harnesses with a store.
+     The summaries held 0.74 of the facts. The fitted model had said 0.64, which was closer than our own expectation.
+   - IDX is not better by more than 0.05: the difference was 0.17 (0.00 to 0.36). Without one run whose summary contained setup text of the client
+     it is 0.11 (-0.03 to 0.26). So the prediction was wrong on average, but the difference is not reliable.
+   - GREP at 7800 is better by less than 0.05: wrong. The difference was 0.24 (0.09 to 0.40).
+   - SUM1 differs from SUM by less than 0.05: not confirmed. -0.10 at 1500, -0.07 at 3000 and -0.01 at 7800 characters, no difference is reliable.
+   - Complete runs: the theory was wrong for SUMX (0.89 wrong steps in the last period predicted, 0.24 observed). Our own expectation was right:
+     SUMX made 0.14 fewer wrong steps than IDX (0.02 to 0.25).
+9. **A full summary without new facts.**
+   - Compaction alone causes forgetting: yes by the rule. After a start with 32 segments, 0.59 (0.32 to 0.85) of the facts were left.
+   - The capacity theory without carry loss (1.00) was wrong. The fitted model (0.38) lies inside the interval, but the losses are sudden
+     and not constant as the model assumes. Our own expectation (between the two, lower than after 4 segments) was right.
+   - New facts cause more forgetting than compaction alone: not shown from the same summaries after 16 segments (difference 0.06, -0.23 to 0.30).
+
+Costs of predictions 7 to 9: 14.83 USD at list price, estimated before the runs: about 10 USD.
 
 ## Errors found after the results were known
 
