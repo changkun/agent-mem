@@ -11,7 +11,7 @@ from predict import present_curve
 
 HERE = pathlib.Path(__file__).parent
 out = {}
-for model, arms in (("claude-haiku-5-5", ("SUM", "IDX", "GREP")), ("claude-sonnet-5-6", ("SUM", "GREP"))):
+for model, arms in (("claude-haiku-5-5", ("SUM", "IDX", "GREP")), ("claude-sonnet-5-6", ("SUM", "GREP")), ("claude-opus-5-6", ("SUM", "GREP"))):
     c = json.loads((HERE / "pred" / f"{model}.json").read_text())["components"]
     for arm in arms:
         rows = [r for r in F.load(f"e2e_{model}_{arm}.jsonl") if r.get("held")]

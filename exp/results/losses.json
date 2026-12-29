@@ -77,6 +77,19 @@
   "share_of_losses_in_worst_tenth": 0.9148936170212766,
   "share_lossless": 0.8651685393258427
  },
+ "claude-sonnet-5-6 a1500": {
+  "old_risk": 8577,
+  "new_risk": 744,
+  "cut": 0,
+  "dropped": 0,
+  "new_cut": 0,
+  "new_dropped": 0,
+  "compactions": 93,
+  "over": 42,
+  "returned": 56,
+  "share_of_losses_in_worst_tenth": 0.0,
+  "share_lossless": 1.0
+ },
  "claude-opus-5-6 c600": {
   "old_risk": 2297,
   "new_risk": 344,
@@ -91,6 +104,19 @@
   "share_lossless": 0.6976744186046512
  },
  "claude-opus-5-6 c1500": {
+  "old_risk": 6066,
+  "new_risk": 512,
+  "cut": 1,
+  "dropped": 0,
+  "new_cut": 0,
+  "new_dropped": 0,
+  "compactions": 64,
+  "over": 4,
+  "returned": 0,
+  "share_of_losses_in_worst_tenth": 1.0,
+  "share_lossless": 0.984375
+ },
+ "claude-opus-5-6 a1500": {
   "old_risk": 6066,
   "new_risk": 512,
   "cut": 1,

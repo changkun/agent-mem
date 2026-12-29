@@ -28,6 +28,64 @@
    "n_not_held": 112
   }
  },
+ "claude-haiku-5-5 IDX": {
+  "1-8": {
+   "held_obs": 0.91875,
+   "held_pred": 0.9295205514498077,
+   "both_obs": 0.9850746268656716,
+   "both_pred": 0.8950643983083426,
+   "n_both": 134,
+   "right_if_not_held": 0.7692307692307693,
+   "n_not_held": 26
+  },
+  "9-16": {
+   "held_obs": 0.80625,
+   "held_pred": 0.72790577644222,
+   "both_obs": 0.9807692307692307,
+   "both_pred": 0.8950643983083425,
+   "n_both": 104,
+   "right_if_not_held": 0.6290322580645161,
+   "n_not_held": 62
+  },
+  "17-24": {
+   "held_obs": 0.60625,
+   "held_pred": 0.6173416606464504,
+   "both_obs": 0.9464285714285714,
+   "both_pred": 0.8950643983083426,
+   "n_both": 56,
+   "right_if_not_held": 0.6031746031746031,
+   "n_not_held": 126
+  }
+ },
+ "claude-haiku-5-5 GREP": {
+  "1-8": {
+   "held_obs": 0.934375,
+   "held_pred": 0.9295205514498077,
+   "both_obs": 0.9424460431654677,
+   "both_pred": 0.8950643983083427,
+   "n_both": 139,
+   "right_if_not_held": 0.8571428571428571,
+   "n_not_held": 21
+  },
+  "9-16": {
+   "held_obs": 0.765625,
+   "held_pred": 0.72790577644222,
+   "both_obs": 0.8645833333333334,
+   "both_pred": 0.8950643983083425,
+   "n_both": 96,
+   "right_if_not_held": 0.7333333333333333,
+   "n_not_held": 75
+  },
+  "17-24": {
+   "held_obs": 0.571875,
+   "held_pred": 0.6173416606464504,
+   "both_obs": 0.7755102040816326,
+   "both_pred": 0.8950643983083427,
+   "n_both": 49,
+   "right_if_not_held": 0.6861313868613139,
+   "n_not_held": 137
+  }
+ },
  "claude-sonnet-5-6 SUM": {
   "1-8": {
    "held_obs": 1.0,
@@ -84,6 +142,35 @@
    "n_both": 29,
    "right_if_not_held": 1.0,
    "n_not_held": 5
+  }
+ },
+ "claude-opus-5-6 SUM": {
+  "1-8": {
+   "held_obs": 1.0,
+   "held_pred": 0.9985896957477715,
+   "both_obs": 1.0,
+   "both_pred": 0.9956759270701845,
+   "n_both": 32,
+   "right_if_not_held": null,
+   "n_not_held": 0
+  },
+  "9-16": {
+   "held_obs": 1.0,
+   "held_pred": 0.9985512086458076,
+   "both_obs": 1.0,
+   "both_pred": 0.9972647067832088,
+   "n_both": 32,
+   "right_if_not_held": null,
+   "n_not_held": 0
+  },
+  "17-24": {
+   "held_obs": 1.0,
+   "held_pred": 0.998523956593475,
+   "both_obs": 1.0,
+   "both_pred": 0.9977061862885421,
+   "n_both": 25,
+   "right_if_not_held": null,
+   "n_not_held": 0
   }
  }
 }

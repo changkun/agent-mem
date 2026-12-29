@@ -15,9 +15,9 @@ $S$ is nonincreasing in $k$ and tends to $\tilde q$.
 Induction gives $r^k$ for intact and $a(1-r^k)/(1-r)$ for dropped. Then $S(k)=r^k+q\,a(1-r^k)/(1-r)$, and $1-r=a+x$.
 \end{proof}
 
-Without a store $q=0$ and $S(k)=r^k\to0$ \Lid{R3}. With a store, forgetting is a transient: the distance to the floor is $(1-\tilde q)\,r^k$, so after $3/(1-r)$ compactions at most 5\% of the initial distance is left and more compactions change little.
+Without a store $q=0$ and $S(k)=r^k\to0$ \Lid{R3}. With a store, access success stops falling at the floor $\tilde q$. The distance to the floor is $(1-\tilde q)\,r^k$, so after $3/(1-r)$ compactions at most 5\% of the initial distance is left and further compactions change little.
 The floor depends on the lookup ($q$) and on the share of losses that leave a wrong value behind ($x/(a+x)$), not on how fast the summary forgets.
-If $q=1$ and $x=0$ then $S(k)=1$ for every $k$ and every $r$ \Lid{R4}. So a lossy summary does not by itself imply a worse agent.
+If $q=1$ and $x=0$ then $S(k)=1$ for every $k$ and every $r$ \Lid{R4}. A summary that loses facts therefore does not always make the agent worse.
 
 If $q$ falls with the store size, the floor falls with it, to $q_\infty\,a/(a+x)$.
 
@@ -39,8 +39,8 @@ Let the summary be full and let $Y$ new facts arrive in $c\ge1$ equal compaction
 This is nonincreasing in $c$, equals $1/(1+Y/c_\sigma)$ at $c=1$, and is at least $e^{-Y/c_\sigma}$ for every $c$.
 \end{theorem}
 
-So for a fixed amount of work, the number of compactions decides \emph{which} facts survive and not \emph{how many}.
-More frequent compaction moves recall from old facts to recent ones, and the shift is bounded.
+For a fixed amount of work, the number of compactions therefore changes \emph{which} facts survive but not \emph{how many}.
+With more frequent compaction, fewer old facts and more recent facts survive. The theorem bounds this effect.
 
 \begin{theorem}[Information bound; known, not in Lean]\label{thm:fano}
 Let $N$ independent facts be uniform on $U$ values and let the summary carry at most $b_\sigma$ bits. If $p$ is the mean recall from the summary alone, then
@@ -51,7 +51,7 @@ N\left[\log_2 U-h_2(p)-(1-p)\log_2(U-1)\right]\le b_\sigma .
 \begin{proof}
 Here $h_2$ is the binary entropy. Independence gives $\sum_i I(X_i;Z)\le I(X;Z)\le b_\sigma$ for the summary $Z$. Fano's inequality bounds each term from below by $\log_2U-h_2(p_i)-(1-p_i)\log_2(U-1)$, which is convex in $p_i$. Jensen's inequality gives the claim.
 \end{proof}
-This holds for any compactor. No prompt and no model can avoid it; only a larger $\sigma$, facts that can be derived from each other, more agents with separate summaries, or a store can.
+This holds for any compactor, so neither a better prompt nor a better model removes the bound. The bound can be relaxed by a larger $\sigma$, by facts that can be derived from each other, by several agents with separate summaries, or by a store.
 The bound is standard \citep{cover2005elements} and has been applied to agent memory by \citet{guo2026filtering} and \citet{colaco2026keep}.
 
 \subsection{Average forgetting slows down}
@@ -68,8 +68,8 @@ The test must use recall from the summary alone: $S(k)$ with a store decelerates
 (i) If the age of the needed fact is geometric, $w_k=(1-\omega)\omega^k$ with $0\le\omega<1$, the mean retention is $\frac{1-\omega}{1-\omega r}>0$. For $0<\omega<1$ and $0<r<1$ the failure rate in a finite run rises at every compaction and converges to a constant.
 (ii) If $r<1$ and the needed fact is uniform over the history, mean retention tends to $0$, and access success tends to $\tilde q$.
 \end{theorem}
-With constant $q$ the failure rate levels off in both cases.
-Growth that continues needs a lookup that gets worse with $n$.
+With constant $q$ the failure rate levels off in both cases, and it keeps growing only if the lookup gets worse with $n$.
+In case (ii) it approaches its limit slowly, so in a run of practical length it can still be rising.
 
 \subsection{Finding a file in a growing store}
 \begin{theorem}[Addressing \Lid{K2--K5}]\label{thm:address}
@@ -82,8 +82,8 @@ $\frac{B}{g}+\frac{(B'-e/2)^2}{2eg}$ steps.
 \item \emph{Search by content.} If every file has a distinct key and the agent knows the key, the search returns exactly the target for every $n$.
 \end{enumerate}
 \end{theorem}
-Case (d) shows that lookup decay is not a law. It is a property of the index. Case (d) needs keys of length $\Omega(\log n)$ and an agent that knows the exact key, which is where real text search fails.
-Case (a) is a hard limit but a distant one: with $B'=1.5\cdot10^5$, $e=40$ and $g=2000$ it is about $1.4\cdot10^5$ steps. The bound is for a harness that compacts before the budget is exceeded. If the trigger is checked after a step, each cycle can be one step longer.
+Case (d) shows that lookups do not always get worse as the store grows. This depends on the type of index. Case (d) requires keys of length $\Omega(\log n)$ and an agent that knows the exact key. Real text search often violates the second condition.
+The limit in case (a) is far away for typical values: with $B'=1.5\cdot10^5$, $e=40$ and $g=2000$ it is about $1.4\cdot10^5$ steps. The bound is for a harness that compacts before the budget is exceeded. If the trigger is checked after a step, each cycle can be one step longer.
 In case (c) the success of one lookup falls slowly. If $p_{\mathrm{hop}}<1$, every step needs a lookup and every step adds one file, the run succeeds with $(T!)^{-\gamma}$, which falls faster than any geometric rate. With one file per compaction the fall is slower.
 
 \subsection{From steps to runs}
@@ -96,7 +96,7 @@ If $h_t\ge h>0$ then the horizon is at most $\ln(1/\tau)/h$ \Lid{H3}. If $h_t\ge
 On the other side, $h_t=1/(t+2)^2$ is positive at every step and gives $P(T)=\frac{T+2}{2(T+1)}\ge\frac12$ for all $T$ \Lid{H5}.
 So ``every step can fail'' does not imply a finite horizon.
 
-A constant failure rate already gives a finite horizon, with or without memory loss. A finite horizon is therefore \emph{not evidence} of forgetting.
+A constant failure rate already gives a finite horizon, with or without memory loss. A finite horizon therefore does \emph{not} show that an agent forgets.
 Memory shortens the horizon from $\ln(1/\tau)/\varepsilon$ to about $\ln(1/\tau)/(\varepsilon+h_{\mathrm{mem}})$, and it matters only if $h_{\mathrm{mem}}$ is not small next to $\varepsilon$.
 
 \subsection{Retries and verification}
@@ -110,7 +110,7 @@ If every step needs one lookup and $s>0$, no retry schedule reaches a horizon be
 \begin{theorem}[Logarithmic retries \Lid{H7}]\label{thm:log}
 If failures of a step are always detected and each independent try fails with probability $f<1$, then $O(\log t)$ tries at step $t$ give $P(T)\ge\frac12$ for all $T$.
 \end{theorem}
-The limit is thus not fundamental, but the theorem needs detection of every error, independent tries, no cap on their number, and a success per try that does not fall during the run.
+The limit can thus be removed in principle. The theorem needs detection of every error, independent tries, no cap on their number, and a success per try that does not fall during the run.
 Each of the following restores a finite horizon (also proved): a silent error rate $s>0$, a cap on the number of tries, or a fault that is shared by all tries of a step and occurs with at least a fixed positive probability at every step. A lookup that is repeated with the same wrong query is such a fault.
 Detection is not the only way. If independent answers are right with probability above $\frac12$, a majority vote over $O(\log t)$ of them also gives a summable failure rate (Hoeffding's inequality; not in Lean).
 No form of retry helps if the needed fact is not reachable: a harness that hits a hard stop, or that has no store, keeps its limit.
@@ -126,7 +126,7 @@ For $\beta,\ell,L>0$ the mean hazard of cycle length $L$ satisfies
 \end{equation}
 with equality iff $L=L^*=\sqrt{2\ell/\beta}$. For $L_1<L_2$ the shorter cycle is better iff $L^{*2}<L_1L_2$.
 \end{theorem}
-So more compactions can make an agent better. The sign of the effect depends on where the current cycle length lies relative to $L^*$.
+More frequent compaction can therefore make an agent better or worse, depending on the current cycle length relative to $L^*$.
 The algebra is that of checkpoint intervals \citep{young1974checkpoint,daly2006checkpoint}.
 
 \subsection{Errors that are written back}
@@ -140,7 +140,7 @@ Above the threshold $\rho=1$ any positive initial share stays above a positive c
 \subsection{Lookups fill the context}
 A lookup costs tokens, tokens cause compactions, and compactions cause lookups. Assume that compactions arrive as a Poisson process and that the lag in steps is exponential with mean $1/\delta$. Let $M$ be the lookup tokens per step if no needed fact were in the summary, times $a/(a+x)$, because wrong facts are not looked up. With $\bar r=1-r$, the number $\kappa$ of compactions per step solves
 $\kappa=\bigl(g+M\frac{\kappa\bar r}{\delta+\kappa\bar r}\bigr)/B'$.
-There is exactly one positive solution and $\kappa\le(g+M)/B'$ \Lid{P5}. The feedback multiplies cost by at most $(g+M)/g$ and does not run away.
+There is exactly one positive solution and $\kappa\le(g+M)/B'$ \Lid{P5}. The feedback multiplies the cost by at most $(g+M)/g$, so it stays bounded.
 The agent stalls, with at most one step per cycle ($\kappa\ge1$), iff $g+M\frac{\bar r}{\delta+\bar r}\ge B'$.
 
 \subsection{Harness classes}

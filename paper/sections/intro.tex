@@ -17,18 +17,18 @@ The conjecture combines four claims:
 \item \emph{Finite limit.} For a given setup there is a horizon beyond which success is unlikely.
 \end{enumerate}
 
-We test them with four methods: proofs in Lean~4, a simulator that does not use the formulas, experiments on Claude models, and predictions that were committed before we read any of the results.
+We test them with four methods: proofs in Lean~4, a simulator that does not use the formulas, experiments on Claude models, and numerical predictions that were committed before the follow-up experiments.
 
-\paragraph{Main point.} None of the four claims is a statement about ``agents''. Each is true for some harnesses and false for others with the same model.
-The unit of analysis is the triple (model, harness, workload). The workload sets the number of live facts, the age of the facts that are needed, and how distinct their names are.
+\paragraph{Main result.} None of the four claims holds for agents in general. Each is true for some harnesses and false for others with the same model.
+The claims therefore have to be stated for a combination of model, harness and workload. The workload sets how many facts are needed, how old they are when they are needed, and how distinct their names are.
 
-\paragraph{Results.}
+\paragraph{Detailed results.}
 \begin{enumerate}
-\item \textbf{The number of compactions is not the main variable.} What matters most is the number $N$ of live facts against the number $c_\sigma$ that the summary can hold. Recall is close to $\min(1,c_\sigma/N)$. Rewriting alone also has a cost: 28 further compactions without new facts took \rIdleDrop{} points of recall from Haiku 5.5, about \rIdleRate{} per compaction, which adds up in long runs. With the same information, one large compaction gave the lowest recall, and between 2 and 32 compactions there was no clear trend (\cref{sec:theory,sec:claude}).
-\item \textbf{A store turns forgetting into a floor.} With a store, access success falls to a constant set by the lookup and by wrong values left in the summary, not by how fast the summary forgets. At 32 compactions Haiku 5.5 answers \rHaikuSUM{} of the questions from a summary alone, and \rHaikuIDX{} with an index over the stored transcripts.
-\item \textbf{Lookup decay belongs to the index and to the way it is used.} With the same index and model, asking for a quote before the choice changed success at 128 files from \rHaikuNameLast{} to \rHaikuQuoteLast{}.
-\item \textbf{A finite horizon is not evidence of forgetting.} Any constant failure rate gives one. It can be removed in principle by independent retries with full error detection, or by voting, at a cost of $O(\log t)$ tries per step, if the needed facts stay reachable.
-\item \textbf{The rule at the length limit matters, but it does not create capacity.} \rHaikuCutShare{} of the facts that Haiku 5.5 lost had been written by the model and were then cut off by our limit. Returning the text for shortening delayed the loss (\rAskTwelve{} against \rCutTwelve{} of the facts held after 12 compactions) and then made it larger (\rAskThirtytwo{} against \rCutThirtytwo{} after 32). We had predicted a clear gain after 32 compactions.
+\item \textbf{Forgetting depends more on the amount of information than on the number of compactions.} Let $N$ be the number of facts that are still valid and $c_\sigma$ the number of facts that the summary can hold. The share of facts that the summary holds is close to $\min(1,c_\sigma/N)$. When we compacted 28 more times without adding facts, Haiku 5.5 lost \rIdleDrop{} percentage points, about \rIdleRate{} per compaction, and Sonnet 5.6 and Opus 5.6 lost nothing. When we processed the same information in 1 to 32 compactions, a single large compaction gave the worst result, and there was no clear trend from 2 to 32 (\cref{sec:theory,sec:cadence}).
+\item \textbf{With an external store, access to old facts falls to a constant level and not to zero.} This level is set by the success rate of the lookups and by wrong values in the summary. It does not depend on how fast the summary loses facts. After 32 compactions, Haiku 5.5 answers \rHaikuSUM{} of the questions correctly from a summary alone and \rHaikuIDX{} if it also has an index of the stored transcripts.
+\item \textbf{Whether lookups get worse with a growing store depends on the index and on how the model uses it.} With the same index and the same model, asking for a copy of the matching index line before the choice raised the success with 128 files from \rHaikuNameLast{} to \rHaikuQuoteLast{}.
+\item \textbf{A finite horizon does not show that an agent forgets.} Any constant failure rate per step gives a finite horizon. In principle, independent retries with full error detection, or majority votes, remove the limit with $O(\log t)$ tries at step $t$, if the needed facts stay reachable.
+\item \textbf{The best treatment of over-long summaries depends on whether the facts fit.} When a summary is longer than the limit, the harness can delete its end or ask the model to shorten it. Sonnet 5.6 lost no facts when it shortened the summary itself. Haiku 5.5, for which the facts do not fit, held more facts after 12 compactions with this rule (\rAskTwelve{} against \rCutTwelve{}) but fewer after 32 (\rAskThirtytwo{} against \rCutThirtytwo{}) (\cref{sec:loss}).
 \end{enumerate}
 
 \Cref{sec:verdict} gives the verdict on each claim, and \cref{sec:design} turns the theory into a procedure for harness design.

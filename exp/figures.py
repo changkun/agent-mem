@@ -55,11 +55,14 @@ def isolation_fig():
     fig, axs = plt.subplots(1, 3, figsize=(6.5, 2.35))
     H = "claude-haiku-5-5"
     ax = axs[0]
-    idle = load(f"idle_{H}.jsonl"); ks = sorted({r["K"] for r in idle})
-    line(ax, ks, [[r for r in idle if r["K"] == k] for k in ks], S.AQUA, "o", "no new facts", f=lambda r: r["in_state"])
+    for i, m in enumerate(MODELS):
+        idle = load(f"idle_{m}.jsonl")
+        if idle:
+            ks = sorted({r["K"] for r in idle})
+            line(ax, ks, [[r for r in idle if r["K"] == k] for k in ks], S.MODEL_COLOR[m], "osD"[i], S.MODEL_LABEL[m], f=lambda r: r["in_state"])
     s = [r for r in load(f"probe_{H}_c1500*.jsonl") if r["arm"] == "SUM" and r["K"] >= 4]; ks = sorted({r["K"] for r in s})
-    line(ax, ks, [[r for r in s if r["K"] == k] for k in ks], S.BLUE, "s", "8 new facts each", f=lambda r: r["in_state"])
-    ax.set_title("(a) more compactions"); ax.set_xlabel("compactions, K"); ax.set_ylabel("share of facts in summary"); ax.legend(loc="lower left")
+    line(ax, ks, [[r for r in s if r["K"] == k] for k in ks], S.INK2, "x", "Haiku, 8 new facts each", f=lambda r: r["in_state"])
+    ax.set_title("(a) no new facts"); ax.set_xlabel("compactions, K"); ax.set_ylabel("share of facts in summary"); ax.legend(loc="lower left")
     ax = axs[1]
     for i, m in enumerate(MODELS):
         c = load(f"cadence_{m}*.jsonl")
@@ -156,7 +159,7 @@ def scaling_fig():
 def mechanism_fig():
     import fit as F
     H = "claude-haiku-5-5"
-    fig, axs = plt.subplots(1, 3, figsize=(6.5, 2.4), gridspec_kw=dict(width_ratios=[1, 1, 1]))
+    fig, axs = plt.subplots(2, 2, figsize=(6.5, 4.6)); axs = axs.flat
     ax = axs[0]
     L = json.loads((HERE / "results" / "losses.json").read_text())
     names = [(m, f"{m} c1500") for m in MODELS if f"{m} c1500" in L]
@@ -164,22 +167,43 @@ def mechanism_fig():
         t = L[k]; n = t["compactions"]
         a, b = (t["dropped"] + t["new_dropped"]) / n, (t["cut"] + t["new_cut"]) / n
         ax.bar(i, a, width=0.55, color=S.BLUE, label="left out by the model" if i == 0 else None)
-        ax.bar(i, b, width=0.55, bottom=a + (0.03 if a and b else 0), color=S.ORANGE, label="cut off by the harness" if i == 0 else None)
-    ax.set_xticks(range(len(names)), [S.MODEL_LABEL[m].replace(" ", "\n") for m, _ in names]); ax.set_ylabel("facts lost per compaction"); ax.set_title("(a) how facts leave"); ax.set_ylim(0, 5); ax.legend(loc="upper right"); ax.grid(axis="x", visible=False)
-    ax = axs[1]
-    for tag, lab, c, mk in (("c1500", "too long: cut", S.ORANGE, "^"), ("a1500", "too long: sent back", S.AQUA, "D")):
-        r = F.summary_rows(H, tag)
-        if r:
-            ks = [1, 2, 4, 8, 16, 24, 32]
-            line(ax, ks, [[x for x in r if x["K"] == K] for K in ks], c, mk, lab, f=lambda x: x["in_state"])
-    ax.set_xscale("log", base=2); ax.set_xticks([1, 2, 4, 8, 16, 32], ["1", "2", "4", "8", "16", "32"]); ax.set_title("(b) Haiku 5.5, limit rule"); ax.set_xlabel("compactions, K"); ax.set_ylabel("share of facts in summary"); ax.set_ylim(0, 1.03); ax.legend(loc="lower left")
-    ax = axs[2]
+        ax.bar(i, b, width=0.55, bottom=a + (0.03 if a and b else 0), color=S.ORANGE, label="deleted by the harness" if i == 0 else None)
+    ax.set_xticks(range(len(names)), [S.MODEL_LABEL[m].replace(" ", "\n") for m, _ in names]); ax.set_ylabel("facts lost per compaction"); ax.set_title("(a) facts lost per compaction"); ax.set_ylim(0, 5); ax.legend(loc="upper right"); ax.grid(axis="x", visible=False)
+    for ax, mm, let in ((axs[1], H, "b"), (axs[2], "claude-sonnet-5-6", "c")):
+        for tag, lab, c, mk in (("c1500", "harness deletes the end", S.ORANGE, "^"), ("a1500", "model shortens the text", S.AQUA, "D")):
+            r = F.summary_rows(mm, tag)
+            if r:
+                ks = [K for K in (1, 2, 4, 8, 12, 16, 24, 32) if any(x["K"] == K for x in r)]
+                line(ax, ks, [[x for x in r if x["K"] == K] for K in ks], c, mk, lab, f=lambda x: x["in_state"])
+        ax.set_xscale("log", base=2); ax.set_xticks([1, 2, 4, 8, 16, 32], ["1", "2", "4", "8", "16", "32"]); ax.set_title(f"({let}) {S.MODEL_LABEL[mm]}, over-long summaries"); ax.set_xlabel("compactions, K"); ax.set_ylabel("share of facts in summary"); ax.set_ylim(0, 1.03); ax.legend(loc="lower left")
+    ax = axs[3]
     for i, m in enumerate(MODELS):
         r = [x for x in load(f"probe_{m}_c1500*.jsonl") if x["arm"] == "SUM" and x["in_state"]]
         ks = sorted({x["K"] for x in r})
         line(ax, ks, [[x for x in r if x["K"] == K] for K in ks], S.MODEL_COLOR[m], "osD"[i], S.MODEL_LABEL[m])
-    ax.set_xscale("log", base=2); ax.set_xticks([1, 2, 4, 8, 16, 32], ["1", "2", "4", "8", "16", "32"]); ax.set_title("(c) reading a held value"); ax.set_xlabel("compactions, K"); ax.set_ylabel("share correct if in summary"); ax.set_ylim(0, 1.03); ax.legend(loc="lower left")
+    ax.set_xscale("log", base=2); ax.set_xticks([1, 2, 4, 8, 16, 32], ["1", "2", "4", "8", "16", "32"]); ax.set_title("(d) reading a value in the summary"); ax.set_xlabel("compactions, K"); ax.set_ylabel("share correct if in summary"); ax.set_ylim(0, 1.03); ax.legend(loc="lower left")
     fig.tight_layout(); fig.savefig(FIG / "claude_mechanism.pdf"); plt.close(fig)
+
+
+EFFORT = {"low": "#9ec5f4", "medium": "#5b9fec", "high": "#2a78d6", "xhigh": "#0d366b"}      # ordered levels: one hue, light to dark
+
+
+def effort_rows(m, e, seeds):
+    return [r for r in __import__("fit").summary_rows(m if e == "low" else f"{m}_{e}", "c1500") if r["seed"] in seeds]
+
+
+def effort_fig():
+    fig, axs = plt.subplots(1, 2, figsize=(6.5, 2.4), sharey=True)
+    for ax, (m, seeds) in zip(axs, (("claude-haiku-5-5", range(5)), ("claude-sonnet-5-6", range(3)))):
+        for (e, c), mk in zip(EFFORT.items(), "osD^"):
+            r = effort_rows(m, e, seeds)
+            if r:
+                ks = [K for K in (1, 2, 4, 8, 12, 16, 24, 32) if any(x["K"] == K for x in r)]
+                line(ax, ks, [[x for x in r if x["K"] == K] for K in ks], c, mk, e, f=lambda x: x["in_state"])
+        ax.set_xscale("log", base=2); ax.set_xticks([1, 2, 4, 8, 16, 32], ["1", "2", "4", "8", "16", "32"]); ax.set_ylim(0, 1.03)
+        ax.set_title(S.MODEL_LABEL[m]); ax.set_xlabel("compactions, K"); ax.legend(title="effort", loc="lower left")
+    axs[0].set_ylabel("share of facts in summary")
+    fig.tight_layout(); fig.savefig(FIG / "claude_effort.pdf"); plt.close(fig)
 
 
 def e2e_fig():
@@ -211,6 +235,6 @@ def e2e_fig():
 
 
 if __name__ == "__main__":
-    for f in (probe_fig, isolation_fig, routing_fig, ladder_fig, scaling_fig, mechanism_fig, e2e_fig):
+    for f in (probe_fig, isolation_fig, routing_fig, ladder_fig, scaling_fig, mechanism_fig, effort_fig, e2e_fig):
         if len(sys.argv) < 2 or f.__name__[:-4] in sys.argv[1:]:
             f(); print("wrote", f.__name__)

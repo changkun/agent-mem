@@ -24,7 +24,7 @@ def cached(model, prompt, tag):
 def main():
     out = {}
     for model, seeds in (("claude-haiku-5-5", 30), ("claude-sonnet-5-6", 6), ("claude-opus-5-6", 4)):
-        for rule, size in SETTINGS[:4 if "haiku" in model else 3]:
+        for rule, size in SETTINGS:
             b, t = H.Budget(size, over="ask" if rule == "a" else "cut"), dict(old_risk=0, new_risk=0, cut=0, dropped=0, new_cut=0, new_dropped=0, compactions=0, over=0, returned=0, bursts=[])
             for s in range(seeds):
                 w, st = World(s, 32), ""

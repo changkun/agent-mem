@@ -1,0 +1,170 @@
+{
+ "SUM": {
+  "n_runs": 4,
+  "steps_ok": 0.9270833333333334,
+  "first_failure": [
+   20,
+   23,
+   25,
+   25
+  ],
+  "survival": [
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   0.75,
+   0.75,
+   0.75,
+   0.5,
+   0.5
+  ],
+  "models": {
+   "theory": {
+    "logloss": 0.3410159167610112,
+    "mean_pred": 0.99034375,
+    "max_gap": 0.36750000000000005,
+    "inside_band": true,
+    "median_first": 25,
+    "ok_by_third": [
+     0.9904531249999999,
+     0.9916250000000001,
+     0.988953125
+    ]
+   },
+   "geom": {
+    "logloss": 0.3434737019520522,
+    "mean_pred": 0.9917395833333332,
+    "max_gap": 0.38712499999999994,
+    "inside_band": true,
+    "median_first": 25,
+    "ok_by_third": [
+     0.99246875,
+     0.9927656250000001,
+     0.989984375
+    ]
+   },
+   "const": {
+    "logloss": 0.3384718947523933,
+    "mean_pred": 0.9913645833333332,
+    "max_gap": 0.37075,
+    "inside_band": true,
+    "median_first": 25,
+    "ok_by_third": [
+     0.9927187500000001,
+     0.9919218750000001,
+     0.989453125
+    ]
+   }
+  },
+  "ok_by_third": [
+   1.0,
+   1.0,
+   0.78125
+  ],
+  "entropy_floor_constant_fit": 0.2611189419933816,
+  "band": 0.68,
+  "median_first": 24.0,
+  "share_failed_steps_inherited": 0.0,
+  "share_failed_steps_detected": 1.0
+ },
+ "GREP": {
+  "n_runs": 4,
+  "steps_ok": 0.9895833333333334,
+  "first_failure": [
+   18,
+   25,
+   25,
+   25
+  ],
+  "survival": [
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   0.75,
+   0.75,
+   0.75,
+   0.75,
+   0.75,
+   0.75,
+   0.75
+  ],
+  "models": {
+   "theory": {
+    "logloss": 0.06024517589411708,
+    "mean_pred": 0.9800260416666666,
+    "max_gap": 0.21562499999999996,
+    "inside_band": true,
+    "median_first": 25,
+    "ok_by_third": [
+     0.9831406250000001,
+     0.9812500000000001,
+     0.9756875
+    ]
+   },
+   "geom": {
+    "logloss": 0.06016515540034331,
+    "mean_pred": 0.9801041666666667,
+    "max_gap": 0.21462499999999984,
+    "inside_band": true,
+    "median_first": 25,
+    "ok_by_third": [
+     0.98328125,
+     0.981296875,
+     0.975734375
+    ]
+   },
+   "const": {
+    "logloss": 0.06015113374775771,
+    "mean_pred": 0.9949999999999998,
+    "max_gap": 0.25,
+    "inside_band": true,
+    "median_first": 25,
+    "ok_by_third": [
+     0.995,
+     0.995,
+     0.995
+    ]
+   }
+  },
+  "ok_by_third": [
+   1.0,
+   1.0,
+   0.96875
+  ],
+  "entropy_floor_constant_fit": 0.0579075174881342,
+  "band": 0.68,
+  "median_first": 25.0,
+  "share_failed_steps_inherited": 0.0,
+  "share_failed_steps_detected": 0.0
+ }
+}

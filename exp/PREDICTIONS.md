@@ -53,3 +53,10 @@ Outcomes are in `exp/results/` and in the paper, misses included.
    The prediction was wrong. Haiku lost 5.9% of its older facts per compaction when it shortened the text, and 3.9% when the harness deleted the end.
    After 12 compactions the summary held 0.98 (shortened) and 0.77 (deleted) of the facts, after 32 compactions 0.35 and 0.53.
 3. **Complete runs.** See `results/e2e_*.json` and the section "Predicting complete runs" of the paper.
+4. **Follow-up on Sonnet and Opus.**
+   - The model shortens over-long summaries itself (Sonnet): the prediction was wrong. Sonnet lost no fact in 93 compactions,
+     compared with 0.8% of the older facts per compaction when the harness deleted the end of the text.
+   - Compactions without new facts: right. Sonnet and Opus lost nothing.
+   - Full log in the context: right. Both answered all questions correctly at 144 thousand tokens.
+   - Choice from an index of 128 files (Opus): right. 1.00 with and without copying the index line.
+   - Complete runs (Opus): SUM 0.93 of the steps correct (predicted 0.99), all failures were refusals. GREP 0.99 (predicted 0.98).

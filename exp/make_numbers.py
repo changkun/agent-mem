@@ -32,9 +32,12 @@ for m in (H, SO, OP):
         x = [r for r in s if r["K"] == K]
         out[f"hold{SHORT[m]}{dict([(8, 'Eight'), (16, 'Sixteen'), (24, 'Twentyfour')])[K]}"] = ci(x, lambda r: r["in_state"])[1]
 
-idle = F.load(f"idle_{H}.jsonl")
-a, b = (np.mean([r["in_state"] for r in idle if r["K"] == K]) for K in (4, 32))
-out.update(rIdleStart=f2(a), rIdleEnd=f2(b), rIdleDrop=f"{100 * (a - b):.0f}", rIdleRate=f"{100 * (1 - (b / a) ** (1 / 28)):.1f}\\%")
+for m in (H, SO, OP):
+    idle = F.load(f"idle_{m}.jsonl")
+    if idle:
+        a, b = (np.mean([r["in_state"] for r in idle if r["K"] == K]) for K in (4, 32))
+        x = dict(rIdleStart=f2(a), rIdleEnd=f2(b), rIdleDrop=f"{100 * (a - b):.0f}", rIdleRate=f"{100 * (1 - (b / a) ** (1 / 28)):.1f}\\%", nIdle=str(len({r["seed"] for r in idle})))
+        out.update({k + ("" if m == H else SHORT[m]): v for k, v in x.items()})
 
 for m in (H, SO):
     c = F.load(f"cadence_{m}*.jsonl")
@@ -43,23 +46,25 @@ for m in (H, SO):
         out[f"cad{SHORT[m]}{w}"] = ci(x, lambda r: r["in_state"])[1] if x else "--"
         out[f"cad{SHORT[m]}{w}n"] = str(len({r["seed"] for r in x}))
 
-rot = F.load(f"rot_{H}.jsonl")
-g = collections.defaultdict(list)
-for r in rot:
-    g[r["filler"]].append(r)
-k = sorted(g)
-tok = lambda rows: f"{np.mean([r['tokens_in'] for r in rows]) / 1000:.0f}"
-out.update(rRotLow=pct(np.mean([ok(r) for r in g[k[0]]])), rRotLowTok=tok(g[k[0]]), rRotMid=pct(np.mean([ok(r) for r in g[k[1]]])), rRotMidTok=tok(g[k[1]]),
-           rRotHigh=pct(np.mean([ok(r) for r in g[k[2]]])), rRotHighTok=tok(g[k[2]]))
+for m in (H, SO, OP):
+    g = collections.defaultdict(list)
+    for r in F.load(f"rot_{m}.jsonl"):
+        g[r["filler"]].append(r)
+    for w, k in zip(("Low", "Mid", "High"), sorted(g)):
+        z = "" if m == H else SHORT[m]
+        out[f"rRot{z}{w}"], out[f"rRot{z}{w}Tok"] = pct(np.mean([ok(r) for r in g[k]])), f"{np.mean([r['tokens_in'] for r in g[k]]) / 1000:.0f}"
 
-for m in (H, SO):
+for m in (H, SO, OP):
     for s, w in (("name", "Name"), ("quote", "Quote")):
         r = F.load(f"routing_{m}_{s}.jsonl")
+        if not r:
+            continue
         for n, z in ((4, "First"), (16, "Mid"), (128, "Last")):
             out[f"r{SHORT[m]}{w}{z}"] = f2(np.mean([x["idx_ok"] for x in r if x["n"] == n]))
             out[f"r{SHORT[m]}Grep{z}"] = f2(np.mean([x["grep_ok"] for x in r if x["n"] == n]))
         out[f"n{SHORT[m]}Route"] = str(len([x for x in r if x["n"] == 4]))
-    out[f"r{SHORT[m]}StaleLast"] = f2(np.mean([x["grep_stale"] for x in r if x["n"] == 128]))
+    if r:
+        out[f"r{SHORT[m]}StaleLast"] = f2(np.mean([x["grep_stale"] for x in r if x["n"] == 128]))
 
 L = R("losses.json")
 t = L[f"{H} c1500"]
@@ -79,6 +84,16 @@ if f"{H} a1500" in L:
     t = L[f"{H} a1500"]
     out["rAskBurst"] = pct(t["share_of_losses_in_worst_tenth"])
     out["rAskLossRate"] = f"{100 * (t['cut'] + t['dropped']) / t['old_risk']:.1f}\\%"
+if f"{SO} a1500" in L:
+    t, c = L[f"{SO} a1500"], L[f"{SO} c1500"]
+    lr = lambda t: f"{100 * (t['cut'] + t['dropped']) / t['old_risk']:.1f}\\%"
+    out.update(sAskLossRate=lr(t), sCutLossRate=lr(c), sAskBurst=pct(t["share_of_losses_in_worst_tenth"]))
+    a, c = F.summary_rows(SO, "a1500"), F.summary_rows(SO, "c1500")
+    for K, w in ((12, "Twelve"), (16, "Sixteen"), (24, "Twentyfour"), (32, "Thirtytwo")):
+        for z, rows in (("Ask", a), ("Cut", c)):
+            x = [r for r in rows if r["K"] == K]
+            if x:
+                out[f"s{z}{w}"], out[f"s{z}{w}n"] = f2(np.mean([r["in_state"] for r in x])), str(len({r["seed"] for r in x}))
 a, c = F.summary_rows(H, "a1500"), F.summary_rows(H, "c1500")
 for w, K in (("Twelve", 12), ("Sixteen", 16), ("Thirtytwo", 32)):
     for z, rows in (("Ask", a), ("Cut", c)):
@@ -150,7 +165,7 @@ out["ladderHaikuGeom"], out["ladderHaikuBest"] = f"{v['M0']:.3f}", f"{v['M8']:.3
 out["ladderShare"] = pct((D[H]["null"] - v["M8"]) / (D[H]["null"] - D[H]["oracle"]))
 out["ladderRows"] = "\n".join(rows)
 
-for m in (H, SO):
+for m in (H, SO, OP):
     f = HERE / "results" / f"e2e_{m}.json"
     if f.exists():
         for a, x in json.loads(f.read_text()).items():
@@ -166,7 +181,7 @@ if (HERE / "results" / "diagnose.json").exists():
             for a in ("held_obs", "held_pred", "both_obs", "both_pred", "right_if_not_held"):
                 if v[a] is not None:
                     out[f"dg{SHORT[m]}{arm}{a.title().replace('_', '')}{w}"] = f2(v[a])
-for m, arm in ((H, "SUM"), (H, "IDX"), (H, "GREP"), (H, "FULL"), (SO, "SUM"), (SO, "GREP")):
+for m, arm in ((H, "SUM"), (H, "IDX"), (H, "GREP"), (H, "FULL"), (SO, "SUM"), (SO, "GREP"), (OP, "SUM"), (OP, "GREP")):
     r = F.load(f"e2e_{m}_{arm}.jsonl")
     if r:
         seeds = sorted({x["seed"] for x in r})
@@ -186,7 +201,7 @@ kn = list(csv.DictReader(open(SIM / "e9_knobs.csv")))
 for w, c in (("Free", "harness: 3 attempts, 90% checks"), ("One", "same, a check costs 1 step of tokens"), ("Four", "same, a check costs 4 steps of tokens")):
     x = sorted(float(r["factor"]) for r in kn if r["change"] == c)
     out[f"simGain{w}"] = f"{x[0]:.1f} to {x[-1]:.1f}"
-for m in (H, SO):
+for m in (H, SO, OP):
     P3 = json.loads((HERE / "pred" / f"{m}.json").read_text())["arms"]
     for a, x in P3.items():
         out[f"palive{SHORT[m]}{a}"] = pct(x["theory"]["survival"][-1])
@@ -195,14 +210,45 @@ if f.exists():
     x = json.loads(f.read_text())["FULL"]
     for w, i in (("A", 0), ("B", 1), ("C", 2)):
         out[f"fullObs{w}"], out[f"fullPred{w}"] = f2(x["ok_by_third"][i]), f2(x["models"]["theory"]["ok_by_third"][i])
+r = [x for x in F.load(f"routing_{H}_quote.jsonl") if x["style"] in ("plain", "salient")]
+out["grepNamedFirst"], out["grepNamedLast"] = (pct(np.mean([x["grep_ok"] for x in r if x["n"] == n])) for n in (4, 128))
+r = F.load(f"e2e_{H}_GREP.jsonl")
+v = [(g == t, x["n_lookups"] > 0) for x in r for g, t, h in zip(x["got"], x["truth"], x["held"]) if not h]
+out["grepMissing"], out["grepRecovered"] = str(len(v)), pct(np.mean([a for a, _ in v]))
+v = [g == t for x in F.load(f"e2e_{H}_IDX.jsonl") for g, t, h in zip(x["got"], x["truth"], x["held"]) if not h]
+out["idxMissing"], out["idxRecovered"] = str(len(v)), pct(np.mean(v))
+from figures import effort_rows
+rows = []
+for m, seeds in ((H, range(5)), (SO, range(3))):
+    for e in ("low", "medium", "high", "xhigh"):
+        s = effort_rows(m, e, seeds)
+        if not s:
+            continue
+        mm = m if e == "low" else f"{m}_{e}"
+        p = [r for r in F.load(f"probe_{mm}_c1500*.jsonl") if r["seed"] in seeds]
+        held = lambda K: [r["in_state"] for r in s if r["K"] == K]
+        ans = lambda a, f=lambda r: True: [ok(r) for r in p if r["arm"] == a and r["K"] == 32 and f(r)]
+        rt = F.load(f"routing_{m}_name.jsonl" if e == "low" else f"routing_{m}_{e}_name.jsonl")
+        cell = lambda v, n=3: f2(np.mean(v)) if len(v) >= n else "--"
+        k32 = len({r["seed"] for r in s if r["K"] == 32})
+        rows.append(" & ".join(["Haiku 5.5" if m == H else "Sonnet 5.6", e, cell(held(16)), cell(held(32)), cell(ans("SUM", lambda r: r["in_state"])), cell(ans("SUM")), cell(ans("IDX")), cell(ans("GREP")),
+                                cell([r["idx_ok"] for r in rt if r["n"] == 128]), f"{k32} of {len(seeds)}"]) + r" \\")
+        z = SHORT[m] + e.title()
+        out[f"ef{z}Held"], out[f"ef{z}HeldMid"] = cell(held(32)), cell(held(16))
+        out[f"ef{z}Sum"], out[f"ef{z}Idx"], out[f"ef{z}Grep"], out[f"ef{z}Read"] = cell(ans("SUM")), cell(ans("IDX")), cell(ans("GREP")), cell(ans("SUM", lambda r: r["in_state"]))
+        out[f"ef{z}Route"] = cell([r["idx_ok"] for r in rt if r["n"] == 128])
+out["effortRows"] = "\n".join(rows)
 ee = []
-for m in (H, SO):
+for m in (H, SO, OP):
     f = HERE / "results" / f"e2e_{m}.json"
     for a, x in (json.loads(f.read_text()).items() if f.exists() else ()):
         t = x["models"]["theory"]
         simple = min(x["models"][n]["logloss"] for n in (("const",) if a == "FULL" else ("geom", "const")))
+        tag = SHORT[m] + a
+        out["ok" + tag], out["pok" + tag] = pct(x["steps_ok"]), pct(t["mean_pred"])
+        out["first" + tag], out["pfirst" + tag] = f"{x['median_first']:.0f}", str(t["median_first"])
         name = {"SUM": "Sum", "IDX": "Idx", "GREP": "Grep", "FULL": "Full"}[a]
-        ee.append(f"{'Haiku 5.5' if m == H else 'Sonnet 5.6'} & \\harness{{{name}}} ({x['n_runs']}) & {pct(x['steps_ok'])} & {pct(t['mean_pred'])} & {x['median_first']:.0f} & {t['median_first']} & {f2(t['logloss'])} & {f2(simple)} \\\\")
+        ee.append(f"{ {H: 'Haiku 5.5', SO: 'Sonnet 5.6', OP: 'Opus 5.6'}[m] } & \\harness{{{name}}} ({x['n_runs']}) & {pct(x['steps_ok'])} & {pct(t['mean_pred'])} & {x['median_first']:.0f} & {t['median_first']} & {f2(t['logloss'])} & {f2(simple)} \\\\")
 out["eeRows"] = "\n".join(ee)
 if (HERE / "results" / "spend.json").exists():
     s = R("spend.json"); out["usd"] = f"{s['usd']:.0f}"; out["calls"] = f"{s['calls']:,}".replace(",", "\\,")
