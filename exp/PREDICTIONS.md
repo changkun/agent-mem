@@ -64,6 +64,22 @@ Outcomes are in `exp/results/` and in the paper, misses included.
    - Rule: compaction alone causes forgetting in a full summary if the upper end of the 95% interval for the start after 32 segments is below 0.95.
      New facts cause more forgetting than compaction alone if, from the same summaries after 16 segments, more facts survive 16 compactions without new facts
      than 16 compactions with new facts (95% interval of the paired difference above 0; facts that were changed later are left out).
+10. **Does the failure rate with a store level off? A repetition of prediction 7 with new runs** (Haiku 5.5, `low`, files `e2e_*_repeat.jsonl`, analysis `repeat.py`).
+   Prediction 7 ended undecided: the change was +0.035 (-0.029 to 0.105) with 16 runs. This item, the theory's prediction and the analysis script
+   were committed before the first call of the new runs.
+   - Runs: 37 for IDX and 37 for GREP, seeds 520 to 556, 68 steps. No earlier run used these seeds. Prompts, limits and tools are unchanged.
+     37 runs give a power of about 80% for *levels off* if the true change is the +0.035 of the first test. If the true change is larger, the test can end undecided again.
+   - Rule, as before: the change from steps 25-48 to steps 49-68, mean of IDX and GREP per seed. The rate *levels off* if the upper end of the 95% interval
+     is below +0.10. It *keeps rising* if the lower end is above 0. Both can hold (a slow rise). Otherwise the runs do not decide the question.
+     New condition: the result has to hold with the bootstrap interval of prediction 7 and with a t interval.
+   - The rule uses the new runs only. The combination with the 16 earlier runs is reported, but it does not decide, because we planned this test after we had seen them.
+   - *Levels off* means here that any remaining rise is smaller than 0.10 over about 22 steps. It does not prove that the rate is constant.
+     We therefore also report the upper end of the interval as the largest rise that the data allow.
+   - Theory (`pred/long_claude-haiku-5-5_520-556.json`, nothing refitted), wrong steps in steps 1-24, 25-48 and 49-68: IDX 0.27, 0.34, 0.34. GREP 0.28, 0.30, 0.27.
+     With constant lookup success: IDX 0.27, 0.36, 0.37 and GREP 0.28, 0.34, 0.35. The change is -0.02, or +0.01 with constant lookup success.
+   - Our own expectation: a change between 0 and +0.07, and *levels off* by the rule. We expect about 0.17, 0.35 and 0.38 wrong steps, as in the first test.
+   - Further results that we will report: each harness alone, the share of needed facts in the summary, the success if the fact is in the summary and if it is not.
+   - Spending limit 25 USD, expected 22.3 USD. The runs start in the order of the seeds. If the limit stops runs, we use the seeds that both harnesses completed.
 
 ## Change log
 

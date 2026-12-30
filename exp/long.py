@@ -29,9 +29,9 @@ def verdict(d):
 
 
 # ---- 7: longer runs -------------------------------------------------------------------------------------------------
-def runs(arm):
+def runs(arm, files="_long*"):
     d = defaultdict(dict)
-    for r in F.load(f"e2e_{M}_{arm}_long*.jsonl"):
+    for r in F.load(f"e2e_{M}_{arm}{files}.jsonl"):
         if r["t"] <= LAST:
             d[r["seed"]][r["t"]] = r
     return d
