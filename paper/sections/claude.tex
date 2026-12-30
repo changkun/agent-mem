@@ -353,7 +353,7 @@ For Sonnet with \harness{Sum}, the summary held almost every value that was need
 \subsection{Longer runs, equal context size, and full summaries}\label{sec:long}
 \begin{figure}[tbp]\centering
 \includegraphics[width=\textwidth]{figures/claude_long}
-\caption{Three further experiments with Haiku 5.5. (a) Share of wrong steps in complete runs, in blocks of 12 steps (the last block has 8). Solid: observed. Dotted: prediction of the theory. The vertical line marks the end of the earlier runs. (b) Single questions after 32 compactions. All harnesses answer the same 8 questions per run, one question per call. For \harness{Idx} the index is counted as memory. (c) Share of the facts in a summary that remain when 28 segments without facts follow. The label gives the number of segments with facts before them. Bands and bars are 95\% bootstrap intervals over runs; in (c) only for the start after 32 segments.}\label{fig:long}
+\caption{Three further experiments with Haiku 5.5. (a) Share of wrong steps in complete runs, in blocks of 12 steps (the last block has 8). \harness{Idx} and \harness{Grep} show the first runs and the repetition together (\rqRuns{} runs each). Solid: observed. Dotted: prediction of the theory. The vertical line marks the end of the earlier runs. (b) Single questions after 32 compactions. All harnesses answer the same 8 questions per run, one question per call. For \harness{Idx} the index is counted as memory. (c) Share of the facts in a summary that remain when 28 segments without facts follow. The label gives the number of segments with facts before them. Bands and bars are 95\% bootstrap intervals over runs; in (c) only for the start after 32 segments.}\label{fig:long}
 \end{figure}
 The experiments so far left three questions open:
 \begin{itemize}
@@ -365,6 +365,8 @@ We tested them with Haiku 5.5 at low effort. We committed the predictions and th
 
 We had planned runs of 72 steps. The spending limit stopped the runs with \harness{Idx} and \harness{Grep} between steps 61 and 72. We therefore compare all harnesses up to step 68, the last step that all these runs could reach within the limit. We chose this step before we read any result of \harness{Idx} or \harness{Grep}.
 
+The first runs did not decide the first question. We therefore repeated the test with \rpRuns{} new runs for each of \harness{Idx} and \harness{Grep}, with other logs and the same prompts, limits and tools. This number gives a power of about 80\% if the true change is the one that the first runs showed. We again committed the predictions, the decision rule and the analysis before the runs started.
+
 \begin{table}[tbp]\centering\small
 \setlength{\tabcolsep}{3pt}
 \begin{tabular}{@{}lccccccr@{}}
@@ -374,20 +376,35 @@ We had planned runs of 72 steps. The spending limit stopped the runs with \harne
 harness (runs) & observed & theory & observed & theory & observed & theory & step 68 \\
 \midrule
 \lgRows
+\midrule
+\rpRows
 \bottomrule
 \end{tabular}
-\caption{Share of wrong steps in longer runs of Haiku 5.5, with 95\% intervals over runs. \harness{Sumx} is \harness{Sum} with a length limit that grows by 200 characters per step. The last column gives the characters of the summary plus index.}\label{tab:long}
+\caption{Share of wrong steps in longer runs of Haiku 5.5, with 95\% intervals over runs. \harness{Sumx} is \harness{Sum} with a length limit that grows by 200 characters per step. The last column gives the characters of the summary plus index. The rows marked ``new'' are the repetition.}\label{tab:long}
 \end{table}
 
-\paragraph{With a store, the failure rate rises much more slowly after step 24, but the test does not show that it stops.} \Cref{tab:long} shows the share of wrong steps in three periods.
-For the mean of \harness{Idx} and \harness{Grep} it rose by \lgFirst{} from the first period to the second (interval \lgFirstCi{}) and by \lgChange{} from the second to the third (\lgChangeCi{}).
-A rise as fast as the first one is therefore excluded.
-Our rule was that the rate \emph{levels off} if the upper end of the interval is below $0.10$, and that it \emph{keeps rising} if the lower end is above 0. The upper end is \lgChangeHi{}, so the runs do not decide the question. A new test would need about \lgNeeded{} runs per harness for a power of 80\%.
+\paragraph{With a store, the failure rate still rises between the last two periods, but only about half as fast as before.} \Cref{tab:long} shows the share of wrong steps in three periods. We take the mean of \harness{Idx} and \harness{Grep} and look at the change from the second period to the third.
+Our rule has two parts. The rate \emph{levels off} if the 95\% interval of this change ends below $0.10$. It \emph{keeps rising} if the interval begins above 0. Both can hold, and then the rise is slow.
 
-For \harness{Sum} and \harness{Idx} the theory was close after step 24. For \harness{Grep} its prediction for the last period was too low (\lgpGrepC{} against \lgGrepC{}). The earlier experiments had suggested that the lookup success of \harness{Grep} rises with the store. If we keep it constant instead, the prediction is \lgFlatGrepC{}.
+In the first \lgFirstRuns{} runs the change was \lgChange{} (\lgChangeCi{}). The upper end was \lgChangeHi{}, so these runs did not decide the question.
+For the repetition we required that the result holds with two kinds of interval (bootstrap and $t$), and we give the wider one. Only the new runs decide.
+In them the share of wrong steps rose by \rpFirst{} (\rpFirstCi{}) from the first period to the second, and by \rpChange{} (\rpChangeCi{}) from the second to the third.
+Both parts of the rule hold: the failure rate still rises, but by less than $0.10$ over about 22 steps. This is a slow rise and not a constant level.
+Converted to 24 steps, the rise was \rpSlowA{} at first and \rpSlowB{} later (difference \rpSlowD{}, interval \rpSlowCi{}). We made this comparison after we had seen the result.
+With all \rqRuns{} runs together the last change is \rqChange{} (\rqChangeCi{}). The new runs made fewer errors in the second period than the first runs (\rpB{} against \lgMid{}); in the first period the two sets agree.
 
-\paragraph{In complete runs, a summary whose limit grows with the run was at least as good as a store.} In \harness{Sumx} the summary may have $1500+200\,t$ characters at step $t$. This is the size of the summary plus the index in \harness{Idx}.
+The theory was wrong here. It predicted hardly any change between the last two periods (\rpTheory{}), and this value lies outside the interval. With constant lookup success it predicts \rpFlat{}, which is just inside.
+One reason is that the summaries still lose old facts in the last period. The theory expected that the share of needed facts in the summary hardly changes (from \rpHeldPB{} to \rpHeldPC{}). It fell from \rpIdxHeldB{} to \rpIdxHeldC{} with \harness{Idx} and from \rpGrepHeldB{} to \rpGrepHeldC{} with \harness{Grep}.
+We split the rise in wrong facts after we had seen the result. For \harness{Idx} the smaller share in the summary explains \rpIdxPartHeld{} of the rise of \rpIdxPartAll{}. For \harness{Grep} it explains only \rpGrepPartHeld{} of \rpGrepPartAll{}; most of the rest comes from facts that were missing in the summary and were answered correctly less often than before.
+This could mean that lookups get worse as the store grows, but the change of the success for missing facts is not reliable (mean of both harnesses \rpFillD{}, \rpFillCi{}).
+
+The runs do not show what happens after step 68. The rate can become constant once the summary holds hardly any of the old facts, or it can keep rising if lookups get worse.
+
+For \harness{Sum} and \harness{Idx} the predicted share of wrong steps was close in the last period. For \harness{Grep} it was too low in both sets of runs (\lgpGrepC{} against \lgGrepC{} and \rpGrepC{}). The earlier experiments had suggested that the lookup success of \harness{Grep} rises with the store. If we keep it constant instead, the prediction is \lgFlatGrepC{}.
+
+\paragraph{In complete runs, a summary whose limit grows with the run was about as good as a store.} In \harness{Sumx} the summary may have $1500+200\,t$ characters at step $t$. This is the size of the summary plus the index in \harness{Idx}.
 In the last period \harness{Sumx} made fewer errors than \harness{Idx}: \lgSumxC{} against \lgIdxC{} (difference \lgXIdx{}, interval \lgXIdxCi{}). In the two earlier periods there was no clear difference. The difference from \harness{Grep} is not reliable (\lgXGrep{}, \lgXGrepCi{}), but \harness{Grep} needs only a tenth of the memory.
+The repetition weakens this advantage. Compared with the \rpRuns{} new runs, \harness{Sumx} made \rpXIdx{} fewer errors than \harness{Idx} (\rpXIdxCi{}) and \rpXGrep{} fewer than \harness{Grep} (\rpXGrepCi{}). These runs use other logs, so the comparison is less exact, and neither difference is reliable. We therefore only claim that \harness{Sumx} was about as good as a store.
 The summary of \harness{Sumx} still held \lgXHeld{} of all current facts at step 68. With a constant limit of 1500 characters, the share of wrong steps was \lgSumC{}.
 
 The theory failed here. It predicted \lgpSumxC{} wrong steps, because it scales the capacity at 1500 characters in proportion to the limit. A limit that grows by 200 characters per step leaves room for the 8 new facts of each step.
@@ -450,6 +467,9 @@ Share of wrong steps in the last period: \lgpSumC{} for \harness{Sum}, \lgpIdxC{
 The failure rate with a store levels off (theory). &
 It rose by \lgChange{} (\lgChangeCi{}). & not decided \\
 \addlinespace
+Repetition with new runs. Theory: the change is \rpTheory{}, or \rpFlat{} with constant lookup success. Own expectation: between 0 and $+0.07$, and the rate levels off by the rule. &
+It rose by \rpChange{} (\rpChangeCi{}). Both parts of the rule hold. & \makecell[tl]{theory wrong;\\expectation right} \\
+\addlinespace
 \multicolumn{3}{@{}l}{\emph{Equal context size}} \\
 Theory: \harness{Sumx} has \lgpSumxC{} wrong steps in the last period, much more than \harness{Idx}. Own expectation: at most 0.10 more than \harness{Idx}. &
 \lgSumxC{}, which is \lgXIdx{} less than \harness{Idx}. & \makecell[tl]{theory wrong;\\expectation right} \\
@@ -465,5 +485,5 @@ Share of facts kept over 28 compactions: 1.00 for a capacity limit alone, 0.38 f
 \lqThirtytwo{} after 32 segments, \lqFour{} after 4. & \makecell[tl]{1.00 wrong;\\expectation right} \\
 \bottomrule
 \end{tabularx}
-\caption{Predictions for the three further experiments. They were committed before the runs started.}\label{tab:predlong}
+\caption{Predictions for the three further experiments and the repetition. They were committed before the runs started.}\label{tab:predlong}
 \end{table}

@@ -366,10 +366,34 @@ for a, n in (("SUM", "Sum"), ("SUMX", "Sumx"), ("IDX", "Idx"), ("GREP", "Grep"))
     rows.append(f"\\harness{{{n}}} ({v['runs']}) & " + " & ".join(f"{full(x)} & {p:.2f}" for x, p in zip(v["wrong"], v["predicted"])) + f" & {ctx} \\\\")
 out["lgRows"] = "\n".join(rows)
 b = lg["longer"]["IDX and GREP"]
-out.update(lgChange=f2(b["change"]["mean"]), lgChangeCi=rng(b["change"]), lgChangeHi=f"{b['change']['hi']:.3f}", lgFirst=f2(b["change_first"]["mean"]), lgFirstCi=rng(b["change_first"]), lgNeeded=str(lc["needed"]["runs_80"]))
+out.update(lgChange=f2(b["change"]["mean"]), lgChangeCi=rng(b["change"]), lgChangeHi=f"{b['change']['hi']:.3f}", lgFirst=f2(b["change_first"]["mean"]), lgFirstCi=rng(b["change_first"]), lgFirstRuns=str(b["change"]["runs"]), lgMid=f2(np.mean([lg["longer"][a]["wrong"][1]["mean"] for a in ("IDX", "GREP")])))
 x = lg["longer"]["SUMX minus IDX"][2]; y = lc["growing"]["wrong_minus_GREP"][2]
 out.update(lgXIdx=f2(-x["mean"]), lgXIdxCi=f"${-x['hi']:.2f}$ to ${-x['lo']:.2f}$", lgXGrep=f2(-y["mean"]), lgXGrepCi=f"${-y['hi']:.2f}$ to ${-y['lo']:.2f}$",
            lgXHeld=f2(lc["growing"]["held"]["68"]["mean"]), lgXHeldMid=f2(lc["growing"]["held"]["32"]["mean"]), lgXPer=str(lc["growing"]["characters_per_fact_8"]), lgFixPer=str(lc["fixed"]["characters_per_fact_8"]))
+# repetition with new runs (prediction 10)
+rp = R("repeat.json"); full4 = lambda v: f"${v['mean']:+.2f}$ (${v['lo']:+.2f}$ to ${v['hi']:+.2f}$)"
+for k, n in (("new", "rp"), ("pooled", "rq")):
+    v = rp[k]; c = v["change"]
+    out.update({f"{n}Change": f2(c["mean"]), f"{n}ChangeCi": f"${min(c['lo'], c['t_lo']):.2f}$ to ${max(c['hi'], c['t_hi']):.2f}$", f"{n}ChangeHi": f"{max(c['hi'], c['t_hi']):.3f}", f"{n}First": f2(v["change_first"]["mean"]), f"{n}FirstCi": rng(v["change_first"]), f"{n}Runs": str(c["runs"])})
+    for i, w in enumerate("ABC"):
+        out[f"{n}{w}"] = f2(v["wrong"][i]["mean"])
+        for a, z in (("IDX", "Idx"), ("GREP", "Grep")):
+            out[f"{n}{z}{w}"] = f2(v[a]["wrong"][i]["mean"])
+            for m, q_ in (("held", "Held"), ("right_if_held", "Read"), ("right_if_not_held", "Fill")):
+                out[f"{n}{z}{q_}{w}"] = f2(v[a][m]["periods"][i]["mean"])
+    for a, z in (("IDX", "Idx"), ("GREP", "Grep")):
+        out[f"{n}{z}Change"], out[f"{n}{z}ChangeCi"] = f2(v[a]["change"]["mean"]), f"${min(v[a]['change']['lo'], v[a]['change']['t_lo']):.2f}$ to ${max(v[a]['change']['hi'], v[a]['change']['t_hi']):.2f}$"
+    out[f"{n}LateA"], out[f"{n}LateB"] = (f2(x["mean"]) for x in v["halves"])
+out["rpRows"] = "\n".join(f"\\harness{{{z}}} ({rp['new'][a]['wrong'][0]['runs']}, new) & " + " & ".join(f"{full(x)} & {p:.2f}" for x, p in zip(rp["new"][a]["wrong"], rp["predicted"][a])) + f" & {round(R('repeat_checks.json')['context'][a], -2):,}".replace(",", "\\,") + " \\\\" for a, z in (("IDX", "Idx"), ("GREP", "Grep")))
+rc = R("repeat_checks.json"); ci = lambda v: f"${min(v['lo'], v.get('t_lo', v['lo'])):.2f}$ to ${max(v['hi'], v.get('t_hi', v['hi'])):.2f}$"
+s_ = rc["slowdown"]["new"]; pr = rp["predicted"]; pm = lambda x, i: (pr["IDX" + x][i] + pr["GREP" + x][i]) / 2
+out.update(rpSlowA=f2(s_["first"]["mean"]), rpSlowB=f2(s_["second"]["mean"]), rpSlowD=sg(s_["second_minus_first"]["mean"]), rpSlowCi=f"${s_['second_minus_first']['t_lo']:.3f}$ to ${s_['second_minus_first']['t_hi']:.3f}$", rpHeldPB=f2(json.loads((HERE / "pred" / f"long_{H}_520-556.json").read_text())["arms"]["IDX"]["held"][1]), rpHeldPC=f2(json.loads((HERE / "pred" / f"long_{H}_520-556.json").read_text())["arms"]["IDX"]["held"][2]),
+           rpTheory=sg(pm("", 2) - pm("", 1)), rpFlat=sg(pm(" constant q", 2) - pm(" constant q", 1)),
+           rpFillD=sg(rc["lookup_change"]["new"]["mean"]), rpFillCi=ci(rc["lookup_change"]["new"]))
+for a, z in (("IDX", "Idx"), ("GREP", "Grep")):
+    v, w = rc["parts"]["new"][a], rc["sumx_minus_store"][a]
+    out.update({f"rp{z}PartAll": f2(v["all"]["mean"]), f"rp{z}PartHeld": f2(v["not_in_summary"]["mean"]), f"rp{z}PartFill": f2(v["success_if_not_in_summary"]["mean"]), f"rp{z}PartFillCi": ci(v["success_if_not_in_summary"]),
+                f"rpX{z}": f2(-w["mean"]), f"rpX{z}Ci": f"${-w['hi']:.2f}$ to ${-w['lo']:.2f}$"})
 A, SZ = lg["equal_context"]["accuracy"], lg["equal_context"]["summary"]; rows = []
 for key, n, lim, note in (("SUM 1500", "Sum", "1500", "40"), ("SUM 3000", "Sum", "3000", "40"), ("SUM 7800", "Sum", "7800", "40"), ("SUM1 1500", "Sum", "1500", "1"), ("SUM1 3000", "Sum", "3000", "1"), ("SUM1 7800", "Sum", "7800", "1"),
                           ("GREP 1500", "Grep", "1500", "1"), ("GREP 3000", "Grep", "3000", "1"), ("GREP 7800", "Grep", "7800", "1"), ("IDX 1500", "Idx", "1500, index 6300", "1")):

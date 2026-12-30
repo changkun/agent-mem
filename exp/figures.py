@@ -235,13 +235,13 @@ def e2e_fig():
 
 
 def long_fig():
-    R = json.loads((HERE / "results" / "long.json").read_text()); P = json.loads((HERE / "pred" / "long_claude-haiku-5-5.json").read_text())["arms"]
+    R = json.loads((HERE / "results" / "long.json").read_text()); N = json.loads((HERE / "results" / "repeat.json").read_text())["pooled"]; P = json.loads((HERE / "pred" / "long_claude-haiku-5-5.json").read_text())["arms"]
     fig, axs = plt.subplots(1, 3, figsize=(6.5, 2.6), gridspec_kw=dict(width_ratios=[1.35, 1, 1]))
     col = dict(S.HARNESS_COLOR, SUMX=S.VIOLET); mark = dict(S.HARNESS_MARK, SUMX="P")
     band = lambda ax, x, c, color, m, label: (ax.plot(x, [v["mean"] for v in c], color=color, marker=m, mec="white", mew=0.7, label=label), ax.fill_between(x, [v["lo"] for v in c], [v["hi"] for v in c], color=color, alpha=0.13, lw=0))
     ax = axs[0]; B = [(a, min(a + 11, 68)) for a in range(1, 68, 12)]; mid = [(a + b) / 2 for a, b in B]
     for a, n in (("SUM", "Sum"), ("SUMX", "Sum, limit grows"), ("IDX", "Idx"), ("GREP", "Grep")):
-        band(ax, mid, R["longer"][a]["blocks"], col[a], mark[a], n)
+        band(ax, mid, (N if a in N else R["longer"])[a]["blocks"], col[a], mark[a], n)      # Idx, Grep: all 53 runs
         ax.plot(mid, [1 - np.mean(P[a]["step"][x - 1:y]) for x, y in B], color=col[a], ls=":", lw=1.1)
     ax.axvline(24.5, color=S.INK2, lw=0.6, ls="--"); ax.set_ylim(0, 1.03); ax.set_xticks([1, 24, 48, 68]); ax.set_xlabel("step"); ax.set_ylabel("share of wrong steps"); ax.set_title("(a) Complete runs")
     ax = axs[1]; Q = R["equal_context"]["accuracy"]

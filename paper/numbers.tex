@@ -1088,7 +1088,8 @@ Opus 5.6 & \harness{Grep} (4) & 99\% & 98\% & 25 & 25 & 0.06 & 0.06 \\}
 \newcommand{\lgChangeHi}{0.105}
 \newcommand{\lgFirst}{0.18}
 \newcommand{\lgFirstCi}{$0.13$ to $0.22$}
-\newcommand{\lgNeeded}{37}
+\newcommand{\lgFirstRuns}{16}
+\newcommand{\lgMid}{0.35}
 \newcommand{\lgXIdx}{0.14}
 \newcommand{\lgXIdxCi}{$0.02$ to $0.25$}
 \newcommand{\lgXGrep}{0.12}
@@ -1097,6 +1098,108 @@ Opus 5.6 & \harness{Grep} (4) & 99\% & 98\% & 25 & 25 & 0.06 & 0.06 \\}
 \newcommand{\lgXHeldMid}{0.94}
 \newcommand{\lgXPer}{57}
 \newcommand{\lgFixPer}{111}
+\newcommand{\rpChange}{0.05}
+\newcommand{\rpChangeCi}{$0.01$ to $0.09$}
+\newcommand{\rpChangeHi}{0.089}
+\newcommand{\rpFirst}{0.12}
+\newcommand{\rpFirstCi}{$0.09$ to $0.15$}
+\newcommand{\rpRuns}{37}
+\newcommand{\rpA}{0.18}
+\newcommand{\rpIdxA}{0.16}
+\newcommand{\rpIdxHeldA}{0.78}
+\newcommand{\rpIdxReadA}{0.92}
+\newcommand{\rpIdxFillA}{0.61}
+\newcommand{\rpGrepA}{0.20}
+\newcommand{\rpGrepHeldA}{0.76}
+\newcommand{\rpGrepReadA}{0.87}
+\newcommand{\rpGrepFillA}{0.71}
+\newcommand{\rpB}{0.29}
+\newcommand{\rpIdxB}{0.30}
+\newcommand{\rpIdxHeldB}{0.50}
+\newcommand{\rpIdxReadB}{0.84}
+\newcommand{\rpIdxFillB}{0.59}
+\newcommand{\rpGrepB}{0.29}
+\newcommand{\rpGrepHeldB}{0.48}
+\newcommand{\rpGrepReadB}{0.80}
+\newcommand{\rpGrepFillB}{0.70}
+\newcommand{\rpC}{0.34}
+\newcommand{\rpIdxC}{0.35}
+\newcommand{\rpIdxHeldC}{0.40}
+\newcommand{\rpIdxReadC}{0.80}
+\newcommand{\rpIdxFillC}{0.57}
+\newcommand{\rpGrepC}{0.33}
+\newcommand{\rpGrepHeldC}{0.43}
+\newcommand{\rpGrepReadC}{0.80}
+\newcommand{\rpGrepFillC}{0.65}
+\newcommand{\rpIdxChange}{0.06}
+\newcommand{\rpIdxChangeCi}{$0.01$ to $0.11$}
+\newcommand{\rpGrepChange}{0.04}
+\newcommand{\rpGrepChangeCi}{$-0.01$ to $0.09$}
+\newcommand{\rpLateA}{0.33}
+\newcommand{\rpLateB}{0.35}
+\newcommand{\rqChange}{0.04}
+\newcommand{\rqChangeCi}{$0.01$ to $0.08$}
+\newcommand{\rqChangeHi}{0.079}
+\newcommand{\rqFirst}{0.13}
+\newcommand{\rqFirstCi}{$0.11$ to $0.16$}
+\newcommand{\rqRuns}{53}
+\newcommand{\rqA}{0.18}
+\newcommand{\rqIdxA}{0.16}
+\newcommand{\rqIdxHeldA}{0.78}
+\newcommand{\rqIdxReadA}{0.91}
+\newcommand{\rqIdxFillA}{0.63}
+\newcommand{\rqGrepA}{0.20}
+\newcommand{\rqGrepHeldA}{0.76}
+\newcommand{\rqGrepReadA}{0.87}
+\newcommand{\rqGrepFillA}{0.72}
+\newcommand{\rqB}{0.31}
+\newcommand{\rqIdxB}{0.32}
+\newcommand{\rqIdxHeldB}{0.50}
+\newcommand{\rqIdxReadB}{0.83}
+\newcommand{\rqIdxFillB}{0.56}
+\newcommand{\rqGrepB}{0.30}
+\newcommand{\rqGrepHeldB}{0.48}
+\newcommand{\rqGrepReadB}{0.79}
+\newcommand{\rqGrepFillB}{0.68}
+\newcommand{\rqC}{0.36}
+\newcommand{\rqIdxC}{0.37}
+\newcommand{\rqIdxHeldC}{0.39}
+\newcommand{\rqIdxReadC}{0.79}
+\newcommand{\rqIdxFillC}{0.56}
+\newcommand{\rqGrepC}{0.35}
+\newcommand{\rqGrepHeldC}{0.42}
+\newcommand{\rqGrepReadC}{0.78}
+\newcommand{\rqGrepFillC}{0.64}
+\newcommand{\rqIdxChange}{0.05}
+\newcommand{\rqIdxChangeCi}{$0.00$ to $0.09$}
+\newcommand{\rqGrepChange}{0.04}
+\newcommand{\rqGrepChangeCi}{$-0.00$ to $0.09$}
+\newcommand{\rqLateA}{0.35}
+\newcommand{\rqLateB}{0.36}
+\newcommand{\rpRows}{\harness{Idx} (37, new) & 0.16 (0.13--0.18) & 0.27 & 0.30 (0.27--0.33) & 0.34 & 0.35 (0.31--0.39) & 0.34 & 14\,700 \\
+\harness{Grep} (37, new) & 0.20 (0.16--0.24) & 0.28 & 0.29 (0.25--0.33) & 0.30 & 0.33 (0.29--0.37) & 0.27 & 1\,400 \\}
+\newcommand{\rpSlowA}{0.12}
+\newcommand{\rpSlowB}{0.05}
+\newcommand{\rpSlowD}{$-0.06$}
+\newcommand{\rpSlowCi}{$-0.124$ to $-0.002$}
+\newcommand{\rpHeldPB}{0.57}
+\newcommand{\rpHeldPC}{0.55}
+\newcommand{\rpTheory}{$-0.02$}
+\newcommand{\rpFlat}{$+0.01$}
+\newcommand{\rpFillD}{$-0.03$}
+\newcommand{\rpFillCi}{$-0.08$ to $0.01$}
+\newcommand{\rpIdxPartAll}{0.06}
+\newcommand{\rpIdxPartHeld}{0.03}
+\newcommand{\rpIdxPartFill}{0.01}
+\newcommand{\rpIdxPartFillCi}{$-0.02$ to $0.04$}
+\newcommand{\rpXIdx}{0.11}
+\newcommand{\rpXIdxCi}{$-0.02$ to $0.24$}
+\newcommand{\rpGrepPartAll}{0.04}
+\newcommand{\rpGrepPartHeld}{0.01}
+\newcommand{\rpGrepPartFill}{0.03}
+\newcommand{\rpGrepPartFillCi}{$0.00$ to $0.06$}
+\newcommand{\rpXGrep}{0.09}
+\newcommand{\rpXGrepCi}{$-0.05$ to $0.22$}
 \newcommand{\lgEqualRows}{\harness{Sum} & 1500 & 40 & 0.72 (0.54--0.88) & 0.56 (0.40--0.72) & 0.46 (0.35--0.55) \\
 \harness{Sum} & 3000 & 40 & 0.99 (0.98--1.00) & 0.91 (0.82--0.98) & 0.86 (0.81--0.92) \\
 \harness{Sum} & 7800 & 40 & 0.98 (0.97--0.99) & 0.92 (0.86--0.96) & 0.74 (0.59--0.89) \\ \addlinespace

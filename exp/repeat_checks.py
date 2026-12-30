@@ -59,6 +59,7 @@ if __name__ == "__main__":
     agree = [dict(old=round(float(W["old"][:, i].mean()), 3), new=round(float(W["new"][:, i].mean()), 3),
                   p=round(float(stats.ttest_ind(W["old"][:, i], W["new"][:, i], equal_var=False).pvalue), 3)) for i in range(3)]
     fill = {k: Q.interval(np.nanmean([(lambda m: m[:, 2] - m[:, 1])(L.by_window(D[a], lambda r: [L.right(r, i) for i in (0, 1) if not r["held"][i]])) for a in ("IDX", "GREP")], axis=0)) for k, D in (("new", new), ("pooled", pool))}
-    res = dict(slowdown=dict(new=slowdown(new), pooled=slowdown(pool)), parts=dict(new=parts(new), pooled=parts(pool)), old_against_new=agree, lookup_change=fill, sumx_minus_store=sumx(new))
+    res = dict(slowdown=dict(new=slowdown(new), pooled=slowdown(pool)), parts=dict(new=parts(new), pooled=parts(pool)), old_against_new=agree, lookup_change=fill, sumx_minus_store=sumx(new),
+               context={a: round(float(np.mean([d[L.LAST]["chars"] + d[L.LAST]["index_chars"] for d in new[a].values()]))) for a in new})
     (L.HERE / "results" / "repeat_checks.json").write_text(json.dumps(res, indent=1))
     print(json.dumps(res, indent=1).replace("\n    ", " "))
