@@ -13,7 +13,7 @@ Section 6 of the paper lists which assumptions are realistic and which results f
 |---|---|
 | C1 forgetting grows with the number of compactions | true only in some cases: compactions cost little while the summary has room. For Haiku they remove many facts from a full summary, even if no new facts arrive |
 | C2 lookup success falls as the store grows | true only in some cases: true if the agent chooses from a flat index or if names collide, false for a search with a distinct name that the agent knows |
-| C3 the failure rate keeps growing | false in the model if lookups do not get worse: it rises at first and then levels off. Not decided by the experiments: in longer runs of Haiku with a store the rise became much slower after step 24, but the runs do not show that it stops |
+| C3 the failure rate keeps growing | true only in some cases: false in the model if lookups do not get worse, where it rises at first and then levels off. In longer runs of Haiku with a store it still rose up to step 68, but only about half as fast as at first. The runs do not show whether it ever becomes constant |
 | C4 there is a finite limit | true, but any constant failure rate already causes it, also without forgetting |
 
 ## Layout
@@ -40,4 +40,4 @@ cd paper && latexmk -pdf main.tex
 ```
 
 The raw answers of the models are in `exp/data/`. The analysis scripts work on these files without new calls,
-except `losses.py`, `loss_stages.py`, `long_checks.py`, `effort.py` and `regrade.py`, which need the local call cache (their results are stored in `exp/results/` and `exp/data/`).
+except `losses.py`, `loss_stages.py`, `long_checks.py`, `spend.py`, `effort.py` and `regrade.py`, which need the local call cache (their results are stored in `exp/results/` and `exp/data/`).
