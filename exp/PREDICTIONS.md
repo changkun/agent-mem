@@ -143,7 +143,21 @@ Outcomes are in `exp/results/` and in the paper, misses included.
      and not constant as the model assumes. Our own expectation (between the two, lower than after 4 segments) was right.
    - New facts cause more forgetting than compaction alone: not shown from the same summaries after 16 segments (difference 0.06, -0.23 to 0.30).
 
-Costs of predictions 7 to 9: 14.83 USD at list price, estimated before the runs: about 10 USD.
+10. **Repetition of prediction 7 with new runs** (`results/repeat.json`, 37 runs per harness, all complete, no run stopped).
+   - Decision rule: **both parts hold**. The share of wrong steps rose by 0.049 from steps 25-48 to steps 49-68
+     (bootstrap interval 0.012 to 0.087, t interval 0.009 to 0.089). The upper end is below 0.10 (*levels off*) and the lower end is above 0 (*keeps rising*).
+     The result is a slow rise and not a constant rate. From steps 1-24 to steps 25-48 the share had risen by 0.117 (0.088 to 0.145).
+   - Theory: wrong. The predicted change of -0.02 lies outside the interval. The prediction with constant lookup success (+0.01) is just inside.
+     The theory expected that the share of needed facts in the summary stays nearly constant (0.57 to 0.55). It fell from 0.50 to 0.40 (IDX) and from 0.48 to 0.43 (GREP).
+   - Our own expectation of the change (0 to +0.07) was right. We had expected 0.17, 0.35 and 0.38 wrong steps and observed 0.18, 0.29 and 0.34.
+   - Each harness alone: IDX +0.056 (0.005 to 0.106), GREP +0.043 (-0.009 to 0.095).
+   - Success if the fact is in the summary, steps 25-48 and 49-68: IDX 0.84 and 0.80, GREP 0.80 and 0.80. If it is not: IDX 0.59 and 0.57, GREP 0.70 and 0.65. No change is reliable.
+   - All 53 runs together: +0.045 (0.010 to 0.079).
+   - Post hoc checks (`results/repeat_checks.json`, planned after the result was read): per 24 steps the rise was 0.12 at first and 0.05 later
+     (difference -0.063, -0.124 to -0.002). The new runs made fewer errors than the first runs in steps 25-48 (0.29 against 0.35, p = 0.02), and as many in steps 1-24.
+     SUMX made 0.11 fewer wrong steps in the last period than the new IDX runs (-0.02 to 0.24, different logs), so its advantage in prediction 8 is not confirmed.
+
+Costs of predictions 7 to 9: 14.83 USD at list price, estimated before the runs: about 10 USD. Prediction 10: 21.80 USD, estimated 22.3 USD.
 
 ## Errors found after the results were known
 
