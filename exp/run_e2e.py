@@ -135,12 +135,25 @@ async def main():
     ap.add_argument("--m", type=int, default=6)
     ap.add_argument("--effort", default="low")
     ap.add_argument("--concurrency", type=int, default=8)
+    ap.add_argument("--jobs", type=int, default=1000, help="complete runs at the same time, started in the order of the seeds")
     ap.add_argument("--max-usd", type=float, default=3.0)
     ap.add_argument("--suffix", default="")
     a = ap.parse_args()
     lo, _, hi = a.seeds.partition("-")
     llm = LLM(a.concurrency, a.max_usd)
-    res = await asyncio.gather(*[job(llm, a, s) for s in range(int(lo), int(hi or lo) + 1)])
+    gate, seeds = asyncio.Semaphore(a.jobs), range(int(lo), int(hi or lo) + 1)
+    async def run(s):
+        async with gate:
+            return await job(llm, a, s)
+    res = await asyncio.gather(*[run(s) for s in seeds], return_exceptions=True)
+    for s, x in zip(seeds, res):                 # only complete runs are written; a run that the spending limit stopped is reported
+        if isinstance(x, BaseException):
+            if "budget exceeded" not in str(x):
+                raise x
+            print("not complete: seed", s, x)
+    res = [x for x in res if not isinstance(x, BaseException)]
+    if not res:
+        raise SystemExit("no complete run")
     rows = [r for x in res for r in x]
     (OUT / f"e2e_{a.model}_{a.arm}{a.suffix}.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows))
     first = [next((r["t"] for r in x if not r["ok"]), a.steps + 1) for x in res]

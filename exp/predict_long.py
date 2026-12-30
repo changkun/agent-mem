@@ -1,6 +1,7 @@
 """Predictions for the runs of 72 steps, from the calibration data only. Nothing is refitted.
 
-python predict_long.py  ->  pred/long_claude-haiku-5-5.json
+python predict_long.py  ->  pred/long_claude-haiku-5-5.json (prediction 7)
+python predict_long.py 520-556  ->  pred/long_claude-haiku-5-5_520-556.json (prediction 10: same model, other seeds)
 Same method as predict.py. New: the harness SUMX, whose summary limit grows with the run (1500 + 200 characters per step, the size of
 the index of IDX). Its capacity is scaled in proportion to the limit. FULL is not predicted: the calibration ends at 32 segments.
 Two versions per harness with a store: lookups as fitted (they depend on the store size n), and lookups that stay at their value at n = 24."""
@@ -39,7 +40,8 @@ def main(steps=72, seeds=range(500, 512), mc=2000):
 
 
 if __name__ == "__main__":
-    r = main()
-    (pathlib.Path(__file__).parent / "pred" / f"long_{M}.json").write_text(json.dumps(r, indent=1))
+    new = sys.argv[1:] and range(int(sys.argv[1].split("-")[0]), int(sys.argv[1].split("-")[1]) + 1)
+    r = main(seeds=new) if new else main()
+    (pathlib.Path(__file__).parent / "pred" / f"long_{M}{'_' + sys.argv[1] if new else ''}.json").write_text(json.dumps(r, indent=1))
     for a, v in r["arms"].items():
         print(f"{a:16s} wrong steps {v['fail']}   needed facts in the summary {v['held']}")
